@@ -1,21 +1,9 @@
 // shots/01_style_samples.js — the character-sheet cartoon look: Troyer chart, era-trial field, farmer close-up.
 // Pictures go in draw(); every word goes in ui() (drawn after the look, always crisp).
-import { E, V, registerShot, layer, ease, prog, clamp, lerp, text, measure, FONTS, rng } from '/engine/core.js';
+import { E, V, registerShot, layer, ease, prog, clamp, lerp, text, FONTS, rng } from '/engine/core.js';
 import { drawFigure, posesAt, breathe, bigFace } from '/engine/rig2d.js';
-import { toonField, toonCorn, toonGround, ofill, INK, CREAM } from '../sets/toon.js';
+import { toonField, toonCorn, toonGround, ofill, tag, INK, CREAM, YEL, GREEN, WHITE } from '../sets/toon.js';
 import { FARMER, SCIENTIST } from '../cast.js';
-
-const YEL = '#f6c945', GREEN = '#3e8e41', WHITE = '#ffffff';
-
-// outlined label card, slightly tilted
-function tag(g, str, x, y, o = {}) {
-  const { size = V(40, 44), bg = WHITE, color = INK, tilt = 0, a = 1, align = 'center' } = o; if (a <= 0) return;
-  const w = measure(g, str, size, FONTS.ui, 900) + size * 0.9, h = size * 1.5, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
-  g.save(); g.globalAlpha *= clamp(a); g.translate(x0 + w / 2, y); g.rotate(tilt);
-  g.beginPath(); g.roundRect(-w / 2 + 6, -h / 2 + 8, w, h, h * 0.3); g.fillStyle = INK; g.fill();
-  g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h * 0.3); ofill(g, bg, 4);
-  text(g, str, 0, 2, { size, color, font: FONTS.ui, weight: 900, spacing: 1 }); g.restore();
-}
 
 // approximate US average corn yield, t/ha
 function yieldAt(y) {

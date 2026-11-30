@@ -1,0 +1,14 @@
+{
+ "style": "sheet",
+ "skin": "cartoon",
+ "look": "clean",
+ "aspect": "9:16",
+ "resolution": "1080p",
+ "captions": true,
+ "captionStyle": { "max": 3, "color": "#1d1a17", "hi": "#3d8a3a" },
+ "fadeIn": 0.5,
+ "fadeOut": 0.8,
+ "music": { "enabled": true, "gainDb": -17 },
+ "sfx": { "enabled": true, "gainDb": -6 },
+ "loudness": -14
+}

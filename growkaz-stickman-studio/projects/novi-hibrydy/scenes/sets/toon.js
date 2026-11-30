@@ -1,5 +1,5 @@
 // sets/toon.js — flat cartoon field in the character-sheet style: cream sky, outlined sun/clouds/hills, outlined corn, soil band.
-import { E, V, layer, rng } from '/engine/core.js';
+import { E, V, layer, rng, clamp, text, measure, FONTS } from '/engine/core.js';
 
 export const INK = '#1d1a17', CREAM = '#fbf3e4';
 export const LW = 4;
@@ -53,4 +53,15 @@ export function toonField(g, t, cam, o = {}) {
     g.strokeStyle = '#a97a46'; g.lineWidth = 6; g.lineCap = 'round'; for (let i = 0; i < 5; i++) { const y = GY + 40 + i * i * 26; g.beginPath(); g.moveTo(-E.W, y); g.lineTo(E.W * 2, y); g.stroke(); }
   });
   return { GY, CX };
+}
+
+export const YEL = '#f6c945', GREEN = '#3e8e41', WHITE = '#ffffff';
+// outlined label card ("sticker"), slightly tilted, hard ink drop-shadow. Use from a shot's ui() so it stays crisp.
+export function tag(g, str, x, y, o = {}) {
+  const { size = V(40, 44), bg = WHITE, color = INK, tilt = 0, a = 1, align = 'center' } = o; if (a <= 0) return;
+  const w = measure(g, str, size, FONTS.ui, 900) + size * 0.9, h = size * 1.5, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+  g.save(); g.globalAlpha *= clamp(a); g.translate(x0 + w / 2, y); g.rotate(tilt);
+  g.beginPath(); g.roundRect(-w / 2 + 6, -h / 2 + 8, w, h, h * 0.3); g.fillStyle = INK; g.fill();
+  g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h * 0.3); ofill(g, bg, 4);
+  text(g, str, 0, 2, { size, color, font: FONTS.ui, weight: 900, spacing: 1 }); g.restore();
 }
