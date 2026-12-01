@@ -17,7 +17,7 @@
 // the Pollen Yellow dot as cursor, scene changes on the music's bar lines.
 const W = 1080, H = 1080, DURATION = 12.6;
 const BG = '#0B3B26';
-const CREAM = [244, 241, 230], YELLOW = [245, 188, 0], LIME = [191, 207, 11], RED = [227, 6, 19], GREEN = [10, 122, 67];
+const DEEP = [11, 59, 38], CREAM = [244, 241, 230], YELLOW = [245, 188, 0], LIME = [191, 207, 11], RED = [227, 6, 19], GREEN = [10, 122, 67];
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 
@@ -67,7 +67,7 @@ function perimPoint(R, f) {
 
 // ---------- assets ----------
 const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = src; });
-let MARK, PETAL;
+let LOGO, PETAL;
 
 // ---------- the one shape that morphs ----------
 const SCREEN = { x: 250, y: 300, w: 580, h: 360, r: 26 };
@@ -265,12 +265,19 @@ function render(t) {
     const spin = run / 46;
     wheel(320, 676, spin, outBack(prog(t, 5.45, 5.75), 2.6));
     wheel(806, 676, spin, outBack(prog(t, 5.51, 5.81), 2.6));
-    // MAIS mark on the box
+    // box side fills with cream so the full-colour logo reads, then the logo pops on
+    const fill = outCubic(prog(t, bar(3) + .45, bar(3) + .8));
+    if (fill > 0) {
+      ctx.save(); rr(ctx, R.x, R.y, R.w, R.h, R.r); ctx.clip();
+      ctx.fillStyle = rgb(CREAM);
+      ctx.beginPath(); ctx.arc(R.x + R.w / 2, R.y + R.h / 2, 300 * fill, 0, 6.2832); ctx.fill();
+      ctx.restore();
+      rr(ctx, R.x, R.y, R.w, R.h, R.r); stroke(ctx);
+    }
     const m = outBack(prog(t, bar(3) + .85, bar(3) + 1.2), 2);
     if (m > 0) {
-      const mh = 190 * m, mw = mh * MARK.width / MARK.height;
-      ctx.save(); ctx.translate(BOX.x + BOX.w / 2, BOX.y + BOX.h / 2); ctx.rotate((1 - m) * -2.0944);
-      ctx.drawImage(MARK, -mw / 2, -mh / 2, mw, mh); ctx.restore();
+      const mh = 250 * m, mw = mh * LOGO.width / LOGO.height;
+      ctx.drawImage(LOGO, BOX.x + BOX.w / 2 - mw / 2, BOX.y + BOX.h / 2 - mh / 2, mw, mh);
     }
   }
   ctx.restore();
@@ -327,25 +334,26 @@ function render(t) {
   // ---- act 4: end card ----
   const E0 = bar(6);  // 8.60
   if (t > E0 - .2) {
-    // yellow dot drops in and blooms into the mark
-    const drop = outCubic(prog(t, E0 - .2, E0 + .2));
-    const bloom = outBack(prog(t, E0 + .2, E0 + .75), 1.5);
-    if (bloom < .3) circle(540, lerp(-40, 400, drop), 22 * (1 - bloom / .3 * .6), YELLOW);
+    // yellow dot drops in, cream floods out of it, the full logo blooms
+    const drop = outCubic(prog(t, E0 - .2, E0 + .15));
+    const wipe = inOut(prog(t, E0 + .1, E0 + .6));
+    if (wipe > 0) circle(540, 380, 22 + wipe * 1000, CREAM);
+    if (wipe < 1) circle(540, lerp(-40, 380, drop), 22, YELLOW);
+    const bloom = outBack(prog(t, E0 + .35, E0 + .9), 1.6);
     if (bloom > 0) {
       const breathe = 1 + .012 * Math.sin((t - E0) * 3);
-      const mh = 400 * bloom * breathe, mw = mh * MARK.width / MARK.height;
-      ctx.save(); ctx.translate(540, 400); ctx.rotate((1 - bloom) * -2.0944 * 1.5);
-      ctx.drawImage(MARK, -mw / 2, -mh / 2 + 10, mw, mh); ctx.restore();
+      const mh = 470 * bloom * breathe, mw = mh * LOGO.width / LOGO.height;
+      ctx.drawImage(LOGO, 540 - mw / 2, 380 - mh / 2, mw, mh);
     }
     // url
     const u = outQuint(prog(t, E0 + .6, E0 + 1.1));
     if (u > 0) {
       ctx.save(); ctx.beginPath(); ctx.rect(0, 660, W, 110); ctx.clip();
       ctx.font = '800 76px Inter'; ctx.textBaseline = 'alphabetic';
-      const a = 'kukurudza', b = '.in.ua';
+      const a = 'mais-seeds', b = '.com';
       const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, x0 = 540 - (wa + wb) / 2, y = 745 + (1 - u) * 100;
-      ctx.fillStyle = rgb(CREAM); ctx.fillText(a, x0, y);
-      ctx.fillStyle = rgb(YELLOW); ctx.fillText(b, x0 + wa, y);
+      ctx.fillStyle = rgb(DEEP); ctx.fillText(a, x0, y);
+      ctx.fillStyle = rgb(GREEN); ctx.fillText(b, x0 + wa, y);
       ctx.restore();
     }
     // stem underline
@@ -353,14 +361,14 @@ function render(t) {
     if (s > 0) {
       ctx.beginPath(); const N = 50;
       for (let i = 0; i <= N * s; i++) { const q = i / N, x = lerp(300, 780, q), y = 800 - 10 * Math.sin(q * Math.PI * 2); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-      stroke(ctx, LIME, 1, 5);
+      stroke(ctx, [150, 166, 0], 1, 5);
       circle(300, 800, 9 * s, YELLOW); if (s >= 1) circle(780, 800, 9 * outBack(prog(t, E0 + 1.5, E0 + 1.8), 3), YELLOW);
     }
     // tagline
     const g = outCubic(prog(t, E0 + 1.2, E0 + 1.7));
     if (g > 0) {
       ctx.font = '600 44px Inter'; ctx.textAlign = 'center';
-      ctx.fillStyle = rgb(CREAM, .78 * g); ctx.fillText('насіння гібридів кукурудзи', 540, 880 + (1 - g) * 24);
+      ctx.fillStyle = rgb(DEEP, .75 * g); ctx.fillText('насіння гібридів кукурудзи', 540, 880 + (1 - g) * 24);
       ctx.textAlign = 'left';
     }
   }
@@ -370,7 +378,7 @@ window.render = render;
 window.DURATION = DURATION;
 window.READY = Promise.all([
   document.fonts.load("800 54px Inter"), document.fonts.load("600 44px Inter"),
-  img('assets/mark.png').then(i => MARK = i), img('assets/petal.png').then(i => PETAL = i),
+  img('assets/logo.png').then(i => LOGO = i), img('assets/petal.png').then(i => PETAL = i),
 ]).then(() => true);
 if (!window.__RENDER_MODE__) {
   window.READY.then(() => {
