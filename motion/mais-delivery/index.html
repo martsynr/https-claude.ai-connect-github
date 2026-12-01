@@ -353,7 +353,7 @@ function render(t) {
       const a = 'mais-seeds', b = '.com';
       const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, x0 = 540 - (wa + wb) / 2, y = 745 + (1 - u) * 100;
       ctx.fillStyle = rgb(DEEP); ctx.fillText(a, x0, y);
-      ctx.fillStyle = rgb(GREEN); ctx.fillText(b, x0 + wa, y);
+      ctx.fillText(b, x0 + wa, y);
       ctx.restore();
     }
     // stem underline
