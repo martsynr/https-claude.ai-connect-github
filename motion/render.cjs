@@ -1,7 +1,8 @@
 // Renders a motion piece (a folder with index.html exposing window.render(t),
 // window.DURATION and optionally window.READY) frame by frame and encodes an MP4.
 // If <pieceDir>/assets/music.m4a exists it is muxed in as the soundtrack.
-// Usage: node motion/render.cjs <pieceDir> [outDir] [--sheet] [--crop] [--fps=30]
+// --hash=<name> opens index.html#<name> (e.g. a format variant) and suffixes the output name.
+// Usage: node motion/render.cjs <pieceDir> [outDir] [--sheet] [--crop] [--fps=30] [--hash=vertical]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -12,19 +13,20 @@ const flags = args.filter(a => a.startsWith('--'));
 const [pieceArg, outArg] = args.filter(a => !a.startsWith('--'));
 if (!pieceArg) { console.error('usage: node motion/render.cjs <pieceDir> [outDir] [--sheet] [--fps=30]'); process.exit(1); }
 const piece = path.resolve(pieceArg);
-const name = path.basename(piece);
+const hash = (flags.find(f => f.startsWith('--hash=')) || '').split('=')[1] || '';
+const name = path.basename(piece) + (hash ? '-' + hash : '');
 const out = path.resolve(outArg || path.join(piece, 'out'));
 const sheetOnly = flags.includes('--sheet');
 const FPS = Number((flags.find(f => f.startsWith('--fps=')) || '--fps=30').split('=')[1]);
 
 (async () => {
-  const frames = path.join(out, 'frames');
+  const frames = path.join(out, 'frames' + (hash ? '-' + hash : ''));
   fs.rmSync(frames, { recursive: true, force: true });
   fs.mkdirSync(frames, { recursive: true });
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const page = await browser.newPage();
   await page.addInitScript(() => { window.__RENDER_MODE__ = true; });
-  await page.goto('file://' + path.join(piece, 'index.html'));
+  await page.goto('file://' + path.join(piece, 'index.html') + (hash ? '#' + hash : ''));
   await page.evaluate(() => window.READY || true);
   const dur = await page.evaluate(() => window.DURATION);
   const times = sheetOnly

@@ -6,7 +6,7 @@
 <style>
   @font-face { font-family: 'Inter'; src: url('../fonts/Inter.ttf') format('truetype'); font-weight: 100 900; }
   html,body{margin:0;background:#0B3B26;}
-  canvas{display:block;width:720px;height:720px;}
+  canvas{display:block;width:720px;height:auto;}
 </style>
 </head>
 <body>
@@ -15,7 +15,12 @@
 // MAIS: order online -> pay by card -> delivery -> end card.
 // Modern remake: brand palette, one morphing shape (screen -> card -> truck box),
 // the Pollen Yellow dot as cursor, scene changes on the music's bar lines.
-const W = 1080, H = 1080, DURATION = 12.6;
+// Format: square by default, 9:16 when the URL hash is #vertical.
+const VERT = location.hash === '#vertical';
+const W = 1080, H = VERT ? 1920 : 1080, DURATION = 12.6;
+const SC = VERT ? 1.15 : 1;                 // the 1080x1080 stage, enlarged for 9:16
+const OY = (H - 1080 * SC) / 2;            // and centred vertically
+document.getElementById('c').height = H;
 const BG = '#0B3B26';
 const DEEP = [11, 59, 38], CREAM = [244, 241, 230], YELLOW = [245, 188, 0], LIME = [191, 207, 11], RED = [227, 6, 19], GREEN = [10, 122, 67];
 const cv = document.getElementById('c');
@@ -115,14 +120,14 @@ function check(x, y, s) {
 // ---------- captions with the rotating petal numbering (brand: 0° / 120° / 240°) ----------
 const CAPS = [
   { n: '01', text: 'Обирайте онлайн', t0: .35, t1: bar(1) - .12, rot: 0 },
-  { n: '02', text: 'Оплачуйте карткою', t0: bar(1) + .05, t1: bar(3) - .12, rot: 120 },
+  { n: '02', text: 'Обирай метод оплати', t0: bar(1) + .05, t1: bar(3) - .12, rot: 120 },
   { n: '03', text: 'Отримуйте доставку', t0: bar(3) + .05, t1: bar(6) - .15, rot: 240 },
 ];
 function captions(t) {
   for (const c of CAPS) {
     const ein = outQuint(prog(t, c.t0, c.t0 + .45)), eout = inCubic(prog(t, c.t1 - .3, c.t1));
     if (ein <= 0 || eout >= 1) continue;
-    const y = 150;
+    const y = VERT ? 70 : 150;
     ctx.save();
     ctx.beginPath(); ctx.rect(0, y - 60, W, 90); ctx.clip();
     const dy = (1 - ein) * 80 - eout * 80;
@@ -141,7 +146,7 @@ function captions(t) {
 function progressStem(t) {
   const a = outCubic(prog(t, .2, .8)) * (1 - prog(t, bar(6) - .4, bar(6)));
   if (a <= 0) return;
-  const x0 = 180, x1 = 900, y = 960;
+  const x0 = 180, x1 = 900, y = VERT ? 1080 : 960;
   const path = (c, f) => { c.beginPath(); const N = 60; for (let i = 0; i <= N * f; i++) { const u = i / N, x = lerp(x0, x1, u); const yy = y - 18 * Math.sin(u * Math.PI * 2); i ? c.lineTo(x, yy) : c.moveTo(x, yy); } };
   path(ctx, 1); stroke(ctx, LIME, .22 * a, 5);
   const marks = [1.9, bar(2) + .3, bar(4) + .9];
@@ -164,6 +169,7 @@ function render(t) {
     const y = ((p.y - t * p.sp) % H + H) % H, x = p.x + 10 * Math.sin(t * .7 + p.ph);
     circle(x, y, p.s, YELLOW, p.a);
   }
+  ctx.save(); ctx.translate(540, OY); ctx.scale(SC, SC); ctx.translate(-540, 0);
 
   // which shape the morphing rect is
   const eCard = inOut(prog(t, bar(1), bar(1) + .42));
@@ -337,7 +343,7 @@ function render(t) {
     // yellow dot drops in, cream floods out of it, the full logo blooms
     const drop = outCubic(prog(t, E0 - .2, E0 + .15));
     const wipe = inOut(prog(t, E0 + .1, E0 + .6));
-    if (wipe > 0) circle(540, 380, 22 + wipe * 1000, CREAM);
+    if (wipe > 0) circle(540, 380, 22 + wipe * (VERT ? 1400 : 1000), CREAM);
     if (wipe < 1) circle(540, lerp(-40, 380, drop), 22, YELLOW);
     const bloom = outBack(prog(t, E0 + .35, E0 + .9), 1.6);
     if (bloom > 0) {
@@ -372,6 +378,7 @@ function render(t) {
       ctx.textAlign = 'left';
     }
   }
+  ctx.restore();
 }
 
 window.render = render;
