@@ -1,6 +1,7 @@
 // Renders a motion piece (a folder with index.html exposing window.render(t),
 // window.DURATION and optionally window.READY) frame by frame and encodes an MP4.
-// Usage: node motion/render.cjs <pieceDir> [outDir] [--sheet] [--fps=30]
+// If <pieceDir>/assets/music.m4a exists it is muxed in as the soundtrack.
+// Usage: node motion/render.cjs <pieceDir> [outDir] [--sheet] [--crop] [--fps=30]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -36,9 +37,11 @@ const FPS = Number((flags.find(f => f.startsWith('--fps=')) || '--fps=30').split
   await browser.close();
   if (sheetOnly) {
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '1', '-i', path.join(frames, '%04d.png'),
-      '-vf', 'crop=iw:ih*0.4:0:ih*0.3,scale=270:-1,tile=6x4', '-frames:v', '1', path.join(out, 'sheet.jpg')]);
+      '-vf', (flags.includes('--crop') ? 'crop=iw:ih*0.4:0:ih*0.3,' : '') + 'scale=270:-1,tile=6x4', '-frames:v', '1', path.join(out, 'sheet.jpg')]);
   } else {
+    const audio = fs.existsSync(path.join(piece, 'assets', 'music.m4a')) ? path.join(piece, 'assets', 'music.m4a') : null;
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frames, '%04d.png'),
+      ...(audio ? ['-i', audio, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []),
       '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
       path.join(out, name + '.mp4')]);
   }

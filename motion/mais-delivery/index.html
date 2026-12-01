@@ -1,0 +1,383 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>MAIS Delivery</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('../fonts/Inter.ttf') format('truetype'); font-weight: 100 900; }
+  html,body{margin:0;background:#0B3B26;}
+  canvas{display:block;width:720px;height:720px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script>
+// MAIS: order online -> pay by card -> delivery -> end card.
+// Modern remake: brand palette, one morphing shape (screen -> card -> truck box),
+// the Pollen Yellow dot as cursor, scene changes on the music's bar lines.
+const W = 1080, H = 1080, DURATION = 12.6;
+const BG = '#0B3B26';
+const CREAM = [244, 241, 230], YELLOW = [245, 188, 0], LIME = [191, 207, 11], RED = [227, 6, 19], GREEN = [10, 122, 67];
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// music grid: bars of 4 beats, first downbeat at 1.23 s
+const BEAT = .307, BAR = BEAT * 4, B0 = 1.23;
+const bar = n => B0 + n * BAR;            // bar(1)=2.46, bar(2)=3.69, bar(3)=4.91 ...
+
+// ---------- helpers ----------
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const outCubic = x => 1 - Math.pow(1 - x, 3);
+const outQuint = x => 1 - Math.pow(1 - x, 5);
+const inCubic = x => x * x * x;
+const outBack = (x, k = 1.7) => x <= 0 ? 0 : 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2);
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const lerpRect = (a, b, e) => ({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), w: lerp(a.w, b.w, e), h: lerp(a.h, b.h, e), r: lerp(a.r, b.r, e) });
+
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y + h); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.closePath();
+}
+function perim(R) { const r = Math.min(R.r, R.w / 2, R.h / 2); return 2 * (R.w + R.h) - (8 - 2 * Math.PI) * r; }
+function stroke(c, col = CREAM, a = 1, wd = 12) { c.strokeStyle = rgb(col, a); c.lineWidth = wd; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); }
+function circle(x, y, r, col, a = 1) { ctx.fillStyle = rgb(col, a); ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 6.2832); ctx.fill(); }
+// point along a rounded rect perimeter, starting bottom-left going up (matches rr())
+function perimPoint(R, f) {
+  const r = Math.min(R.r, R.w / 2, R.h / 2), sw = R.w - 2 * r, sh = R.h - 2 * r, q = Math.PI * r / 2;
+  const segs = [['L', sh], ['A', q, 180], ['L', sw], ['A', q, 270], ['L', sh], ['A', q, 0], ['L', sw], ['A', q, 90]];
+  let d = f * (2 * (sw + sh) + 4 * q);
+  const starts = [[R.x, R.y + R.h - r, 0, -1], null, [R.x + r, R.y, 1, 0], null, [R.x + R.w, R.y + r, 0, 1], null, [R.x + R.w - r, R.y + R.h, -1, 0], null];
+  const centres = [null, [R.x + r, R.y + r], null, [R.x + R.w - r, R.y + r], null, [R.x + R.w - r, R.y + R.h - r], null, [R.x + r, R.y + R.h - r]];
+  for (let i = 0; i < 8; i++) {
+    const L = segs[i][1];
+    if (d <= L || i === 7) {
+      if (segs[i][0] === 'L') { const s = starts[i]; return { x: s[0] + s[2] * d, y: s[1] + s[3] * d }; }
+      const a = (segs[i][2] + d / L * 90) * Math.PI / 180, c = centres[i];
+      return { x: c[0] + Math.cos(a) * r, y: c[1] + Math.sin(a) * r };
+    }
+    d -= L;
+  }
+}
+
+// ---------- assets ----------
+const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = src; });
+let MARK, PETAL;
+
+// ---------- the one shape that morphs ----------
+const SCREEN = { x: 250, y: 300, w: 580, h: 360, r: 26 };
+const CARD = { x: 240, y: 330, w: 600, h: 380, r: 44 };
+const BOX = { x: 200, y: 350, w: 520, h: 300, r: 22 };
+
+// ---------- background pollen ----------
+const POLL = [];
+{ const r = rng(12); for (let i = 0; i < 70; i++) POLL.push({ x: r() * W, y: r() * H, s: 1.5 + r() * 3, sp: 6 + r() * 16, ph: r() * 6.28, a: .12 + r() * .25 }); }
+
+// ---------- pieces ----------
+function corn(cx, cy, s, rot) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(s, s);
+  // husk leaves
+  ctx.fillStyle = rgb(LIME);
+  ctx.beginPath(); ctx.moveTo(0, 70); ctx.quadraticCurveTo(-62, 30, -46, -40); ctx.quadraticCurveTo(-20, 20, 0, 40); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, 70); ctx.quadraticCurveTo(62, 30, 46, -40); ctx.quadraticCurveTo(20, 20, 0, 40); ctx.fill();
+  // cob
+  ctx.save();
+  rr(ctx, -30, -82, 60, 150, 30); ctx.fillStyle = rgb(YELLOW); ctx.fill(); ctx.clip();
+  ctx.strokeStyle = 'rgba(11,59,38,.55)'; ctx.lineWidth = 4;
+  for (let y = -70; y < 70; y += 17) { ctx.beginPath(); ctx.moveTo(-32, y); ctx.lineTo(32, y + 6); ctx.stroke(); }
+  for (let x = -12; x <= 12; x += 12) { ctx.beginPath(); ctx.moveTo(x, -90); ctx.lineTo(x, 80); ctx.stroke(); }
+  ctx.restore();
+  ctx.restore();
+}
+function wheel(x, y, rot, s = 1) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = BG; ctx.beginPath(); ctx.arc(0, 0, 46, 0, 6.2832); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 44, 0, 6.2832); stroke(ctx);
+  ctx.rotate(rot);
+  for (let k = 0; k < 3; k++) { ctx.rotate(2.0944); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -28); stroke(ctx, CREAM, .5, 6); }
+  circle(0, 0, 12, YELLOW);
+  ctx.restore();
+}
+function check(x, y, s) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  circle(0, 0, 54, LIME);
+  ctx.beginPath(); ctx.moveTo(-24, 2); ctx.lineTo(-7, 19); ctx.lineTo(26, -16); stroke(ctx, [11, 59, 38], 1, 12);
+  ctx.restore();
+}
+
+// ---------- captions with the rotating petal numbering (brand: 0° / 120° / 240°) ----------
+const CAPS = [
+  { n: '01', text: 'Обирайте онлайн', t0: .35, t1: bar(1) - .12, rot: 0 },
+  { n: '02', text: 'Оплачуйте карткою', t0: bar(1) + .05, t1: bar(3) - .12, rot: 120 },
+  { n: '03', text: 'Отримуйте доставку', t0: bar(3) + .05, t1: bar(6) - .15, rot: 240 },
+];
+function captions(t) {
+  for (const c of CAPS) {
+    const ein = outQuint(prog(t, c.t0, c.t0 + .45)), eout = inCubic(prog(t, c.t1 - .3, c.t1));
+    if (ein <= 0 || eout >= 1) continue;
+    const y = 150;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, y - 60, W, 90); ctx.clip();
+    const dy = (1 - ein) * 80 - eout * 80;
+    // petal marker
+    ctx.save(); ctx.translate(112, y - 18 + dy); ctx.rotate(c.rot * Math.PI / 180 * ein);
+    const ph = 50, pw = ph * PETAL.width / PETAL.height; ctx.drawImage(PETAL, -pw / 2, -ph / 2, pw, ph); ctx.restore();
+    ctx.font = '800 30px Inter'; ctx.fillStyle = rgb(YELLOW); ctx.textBaseline = 'alphabetic';
+    ctx.fillText(c.n, 150, y - 6 + dy);
+    ctx.font = '800 54px Inter'; ctx.fillStyle = rgb(CREAM);
+    ctx.fillText(c.text, 204, y + dy);
+    ctx.restore();
+  }
+}
+
+// ---------- progress stem (brand: curved stem line with pollen dots) ----------
+function progressStem(t) {
+  const a = outCubic(prog(t, .2, .8)) * (1 - prog(t, bar(6) - .4, bar(6)));
+  if (a <= 0) return;
+  const x0 = 180, x1 = 900, y = 960;
+  const path = (c, f) => { c.beginPath(); const N = 60; for (let i = 0; i <= N * f; i++) { const u = i / N, x = lerp(x0, x1, u); const yy = y - 18 * Math.sin(u * Math.PI * 2); i ? c.lineTo(x, yy) : c.moveTo(x, yy); } };
+  path(ctx, 1); stroke(ctx, LIME, .22 * a, 5);
+  const marks = [1.9, bar(2) + .3, bar(4) + .9];
+  let f = 0;
+  marks.forEach((m, i) => { f = Math.max(f, (i / 2) * outCubic(prog(t, m - .5, m))); });
+  if (f > 0) { path(ctx, f); stroke(ctx, LIME, a, 6); }
+  [0, .5, 1].forEach((u, i) => {
+    const x = lerp(x0, x1, u), yy = y - 18 * Math.sin(u * Math.PI * 2);
+    const on = outBack(prog(t, marks[i] - .05, marks[i] + .3), 3);
+    circle(x, yy, 11, LIME, .35 * a);
+    if (on > 0) circle(x, yy, 15 * on, YELLOW, a);
+  });
+}
+
+// ---------- frame ----------
+function render(t) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  // drifting pollen
+  for (const p of POLL) {
+    const y = ((p.y - t * p.sp) % H + H) % H, x = p.x + 10 * Math.sin(t * .7 + p.ph);
+    circle(x, y, p.s, YELLOW, p.a);
+  }
+
+  // which shape the morphing rect is
+  const eCard = inOut(prog(t, bar(1), bar(1) + .42));
+  const eBox = inOut(prog(t, bar(3), bar(3) + .42));
+  let R = lerpRect(lerpRect(SCREEN, CARD, eCard), BOX, eBox);
+
+  // truck drive: anticipation back, then accelerate out to the right
+  const D0 = bar(4);                                  // 6.14
+  const back = -24 * Math.sin(Math.PI * prog(t, D0 - .35, D0 + .05));
+  const run = t > D0 ? Math.pow(t - D0, 2.2) * 260 : 0;
+  const tx = back + run;
+  // card tap squash
+  const tap = Math.sin(Math.PI * prog(t, bar(2) - .06, bar(2) + .22)) * .045;
+
+  ctx.save();
+  // gentle card tilt in act 2
+  const tilt = (1 - eBox) * eCard * (-.07 * Math.sin(Math.PI * prog(t, bar(1), bar(1) + .9)));
+  const cxR = R.x + R.w / 2, cyR = R.y + R.h / 2;
+  ctx.translate(cxR + tx, cyR); ctx.rotate(tilt); ctx.scale(1 - tap, 1 - tap); ctx.translate(-cxR, -cyR);
+
+  // ---- act 1: laptop ----
+  const draw = outCubic(prog(t, .0, .75));
+  if (t < bar(1) + .1) {
+    const L = perim(R);
+    rr(ctx, R.x, R.y, R.w, R.h, R.r);
+    ctx.setLineDash([L * draw, L]); stroke(ctx); ctx.setLineDash([]);
+    if (draw < 1) { const p = perimPoint(R, draw); circle(p.x, p.y, 16, YELLOW); }
+  } else {
+    rr(ctx, R.x, R.y, R.w, R.h, R.r); stroke(ctx);
+  }
+  // laptop base
+  const eBase = outBack(prog(t, .55, .95), 1.4) * (1 - inCubic(prog(t, bar(1) - .2, bar(1) + .1)));
+  if (eBase > 0) {
+    const y = SCREEN.y + SCREEN.h + 30 - (1 - eBase) * -40;
+    ctx.globalAlpha = clamp(eBase);
+    ctx.beginPath(); ctx.moveTo(lerp(540, 160, eBase), y); ctx.lineTo(lerp(540, 920, eBase), y); stroke(ctx, CREAM, 1, 16);
+    ctx.beginPath(); ctx.moveTo(SCREEN.x + 40, SCREEN.y + SCREEN.h); ctx.lineTo(SCREEN.x + 20, y); stroke(ctx, CREAM, 1, 10);
+    ctx.beginPath(); ctx.moveTo(SCREEN.x + SCREEN.w - 40, SCREEN.y + SCREEN.h); ctx.lineTo(SCREEN.x + SCREEN.w - 20, y); stroke(ctx, CREAM, 1, 10);
+    ctx.globalAlpha = 1;
+  }
+  // screen UI skeleton: three product tiles, middle one is corn
+  const ui = outCubic(prog(t, .7, 1.1)) * (1 - prog(t, bar(1) - .25, bar(1)));
+  if (ui > 0) {
+    for (let i = 0; i < 3; i++) {
+      const x = SCREEN.x + 46 + i * 172, y = SCREEN.y + 50 + (1 - ui) * 30;
+      rr(ctx, x, y, 144, 200, 16); ctx.fillStyle = rgb(CREAM, (i === 1 ? .0 : .07) * ui); ctx.fill();
+      if (i !== 1) { rr(ctx, x + 20, y + 220, 104, 14, 7); ctx.fillStyle = rgb(CREAM, .18 * ui); ctx.fill(); }
+    }
+  }
+  // corn product, pops on the click (beat at 1.54)
+  const click = 1.54;
+  const cornS = outBack(prog(t, click, click + .4), 2.2) * (1 - inCubic(prog(t, bar(1) - .1, bar(1) + .35)));
+  const cornBase = outCubic(prog(t, .8, 1.2)) * .62;
+  const cs = Math.max(cornBase * (1 - prog(t, click, click + .1)), cornS);
+  if (cs > 0.01) {
+    const cx = lerp(540, CARD.x + 110, eCard), cy = lerp(SCREEN.y + 150, CARD.y + 200, eCard);
+    corn(cx, cy, cs * lerp(1, .5, eCard), -.45 + .45 * prog(t, click, click + .4));
+  }
+  // "add" pill under corn
+  const pill = outBack(prog(t, click + .15, click + .5), 2) * (1 - prog(t, bar(1) - .25, bar(1)));
+  if (pill > 0) { rr(ctx, 540 - 70 * pill, SCREEN.y + 260, 140 * pill, 44, 22); ctx.fillStyle = rgb(YELLOW); ctx.fill(); }
+
+  // ---- act 2: card ----
+  const card = eCard * (1 - eBox);
+  if (card > 0) {
+    const stripe = outQuint(prog(t, bar(1) + .3, bar(1) + .7)) * (1 - inCubic(prog(t, bar(3) - .3, bar(3))));
+    if (stripe > 0) { ctx.fillStyle = rgb(CREAM); ctx.fillRect(R.x + 6, R.y + 64, (R.w - 12) * stripe, 56); }
+    const chip = outBack(prog(t, bar(1) + .45, bar(1) + .8), 2) * (1 - inCubic(prog(t, bar(3) - .3, bar(3))));
+    if (chip > 0) { rr(ctx, R.x + 56, R.y + 170, 96 * chip, 72, 14); ctx.fillStyle = rgb(YELLOW); ctx.fill(); }
+    const c1 = outBack(prog(t, 3.08, 3.38), 2.5) * (1 - inCubic(prog(t, bar(3) - .3, bar(3))));
+    const c2 = outBack(prog(t, 3.38, 3.68), 2.5) * (1 - inCubic(prog(t, bar(3) - .3, bar(3))));
+    circle(R.x + R.w - 130, R.y + R.h - 80, 42 * c1, RED);
+    ctx.globalCompositeOperation = 'lighter';
+    circle(R.x + R.w - 82, R.y + R.h - 80, 42 * c2, YELLOW, .9);
+    ctx.globalCompositeOperation = 'source-over';
+    // dots of a card number
+    const num = outCubic(prog(t, bar(1) + .6, bar(1) + 1.1)) * (1 - prog(t, bar(3) - .3, bar(3)));
+    for (let g = 0; g < 4; g++) for (let k = 0; k < 4; k++) {
+      const ap = clamp(num * 16 - (g * 4 + k)); if (ap <= 0) continue;
+      circle(R.x + 186 + g * 92 + k * 18, R.y + 206, 5, CREAM, .75 * ap);
+    }
+  }
+
+  // ---- act 3: truck ----
+  const truck = eBox;
+  if (truck > 0) {
+    // cab draws on
+    const cab = outCubic(prog(t, bar(3) + .25, bar(3) + .65));
+    if (cab > 0) {
+      ctx.beginPath();
+      ctx.moveTo(732, 650); ctx.lineTo(732, 450); ctx.lineTo(842, 450); ctx.lineTo(902, 540); ctx.lineTo(902, 650);
+      const L = 200 + 110 + 108 + 110;
+      ctx.setLineDash([L * cab, L]); stroke(ctx); ctx.setLineDash([]);
+      const win = outCubic(prog(t, bar(3) + .5, bar(3) + .8));
+      if (win > 0) { ctx.beginPath(); ctx.moveTo(760, 540); ctx.lineTo(760, 478); ctx.lineTo(828, 478); ctx.lineTo(866, 540); ctx.closePath(); ctx.fillStyle = rgb(CREAM, .85 * win); ctx.fill(); }
+      // chassis
+      ctx.beginPath(); ctx.moveTo(200 + 300 * (1 - cab), 668); ctx.lineTo(lerp(500, 902, cab), 668); stroke(ctx, CREAM, 1, 10);
+    }
+    const spin = run / 46;
+    wheel(320, 676, spin, outBack(prog(t, 5.45, 5.75), 2.6));
+    wheel(806, 676, spin, outBack(prog(t, 5.51, 5.81), 2.6));
+    // MAIS mark on the box
+    const m = outBack(prog(t, bar(3) + .85, bar(3) + 1.2), 2);
+    if (m > 0) {
+      const mh = 190 * m, mw = mh * MARK.width / MARK.height;
+      ctx.save(); ctx.translate(BOX.x + BOX.w / 2, BOX.y + BOX.h / 2); ctx.rotate((1 - m) * -2.0944);
+      ctx.drawImage(MARK, -mw / 2, -mh / 2, mw, mh); ctx.restore();
+    }
+  }
+  ctx.restore();
+
+  // tap cursor in act 2 (yellow dot flies in, taps, ripple)
+  {
+    const tIn = bar(2) - .45, tHit = bar(2);
+    const e = outCubic(prog(t, tIn, tHit)), out = inCubic(prog(t, tHit + .2, tHit + .5));
+    if (t > tIn && out < 1) {
+      const x = lerp(1000, 640, e) + out * 300, y = lerp(980, 560, e) + out * 260;
+      circle(x, y, 18 * (1 - .4 * Math.sin(Math.PI * prog(t, tHit - .05, tHit + .15))), YELLOW);
+    }
+    const rp = prog(t, tHit, tHit + .5);
+    if (rp > 0 && rp < 1) { ctx.beginPath(); ctx.arc(640, 560, 20 + 80 * outCubic(rp), 0, 6.2832); stroke(ctx, YELLOW, 1 - rp, 4); }
+    const ck = outBack(prog(t, 3.99, 4.3), 2.4) * (1 - inCubic(prog(t, bar(3) - .35, bar(3) - .05)));
+    check(CARD.x + CARD.w - 10, CARD.y + 10, ck);
+  }
+  // click cursor in act 1
+  {
+    const e = outCubic(prog(t, .95, 1.5));
+    const gone = inCubic(prog(t, 1.75, 2.0));
+    if (t > .95 && gone < 1) {
+      const x = lerp(900, 560, e), y = lerp(760, 470, e);
+      circle(x, y, 18 * (1 - .4 * Math.sin(Math.PI * prog(t, 1.49, 1.69))) * (1 - gone), YELLOW);
+    }
+    const rp = prog(t, 1.54, 2.0);
+    if (rp > 0 && rp < 1) { ctx.beginPath(); ctx.arc(560, 470, 20 + 90 * outCubic(rp), 0, 6.2832); stroke(ctx, YELLOW, 1 - rp, 4); }
+  }
+
+  // road + speed lines in act 3
+  {
+    const road = outCubic(prog(t, bar(3) + .2, bar(3) + .7)) * (1 - prog(t, bar(6) - .3, bar(6)));
+    if (road > 0) {
+      ctx.beginPath(); ctx.moveTo(540 - 540 * road, 724); ctx.lineTo(540 + 540 * road, 724); stroke(ctx, CREAM, .35, 6);
+      const off = run * 1.0;
+      for (let i = 0; i < 9; i++) {
+        const x = ((i * 150 - off) % 1350 + 1350) % 1350 - 120;
+        ctx.beginPath(); ctx.moveTo(x, 760); ctx.lineTo(x + 60, 760); stroke(ctx, CREAM, .18 * road, 6);
+      }
+      if (t > D0 + .2) {
+        const sp = clamp((t - D0 - .2) * 1.5);
+        for (let i = 0; i < 6; i++) {
+          const y = 380 + i * 50, len = 80 + 60 * ((i * 37) % 5);
+          const x = 200 + tx - 60 - ((t * 900 + i * 173) % 260);
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y); stroke(ctx, LIME, .6 * sp, 5);
+        }
+      }
+    }
+  }
+
+  captions(t);
+  progressStem(t);
+
+  // ---- act 4: end card ----
+  const E0 = bar(6);  // 8.60
+  if (t > E0 - .2) {
+    // yellow dot drops in and blooms into the mark
+    const drop = outCubic(prog(t, E0 - .2, E0 + .2));
+    const bloom = outBack(prog(t, E0 + .2, E0 + .75), 1.5);
+    if (bloom < .3) circle(540, lerp(-40, 400, drop), 22 * (1 - bloom / .3 * .6), YELLOW);
+    if (bloom > 0) {
+      const breathe = 1 + .012 * Math.sin((t - E0) * 3);
+      const mh = 400 * bloom * breathe, mw = mh * MARK.width / MARK.height;
+      ctx.save(); ctx.translate(540, 400); ctx.rotate((1 - bloom) * -2.0944 * 1.5);
+      ctx.drawImage(MARK, -mw / 2, -mh / 2 + 10, mw, mh); ctx.restore();
+    }
+    // url
+    const u = outQuint(prog(t, E0 + .6, E0 + 1.1));
+    if (u > 0) {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 660, W, 110); ctx.clip();
+      ctx.font = '800 76px Inter'; ctx.textBaseline = 'alphabetic';
+      const a = 'kukurudza', b = '.in.ua';
+      const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, x0 = 540 - (wa + wb) / 2, y = 745 + (1 - u) * 100;
+      ctx.fillStyle = rgb(CREAM); ctx.fillText(a, x0, y);
+      ctx.fillStyle = rgb(YELLOW); ctx.fillText(b, x0 + wa, y);
+      ctx.restore();
+    }
+    // stem underline
+    const s = outCubic(prog(t, E0 + .9, E0 + 1.5));
+    if (s > 0) {
+      ctx.beginPath(); const N = 50;
+      for (let i = 0; i <= N * s; i++) { const q = i / N, x = lerp(300, 780, q), y = 800 - 10 * Math.sin(q * Math.PI * 2); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      stroke(ctx, LIME, 1, 5);
+      circle(300, 800, 9 * s, YELLOW); if (s >= 1) circle(780, 800, 9 * outBack(prog(t, E0 + 1.5, E0 + 1.8), 3), YELLOW);
+    }
+    // tagline
+    const g = outCubic(prog(t, E0 + 1.2, E0 + 1.7));
+    if (g > 0) {
+      ctx.font = '600 44px Inter'; ctx.textAlign = 'center';
+      ctx.fillStyle = rgb(CREAM, .78 * g); ctx.fillText('насіння гібридів кукурудзи', 540, 880 + (1 - g) * 24);
+      ctx.textAlign = 'left';
+    }
+  }
+}
+
+window.render = render;
+window.DURATION = DURATION;
+window.READY = Promise.all([
+  document.fonts.load("800 54px Inter"), document.fonts.load("600 44px Inter"),
+  img('assets/mark.png').then(i => MARK = i), img('assets/petal.png').then(i => PETAL = i),
+]).then(() => true);
+if (!window.__RENDER_MODE__) {
+  window.READY.then(() => {
+    const start = performance.now();
+    (function loop() { render(((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(loop); })();
+  });
+}
+</script>
+</body>
+</html>
