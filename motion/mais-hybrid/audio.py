@@ -15,8 +15,8 @@ from dsp import SR, secs, place, write_wav, db, rms_db  # noqa: E402
 from music import render_score  # noqa: E402
 from sfx import make  # noqa: E402
 
-DUR = 75.0
-S = dict(hook=0, reg=3.4, years=11.0, fast=20.2, tip=23.4, narrow=33.3, demo=41.2, tricks=52.6, eco=63.3, next=68.3, end=70.9)
+DUR = 91.0
+S = dict(hook=0, reg=3.2, years=10.4, fast=22.7, tip=25.8, narrow=35.5, demo=47.3, tricks=68.4, eco=79.0, next=84.1, end=86.6)
 
 def load(path):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
@@ -43,11 +43,12 @@ def cue(name, at, gain_db, **kw):
 
 for key in ('reg', 'years', 'fast', 'tip', 'narrow', 'demo', 'tricks', 'eco', 'next'):
     cue('swish', S[key] - .15, -30, seed=int(S[key] * 10))
-cue('counter', 14.2, -32, dur=4.0)
-cue('pop', 18.3, -26, pitch=1.2)
-cue('pop', 27.6, -28, pitch=1.4)
-cue('blip', 39.95, -28)
-for t in (52.7, 57.32, 60.44):
+cue('counter', 13.5, -32, dur=3.9)
+cue('pop', 17.4, -26, pitch=1.2)
+cue('pop', 29.82, -28, pitch=1.4)
+cue('blip', 42.1, -28)
+cue('rain', 57.44, -34, dur=2.9, heavy=.2)
+for t in (68.54, 72.9, 76.12):
     cue('pop', t, -28, pitch=1.1)
 cue('whoosh', S['end'] - .2, -22, seed=7)
 cue('shimmer', S['end'] + .35, -24)

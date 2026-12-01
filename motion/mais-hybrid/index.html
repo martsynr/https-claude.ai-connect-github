@@ -22,8 +22,8 @@ const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 
 // scene starts (s) — each is where its sentence begins in the voiceover
-const S = { hook: 0, reg: 3.4, years: 11.0, fast: 20.2, tip: 23.4, narrow: 33.3, demo: 41.2, tricks: 52.6, eco: 63.3, next: 68.3, end: 70.9 };
-const DURATION = 75;
+const S = { hook: 0, reg: 3.2, years: 10.4, fast: 22.7, tip: 25.8, narrow: 35.5, demo: 47.3, tricks: 68.4, eco: 79.0, next: 84.1, end: 86.6 };
+const DURATION = 91;
 
 // ---------- helpers ----------
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -115,16 +115,16 @@ function sceneRegistry(t) {
   const a = S.reg, end = S.years;
   kicker('Державний реєстр України', 1, a, end);
   title(['Понад', [['1500 ', YELLOW], ['гібридів', CREAM]]], 90, 540, 116, 130, a + .1, end);
-  note('і перелік постійно збільшується', 8.24, end, 1460);
+  note('і перелік постійно збільшується', 7.9, end, 1460);
   const e = vis(t, a, end, .3, .35);
   if (e <= 0) return;
   for (const p of DOTS) {
-    const app = outBack(prog(t, 3.7 + p.d * .085, 4.0 + p.d * .085), 2);
+    const app = outBack(prog(t, 3.5 + p.d * .085, 3.8 + p.d * .085), 2);
     circle(p.x, p.y, 4.2 * app, CREAM, .6 * e);
   }
   // the list keeps growing: a new row ticks in, dot by dot, in yellow
   for (let i = 0; i < EXTRA.length; i++) {
-    const p = EXTRA[i], app = outBack(prog(t, 8.5 + i * .03, 8.8 + i * .03), 3);
+    const p = EXTRA[i], app = outBack(prog(t, 8.2 + i * .03, 8.5 + i * .03), 3);
     circle(p.x, p.y, 4.2 * app, YELLOW, e);
   }
 }
@@ -133,13 +133,16 @@ function sceneRegistry(t) {
 function sceneYears(t) {
   const a = S.years, end = S.fast;
   kicker('Перевіряти самому?', 2, a, end);
-  title(['По 10 гібридів', 'на рік'], 90, 540, 116, 130, a + .1, 18.2);
-  title(['Знадобиться', [['150 років', YELLOW]]], 90, 540, 116, 130, 18.3, end);
-  note('щоб перевірити лише новинки\nз реєстру на своєму полі', 15.4, end);
-  const e = vis(t, a + .2, end, .4, .35);
+  title(['По 10 гібридів', 'на рік'], 90, 540, 116, 130, a + .1, 16.55);
+  title(['Знадобиться', [['150 років', YELLOW]]], 90, 540, 116, 130, 16.64, 19.45);
+  title(['Удвічі довше', [['за життя', YELLOW]]], 90, 540, 116, 130, 19.56, end);
+  note('щоб перевірити лише новинки\nз реєстру на своєму полі', 14.6, 19.45);
+  note('середня тривалість життя\nв Україні — удвічі менша', 20.8, end);
+  lifeBars(t, 19.6, end);
+  const e = vis(t, a + .2, 19.5, .4, .35);
   if (e <= 0) return;
   ctx.globalAlpha = e;
-  const c0 = 14.2, c1 = 18.3;
+  const c0 = 13.5, c1 = 17.4;
   const years = Math.floor(150 * inCubic(prog(t, c0, c1)));
   const shown = Math.min(years, 10), s = 34, gx = 540 - 5 * s + s / 2;
   for (let r = 0; r < Math.max(shown, t > a + .6 ? 1 : 0); r++) for (let c = 0; c < 10; c++) {
@@ -152,6 +155,26 @@ function sceneYears(t) {
   ctx.fillStyle = rgb(t > c1 ? YELLOW : CREAM); ctx.fillText(String(t > c1 ? 150 : years), 0, 0);
   ctx.font = '700 56px Inter'; ctx.fillStyle = rgb(CREAM, .8); ctx.fillText('років випробувань', 0, 80);
   ctx.restore(); ctx.textAlign = 'left';
+  ctx.globalAlpha = 1;
+}
+
+function lifeBars(t, a, end) {
+  const e = vis(t, a, end, .4, .35);
+  if (e <= 0) return;
+  ctx.globalAlpha = e;
+  const g1 = outCubic(prog(t, a, a + .7)), g2 = outCubic(prog(t, a + 1.0, a + 1.6));
+  const x0 = 90, L = 900;
+  rr(x0, 900, L * g1, 110, 30); ctx.fillStyle = rgb(YELLOW); ctx.fill();
+  rr(x0, 1130, L / 2 * g2, 110, 30); ctx.fillStyle = rgb(CREAM, .35); ctx.fill();
+  ctx.font = '800 54px Inter';
+  ctx.fillStyle = rgb(DEEP); if (g1 > .6) ctx.fillText('150 років випробувань', x0 + 34, 975);
+  ctx.fillStyle = rgb(CREAM, g2); ctx.fillText('життя', x0 + 34, 1205);
+  // bracket showing the half
+  const h = outCubic(prog(t, a + 1.5, a + 2.1));
+  if (h > 0) {
+    ctx.beginPath(); ctx.moveTo(x0 + L / 2, 1270); ctx.lineTo(x0 + L / 2 + L / 2 * h, 1270); stroke(YELLOW, 1, 6);
+    ctx.font = '800 72px Inter'; ctx.fillStyle = rgb(YELLOW, h); ctx.textAlign = 'center'; ctx.fillText('×2', x0 + L * .75, 1360); ctx.textAlign = 'left';
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -173,9 +196,9 @@ function sceneFast(t) {
 // ---------- 5. choose new hybrids ----------
 function sceneTip(t) {
   const a = S.tip, end = S.narrow;
-  kicker('Порада селекціонерів', 3, 23.6, end);
-  title(['Обирайте', [['новинки', YELLOW]]], 90, 540, 124, 136, 25.3, end);
-  note('Реєстрацію отримує лише гібрид,\nякий справді кращий за наявні', 26.9, end);
+  kicker('Порада селекціонерів', 3, 25.98, end);
+  title(['Обирайте', [['новинки', YELLOW]]], 90, 540, 124, 136, 27.86, end);
+  note('Реєстрацію отримує лише гібрид,\nякий справді кращий за наявні', 29.14, end);
   const e = vis(t, a + .2, end, .5, .35);
   if (e <= 0) return;
   ctx.globalAlpha = e;
@@ -183,12 +206,12 @@ function sceneTip(t) {
   const hs = [250, 300, 280, 340, 320, 500];
   for (let i = 0; i < 6; i++) {
     const isNew = i === 5;
-    const g = isNew ? outBack(prog(t, 27.6, 28.2), 1.4) : outCubic(prog(t, 24.0 + i * .1, 24.6 + i * .1));
-    const better = isNew ? 1 + .06 * Math.sin(Math.PI * prog(t, 31.3, 31.8)) : 1;
+    const g = isNew ? outBack(prog(t, 29.82, 30.4), 1.4) : outCubic(prog(t, 26.3 + i * .1, 26.9 + i * .1));
+    const better = isNew ? 1 + .06 * Math.sin(Math.PI * prog(t, 33.56, 34.1)) : 1;
     const h = hs[i] * g * better, x = x0 + i * (bw + gap);
     rr(x, base - h, bw, h, 18); ctx.fillStyle = isNew ? rgb(YELLOW) : rgb(CREAM, .3); ctx.fill();
     if (isNew && g > .5) {
-      const p = outBack(prog(t, 28.0, 28.4), 2.2);
+      const p = outBack(prog(t, 30.2, 30.6), 2.2);
       rr(x + bw / 2 - 74 * p, base - h - 82, 148 * p, 56, 28); ctx.fillStyle = rgb(LIME); ctx.fill();
       if (p > .8) { ctx.font = '800 30px Inter'; ctx.fillStyle = rgb(DEEP); ctx.textAlign = 'center'; ctx.fillText('НОВИЙ', x + bw / 2, base - h - 44); ctx.textAlign = 'left'; }
     }
@@ -201,17 +224,20 @@ function sceneTip(t) {
 function sceneNarrow(t) {
   const a = S.narrow, end = S.demo;
   kicker('Державний реєстр України', 4, a, end);
-  title(['Коло', [['звужується', YELLOW]]], 90, 540, 124, 136, a + .1, 36.7);
-  title([[['2024', YELLOW], [' рік —', CREAM]], [['100 ', YELLOW], ['новинок', CREAM]]], 90, 540, 124, 136, 36.9, end);
+  title(['Коло', [['звужується', YELLOW]]], 90, 540, 124, 136, a + .1, 38.95);
+  title([[['2024', YELLOW], [' рік —', CREAM]], [['100 ', YELLOW], ['новинок', CREAM]]], 90, 540, 124, 136, 39.08, 43.5);
+  title(['Не всі —', [['одразу в продажу', YELLOW]]], 90, 540, 100, 116, 43.6, end);
   const e = vis(t, a, end, .4, .35);
   if (e <= 0) return;
-  const fade = outCubic(prog(t, 34.6, 36.2)), lit = prog(t, 39.9, 40.6);
+  const fade = outCubic(prog(t, 36.9, 38.4)), lit = prog(t, 42.1, 42.8), sale = prog(t, 45.2, 46.6);
   DOTS.forEach((p, i) => {
     const app = outBack(prog(t, a + p.d * .025, a + .3 + p.d * .025), 2);
     const isH = HUNDRED.has(i);
     if (isH) {
-      const r = lerp(4.2, 6.5, outBack(lit, 3));
-      circle(p.x, p.y, r * app, lit > 0 ? YELLOW : CREAM, (lit > 0 ? 1 : .6) * e);
+      const r = lerp(4.2, 6.5, outBack(lit, 3)) * app;
+      const off = (i * 7919 % 100) / 100 < .45 && sale > (i * 31 % 100) / 140;
+      if (off) { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832); stroke(YELLOW, e, 2.5); }
+      else circle(p.x, p.y, r, lit > 0 ? YELLOW : CREAM, (lit > 0 ? 1 : .6) * e);
     } else circle(p.x, p.y, 4.2 * app, CREAM, lerp(.6, .1, fade) * e);
   });
 }
@@ -226,23 +252,43 @@ function plant(x, y, s, cob = 1) {
 function sceneDemo(t) {
   const a = S.demo, end = S.tricks;
   kicker('Демополя', 5, a, end);
-  title(['Спершу —', [['демополя', YELLOW]]], 90, 540, 124, 136, a + .1, 45.5);
-  title(['З часткою', [['скепсису', YELLOW]]], 90, 540, 124, 136, 45.64, 49.1);
-  title(['Демо —', [['це вітрина', YELLOW]]], 90, 540, 124, 136, 49.22, end);
+  title(['Спершу —', [['демополя', YELLOW]]], 90, 540, 124, 136, a + .1, 51.35);
+  title(['Корисно', [['придивлятися', YELLOW]]], 90, 540, 124, 136, 51.46, 60.25);
+  note('особливо, якщо поле поруч із вашим\nгосподарством і там подібні опади', 53.64, 60.25);
+  title(['З часткою', [['скепсису', YELLOW]]], 90, 540, 124, 136, 60.36, 64.7);
+  title(['Демо —', [['це вітрина', YELLOW]]], 90, 540, 124, 136, 64.82, end);
   const e = vis(t, a + .1, end, .5, .35);
   if (e <= 0) return;
   ctx.globalAlpha = e;
   // a small plot of corn
   for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
-    const g = outBack(prog(t, 41.6 + (r * 6 + c) * .06, 42.0 + (r * 6 + c) * .06), 2);
+    const g = outBack(prog(t, 47.6 + (r * 6 + c) * .06, 48.0 + (r * 6 + c) * .06), 2);
     if (g > 0) plant(220 + c * 128 + (r % 2) * 30, 1060 + r * 150, .95 * g);
   }
+  // your farm next door, and the same rainfall
+  const farm = vis(t, 54.9, 60.3, .45, .35);
+  if (farm > 0) {
+    ctx.globalAlpha = e * farm;
+    const hx = 140, hy = 1480, sc = outBack(prog(t, 54.9, 55.4), 2);
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(sc, sc);
+    ctx.beginPath(); ctx.moveTo(-60, 0); ctx.lineTo(-60, -70); ctx.lineTo(0, -120); ctx.lineTo(60, -70); ctx.lineTo(60, 0); ctx.closePath(); stroke(CREAM, 1, 10);
+    rr(-18, -50, 36, 50, 6); ctx.fillStyle = rgb(YELLOW); ctx.fill();
+    ctx.restore();
+    const dl = outCubic(prog(t, 55.5, 56.4));
+    ctx.beginPath(); ctx.moveTo(220, 1440); ctx.lineTo(lerp(220, 520, dl), lerp(1440, 1400, dl)); ctx.setLineDash([2, 22]); stroke(YELLOW, 1, 10); ctx.setLineDash([]);
+    const rain = prog(t, 57.44, 60.3);
+    if (rain > 0) for (let i = 0; i < 40; i++) {
+      const rx = 170 + (i * 97) % 760, ry = 860 + ((i * 53 + (t - 57.44) * 520) % 520);
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 26); stroke([140, 200, 255], .7 * Math.min(1, rain * 4), 4);
+    }
+    ctx.globalAlpha = e;
+  }
   // the shop window around it
-  const win = outCubic(prog(t, 50.4, 51.2));
+  const win = outCubic(prog(t, 66.1, 66.9));
   if (win > 0) {
     rr(130, 820, 820, 620, 36);
     ctx.setLineDash([2640 * win, 2640]); stroke(CREAM, 1, 12); ctx.setLineDash([]);
-    const tag = outBack(prog(t, 51.1, 51.5), 2.4);
+    const tag = outBack(prog(t, 66.86, 67.3), 2.4);
     if (tag > 0) {
       ctx.save(); ctx.translate(820, 820); ctx.rotate(.08); ctx.scale(tag, tag);
       rr(-140, -36, 280, 72, 36); ctx.fillStyle = rgb(RED); ctx.fill();
@@ -251,9 +297,9 @@ function sceneDemo(t) {
     }
   }
   // a sceptical magnifier sweeps the plot
-  const m = vis(t, 45.8, 49.3, .4, .3);
+  const m = vis(t, 60.5, 64.75, .4, .3);
   if (m > 0) {
-    const u = inOut(prog(t, 45.9, 49.0));
+    const u = inOut(prog(t, 60.6, 64.5));
     const mx = 300 + 480 * u, my = 1110 + 90 * Math.sin(u * Math.PI * 2);
     ctx.globalAlpha = e * m;
     ctx.beginPath(); ctx.arc(mx, my, 92, 0, 6.2832); ctx.fillStyle = 'rgba(244,241,230,.10)'; ctx.fill(); stroke(CREAM, 1, 12);
@@ -265,9 +311,9 @@ function sceneDemo(t) {
 
 // ---------- 8. three demo tricks ----------
 const TRICKS = [
-  { t: 52.7, a: 'Нижча густота —', b: 'більші качани', icon: 'cob' },
-  { t: 57.32, a: 'Спеціальна обробка', b: 'насіння', icon: 'seed' },
-  { t: 60.44, a: 'Додаткове', b: 'удобрення поля', icon: 'drops' },
+  { t: 68.54, a: 'Нижча густота —', b: 'більші качани', icon: 'cob' },
+  { t: 72.9, a: 'Спеціальна обробка', b: 'насіння', icon: 'seed' },
+  { t: 76.12, a: 'Додаткове', b: 'удобрення поля', icon: 'drops' },
 ];
 function sceneTricks(t) {
   const a = S.tricks, end = S.eco;
@@ -316,7 +362,7 @@ function sceneEco(t) {
     ctx.fillText('Степ', p0.x - 10, p0.y + 70);
     ctx.textAlign = 'right'; ctx.fillText('Полісся', p1.x - 34, p1.y + 12); ctx.textAlign = 'left';
   }
-  note('результати з різних регіонів —\nадекватніша інформація', 64.5, end);
+  note('результати з різних регіонів —\nадекватніша інформація', 80.2, end);
 }
 
 // ---------- 10. next video ----------
