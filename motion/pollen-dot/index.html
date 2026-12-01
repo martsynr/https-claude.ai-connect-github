@@ -1,0 +1,276 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pollen Dot</title>
+<style>
+  html,body{margin:0;background:#111;}
+  canvas{display:block;width:540px;height:960px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Pollen Dot — deterministic motion piece. render(t) draws the frame at time t (seconds).
+const W = 1080, H = 1920, DURATION = 16;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+const RED = [232, 35, 31], WHITE = [242, 242, 240];
+const BG_LIGHT = '#ECECE9', BG_DARK = '#0C0C0C';
+const CX = W / 2, CY = H / 2 - 60;
+
+// ---------- helpers ----------
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const outCubic = x => 1 - Math.pow(1 - x, 3);
+const inCubic = x => x * x * x;
+const outBack = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const mixC = (a, b, x) => [lerp(a[0], b[0], x), lerp(a[1], b[1], x), lerp(a[2], b[2], x)];
+
+// spiral blend: at e=0 -> A, e=1 -> B, path curls around B
+function swirl(A, B, e, turns) {
+  const dx = A.x - B.x, dy = A.y - B.y, an = turns * e, k = 1 - e;
+  const c = Math.cos(an), s = Math.sin(an);
+  return { x: B.x + (dx * c - dy * s) * k, y: B.y + (dx * s + dy * c) * k };
+}
+
+// ---------- pollen grains ----------
+const N = 1600;
+const r = rng(20261201);
+const P = [];
+for (let i = 0; i < N; i++) {
+  P.push({
+    k: i, u: r(), v: r(), ph: r() * 6.28, ph2: r() * 6.28,
+    sz: 1.6 + Math.pow(r(), 2.2) * 4.2, d: r(), sp: r(), ang: r() * 6.28,
+    sg: r() < .5 ? -1 : 1,
+    shade: mixC(RED, r() < .5 ? [255, 90, 70] : [150, 10, 12], r() * .45),
+  });
+}
+
+function cloud(p, t) {
+  return {
+    x: p.u * W * 1.15 - W * .075 + 46 * Math.sin(t * .55 + p.ph),
+    y: p.v * H * 1.05 - H * .025 + 56 * Math.sin(t * .37 + p.ph2) - 22 * t,
+  };
+}
+function disc(cx, cy, R, p, t, spin = .35) {
+  const f = (p.k + .5) / N, rr = R * Math.sqrt(f);
+  const th = p.k * 2.39996 + t * spin * (1.4 - f);
+  const j = R * .012 * Math.sin(t * 6 + p.ph);
+  return { x: cx + Math.cos(th) * (rr + j), y: cy + Math.sin(th) * (rr + j) };
+}
+const TB = 6.3; // burst time
+function burst(p, t) {
+  const p0 = disc(CX, CY, 120, p, TB);
+  let dx = p0.x - CX, dy = p0.y - CY, L = Math.hypot(dx, dy);
+  if (L < 8) { dx = Math.cos(p.ang); dy = Math.sin(p.ang); L = 1; }
+  dx /= L; dy /= L;
+  // a little random spread on direction
+  const a = (p.ph - 3.14) * .25, c = Math.cos(a), s = Math.sin(a);
+  const ux = dx * c - dy * s, uy = dx * s + dy * c;
+  const dt = Math.max(0, t - TB), K = 2.1;
+  const v = 450 + 1700 * p.sp * p.sp;
+  const dist = v * (1 - Math.exp(-K * dt)) / K;
+  const settle = Math.min(dt, 1.5);
+  return {
+    x: p0.x + ux * dist + 28 * Math.sin(dt * 1.4 + p.ph) * settle,
+    y: p0.y + uy * dist * 1.1 + 34 * dt + 22 * Math.cos(dt * 1.1 + p.ph2) * settle,
+  };
+}
+
+// grain position + draw size + visibility at time t
+function grain(p, t) {
+  let q, s = p.sz, a = 1;
+  if (t < 2.0) q = cloud(p, t);
+  else if (t < 4.2) {
+    const e = inOut(prog(t, 2.0 + p.d * .7, 3.3 + p.d * .7));
+    q = swirl(cloud(p, t), disc(CX, CY, 170, p, t), e, 2.2 * p.sg);
+    s = lerp(p.sz, 2.2 + p.sz * .55, e);
+  } else if (t < TB) { q = disc(CX, CY, 170, p, t); s = 2.2 + p.sz * .55; }
+  else if (t < 8.4) { q = burst(p, t); s = p.sz * lerp(.8, 1, outCubic(prog(t, TB, TB + .6))); }
+  else {
+    const e = inOut(prog(t, 8.4 + p.d * .45, 9.5 + p.d * .45));
+    q = swirl(burst(p, t), disc(CX, CY, 24, p, t, 1.5), e, 3.2 * p.sg);
+    s = lerp(p.sz, 1.1, e);
+  }
+  // fade grains into the solid dot
+  if (t >= 3.9 && t < TB) a = 1 - outCubic(prog(t, 3.9, 4.5));
+  if (t >= TB && t < TB + .02) a = 1;
+  if (t >= 9.7) a = 1 - prog(t, 9.7, 10.1);
+  return { x: q.x, y: q.y, s, a };
+}
+
+// ---------- the solid red dot ----------
+function dot(t) {
+  if (t >= 3.9 && t < 4.6) {
+    const e = outCubic(prog(t, 3.9, 4.5));
+    return { x: CX, y: CY, rx: 170 * lerp(.9, 1, e), ry: 170 * lerp(.9, 1, e), a: e };
+  }
+  if (t >= 4.6 && t < 5.4) {
+    const e = outBack(prog(t, 4.6, 5.4)), R = lerp(170, 48, e);
+    return { x: CX, y: lerp(CY, CY - 300, e), rx: R, ry: R, a: 1 };
+  }
+  if (t >= 5.4 && t < 6.0) {
+    const u = prog(t, 5.4, 6.0), ph = (u * 2) % 1;
+    const h = Math.sin(ph * Math.PI) * 120 * (1 - u * .45);
+    const contact = Math.exp(-Math.pow(Math.min(ph, 1 - ph) / .07, 2));
+    return { x: CX, y: CY - 300 - h, rx: 48 * (1 + .28 * contact), ry: 48 * (1 - .24 * contact), a: 1 };
+  }
+  if (t >= 6.0 && t < TB) {
+    const e = inCubic(prog(t, 6.0, TB));
+    return { x: CX, y: lerp(CY - 300, CY, e), rx: lerp(48, 120, e) * (1 - .12 * e), ry: lerp(48, 120, e) * (1 + .15 * e), a: 1 };
+  }
+  return null;
+}
+
+// ---------- dot grid ----------
+const LEVELS = [400, 200, 100, 50], LT = [10.0, 10.55, 11.1, 11.65];
+const GRID = [];
+{
+  const g = rng(77);
+  for (let j = -40; j <= 40; j++) for (let i = -12; i <= 12; i++) {
+    const x = CX + i * 50, y = CY + j * 50;
+    if (x < 20 || x > W - 20 || y < 30 || y > H - 30) continue;
+    if (i === 0 && j === 0) continue;
+    let lv = 3;
+    for (let k = 0; k < 4; k++) if ((i * 50) % LEVELS[k] === 0 && (j * 50) % LEVELS[k] === 0) { lv = k; break; }
+    GRID.push({ x, y, lv, d: Math.hypot(x - CX, y - CY), h: g(), ang: Math.atan2(y - CY, x - CX), jit: g() });
+  }
+  const byD = [...GRID].sort((a, b) => a.d - b.d);
+  byD.forEach((p, k) => { p.rank = k; });
+}
+function gridRadius(t) {
+  const R = [20, 14, 10, 7];
+  let r = R[0];
+  for (let k = 1; k < 4; k++) r = lerp(r, R[k], outCubic(prog(t, LT[k], LT[k] + .4)));
+  return r;
+}
+
+// ---------- frame ----------
+function render(t) {
+  // background: dark wipe grows out of the dot at the burst
+  ctx.fillStyle = BG_LIGHT; ctx.fillRect(0, 0, W, H);
+  const wipe = outCubic(prog(t, TB, TB + .75));
+  if (wipe > 0) {
+    ctx.fillStyle = BG_DARK;
+    ctx.beginPath(); ctx.arc(CX, CY, 120 + wipe * 2300, 0, 6.2832); ctx.fill();
+  }
+
+  // thin orbit rings (echo of the dot's motion)
+  const ring = (cx, cy, R, a, col) => {
+    if (a <= 0) return;
+    ctx.strokeStyle = rgb(col, a); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.stroke();
+  };
+  { const u = prog(t, 4.7, 6.0); if (u > 0 && u < 1) ring(CX, CY - 300, lerp(70, 330, outCubic(u)), .35 * (1 - u), [200, 60, 55]); }
+  { const u = prog(t, TB, TB + 1.1); if (u > 0 && u < 1) ring(CX, CY, lerp(130, 900, outCubic(u)), .5 * (1 - u), RED); }
+
+  // grains
+  const g0 = t < 4.6 || (t >= TB && t < 10.1);
+  if (g0) {
+    ctx.lineCap = 'round';
+    for (const p of P) {
+      const a = grain(p, t);
+      if (a.a <= .01) continue;
+      const b = grain(p, t - 1 / 75);
+      const mv = Math.hypot(a.x - b.x, a.y - b.y);
+      const col = rgb(p.shade, a.a);
+      if (mv > 1.5) {
+        ctx.strokeStyle = col; ctx.lineWidth = a.s * 2;
+        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(a.x, a.y); ctx.stroke();
+      } else {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.s, 0, 6.2832); ctx.fill();
+        if (a.s > 3) { // tiny highlight -> bead look
+          ctx.fillStyle = `rgba(255,190,180,${.55 * a.a})`;
+          ctx.beginPath(); ctx.arc(a.x - a.s * .35, a.y - a.s * .35, a.s * .32, 0, 6.2832); ctx.fill();
+        }
+      }
+    }
+  }
+
+  // solid dot (first act)
+  const D = dot(t);
+  if (D && D.a > 0) {
+    ctx.fillStyle = rgb(RED, D.a);
+    ctx.beginPath(); ctx.ellipse(D.x, D.y, D.rx, D.ry, 0, 0, 6.2832); ctx.fill();
+  }
+
+  // grid act
+  if (t >= 9.7) {
+    const gr = gridRadius(t);
+    const collapse = t >= 13.3;
+    const finalSolid = outCubic(prog(t, 14.45, 14.9));
+    const M = GRID.length;
+    const rip = t >= 12.2 ? (t - 12.2) * 1500 : -1;
+
+    for (const p of GRID) {
+      const t0 = LT[p.lv] + p.d / 3200;
+      let sc = outBack(prog(t, t0, t0 + .38));
+      if (sc <= 0) continue;
+      let x = p.x, y = p.y, rad = gr * sc, red = 0;
+      if (rip >= 0) {
+        const w = Math.exp(-Math.pow((p.d - rip) / 80, 2));
+        red = Math.max(w, (p.h < .14 && p.d < rip) ? 1 : 0);
+        rad *= 1 + .5 * w;
+        const push = 14 * w; x += Math.cos(p.ang) * push; y += Math.sin(p.ang) * push;
+      }
+      if (collapse) {
+        const e = inOut(prog(t, 13.3 + p.d / 3600 + p.jit * .15, 14.25 + p.d / 3600 + p.jit * .15));
+        const rr = 150 * Math.sqrt((p.rank + .5) / M);
+        const tgt = { x: CX + Math.cos(p.ang + t * .4) * rr, y: CY + Math.sin(p.ang + t * .4) * rr };
+        const q = swirl({ x, y }, tgt, e, 1.4);
+        x = q.x; y = q.y;
+        red = lerp(red, 1, outCubic(clamp(e * 1.6)));
+        rad = lerp(rad, 4.6, e);
+      }
+      const a = 1 - finalSolid;
+      if (a <= 0) continue;
+      ctx.fillStyle = rgb(mixC(WHITE, RED, red), a);
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill();
+    }
+
+    // the red "pollen" dot at the centre
+    if (!collapse || finalSolid > 0) {
+      let R = collapse ? 0 : lerp(24, gr * 1.45, prog(t, 10.0, 10.6));
+      const appear = outCubic(prog(t, 9.75, 10.1));
+      const pulse = rip >= 0 && rip < 300 ? 1 + .35 * Math.sin(rip / 300 * Math.PI) : 1;
+      if (finalSolid > 0) {
+        const breathe = 1 + .025 * Math.sin((t - 14.9) * 3.2) * prog(t, 14.9, 15.3);
+        R = 150 * lerp(.92, 1, finalSolid) * breathe;
+      }
+      if (R > 0) {
+        ctx.fillStyle = rgb(RED, collapse ? finalSolid : appear);
+        ctx.beginPath(); ctx.arc(CX, CY, R * pulse, 0, 6.2832); ctx.fill();
+      }
+    }
+  }
+
+  // closing: a few grains shed off the final dot
+  if (t > 15.0) {
+    const g = rng(5);
+    for (let i = 0; i < 26; i++) {
+      const a0 = g() * 6.28, st = 15.0 + g() * .7, dt = t - st;
+      if (dt <= 0) continue;
+      const dist = 150 + (1 - Math.exp(-1.6 * dt)) * (60 + g() * 160);
+      ctx.fillStyle = rgb(RED, clamp(1 - dt / 1.0));
+      ctx.beginPath(); ctx.arc(CX + Math.cos(a0) * dist, CY + Math.sin(a0) * dist + 20 * dt, 2 + g() * 3, 0, 6.2832); ctx.fill();
+    }
+  }
+}
+
+window.render = render;
+window.DURATION = DURATION;
+// live preview when opened in a browser
+if (!window.__RENDER_MODE__) {
+  const start = performance.now();
+  (function loop() { render(((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>
