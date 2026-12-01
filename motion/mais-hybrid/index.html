@@ -12,19 +12,18 @@
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <script>
-// "Як вибрати гібрид кукурудзи" — based on the mais-seeds.com article
-// "Я узнаю його з тисячі. Як вибрати гібрид та не постаріти".
+// "Як обрати гібрид кукурудзи" — cut to the recorded voiceover (assets/voiceover.mp3).
+// Cue times below are word timestamps from assets/words.json (Whisper).
 // Same visual language as mais-delivery: Deep Field, cream lines, Pollen Yellow dot.
 const W = 1080, H = 1920;
 const BG = '#0B3B26';
-const DEEP = [11, 59, 38], CREAM = [244, 241, 230], YELLOW = [245, 188, 0], LIME = [191, 207, 11], RED = [227, 6, 19], GREEN = [10, 122, 67];
+const DEEP = [11, 59, 38], CREAM = [244, 241, 230], YELLOW = [245, 188, 0], LIME = [191, 207, 11], RED = [227, 6, 19];
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 
-// music: generated "hopeful" score at 88 bpm -> one bar = 4 beats
-const BEAT = 60 / 88, BAR = BEAT * 4;
-const B = n => n * BAR;
-const DURATION = B(13) + .3;          // ≈ 35.8 s
+// scene starts (s) — each is where its sentence begins in the voiceover
+const S = { hook: 0, reg: 3.4, years: 11.0, fast: 20.2, tip: 23.4, narrow: 33.3, demo: 41.2, tricks: 52.6, eco: 63.3, next: 68.3, end: 70.9 };
+const DURATION = 75;
 
 // ---------- helpers ----------
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -40,14 +39,13 @@ const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function circle(x, y, r, col, a = 1) { if (r <= 0 || a <= 0) return; ctx.fillStyle = rgb(col, a); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
 function stroke(col = CREAM, a = 1, wd = 12) { ctx.strokeStyle = rgb(col, a); ctx.lineWidth = wd; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
 function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-// visibility envelope of a scene element: in over `di` s from a, out over `do_` s ending at b
 const vis = (t, a, b, di = .45, do_ = .35) => outCubic(prog(t, a, a + di)) * (1 - inCubic(prog(t, b - do_, b)));
+let t_ = 0;
 
 // ---------- type ----------
-// lines: array of lines; a line is a string or an array of [text, colour] segments
 function title(lines, x, y0, size, lh, tin, tout, opt = {}) {
-  const weight = opt.weight || 800, col = opt.color || CREAM, alpha = opt.alpha ?? 1;
-  ctx.font = `${weight} ${size}px Inter`; ctx.textBaseline = 'alphabetic';
+  const col = opt.color || CREAM;
+  ctx.font = `800 ${size}px Inter`; ctx.textBaseline = 'alphabetic';
   lines.forEach((ln, i) => {
     const ein = outQuint(prog(t_, tin + i * .08, tin + i * .08 + .55));
     const eout = inCubic(prog(t_, tout - .4 + i * .05, tout + i * .05));
@@ -57,7 +55,7 @@ function title(lines, x, y0, size, lh, tin, tout, opt = {}) {
     const total = segs.reduce((s, g) => s + ctx.measureText(g[0]).width, 0);
     let xx = opt.center ? x - total / 2 : x;
     ctx.save(); ctx.beginPath(); ctx.rect(0, y - size * 1.05, W, size * 1.38); ctx.clip();
-    for (const [s, c] of segs) { ctx.fillStyle = rgb(c, alpha); ctx.fillText(s, xx, y + dy); xx += ctx.measureText(s).width; }
+    for (const [s, c] of segs) { ctx.fillStyle = rgb(c); ctx.fillText(s, xx, y + dy); xx += ctx.measureText(s).width; }
     ctx.restore();
   });
 }
@@ -75,230 +73,269 @@ function kicker(text, n, tin, tout) {
 function note(text, tin, tout, y = 1585) {
   const e = vis(t_, tin, tout, .5, .3);
   if (e <= 0) return;
-  ctx.font = '500 40px Inter'; ctx.fillStyle = rgb(CREAM, .72 * e);
-  const lines = text.split('\n');
-  lines.forEach((l, i) => ctx.fillText(l, 90, y + i * 54 + (1 - e) * 20));
+  ctx.font = '500 40px Inter'; ctx.fillStyle = rgb(CREAM, .75 * e);
+  text.split('\n').forEach((l, i) => ctx.fillText(l, 90, y + i * 54 + (1 - e) * 20));
 }
 
 // ---------- assets ----------
 const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = src; });
 let LOGO, PETAL;
 
-// ---------- background pollen ----------
 const POLL = [];
 { const r = rng(12); for (let i = 0; i < 110; i++) POLL.push({ x: r() * W, y: r() * H, s: 1.5 + r() * 3, sp: 6 + r() * 16, ph: r() * 6.28, a: .1 + r() * .22 }); }
 
-// ---------- scene 1: the bunker fills with grain ----------
-const HOP = [[250, 860], [830, 860], [620, 1270], [460, 1270]];
-function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
-const GRAIN = [];
-{
-  const r = rng(5);
-  while (GRAIN.length < 520) {
-    const x = 250 + r() * 580, y = 990 + r() * 280;
-    if (inPoly(x, y, [[262, 872], [818, 872], [610, 1258], [470, 1258]])) GRAIN.push({ x, y, s: 6 + r() * 4, sx: 540 + (r() - .5) * 90, ph: r() * 6.28 });
+// ---------- 1. hook ----------
+const SWARM = [];
+{ const r = rng(3); for (let i = 0; i < 160; i++) SWARM.push({ x: r() * W, y: 700 + r() * 900, d: r(), k: i, sg: r() < .5 ? -1 : 1 }); }
+function sceneHook(t) {
+  const end = S.reg;
+  title(['Як не вмерти,', 'обираючи', [['гібрид ', YELLOW], ['кукурудзи?', YELLOW]]], 90, 520, 104, 120, .1, end);
+  const e = vis(t, 0, end, .3, .3);
+  const cx = 540, cy = 1180;
+  for (const p of SWARM) {
+    const f = inOut(prog(t, .3 + p.d * .8, 1.4 + p.d * .8));
+    const rr_ = 70 * Math.sqrt((p.k + .5) / SWARM.length), th = p.k * 2.39996 + t;
+    const tx = cx + Math.cos(th) * rr_, ty = cy + Math.sin(th) * rr_;
+    const an = 2.4 * p.sg * f, dx = p.x - tx, dy = p.y - ty, k = 1 - f;
+    const x = tx + (dx * Math.cos(an) - dy * Math.sin(an)) * k, y = ty + (dx * Math.sin(an) + dy * Math.cos(an)) * k;
+    circle(x, y, lerp(3.5, 3, f), YELLOW, e * (1 - prog(t, 2.0, 2.3)));
   }
-  GRAIN.sort((a, b) => b.y - a.y);
-  GRAIN.forEach((g, i) => { g.t0 = 1.1 + Math.pow(i / GRAIN.length, .9) * 3.6; });
+  const d = outBack(prog(t, 2.0, 2.4), 2);
+  circle(cx, cy, 74 * d * (1 + .05 * Math.sin(t * 6)), YELLOW, e);
+  if (d > .5) { ctx.font = '800 96px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = rgb(DEEP, e); ctx.fillText('?', cx, cy + 34); ctx.textAlign = 'left'; }
 }
-function scene1(t) {
-  const end = B(2);
-  kicker('Як вибрати гібрид кукурудзи', 1, .2, end);
-  title(['Який гібрид', [['кукурудзи ', CREAM], ['обрати?', YELLOW]]], 90, 540, 104, 120, .35, 2.55);
-  title([[['«', YELLOW], ['Бункер', CREAM]], [['покаже', CREAM], ['»', YELLOW]]], 90, 540, 124, 136, 2.75, end);
-  note('— найпоширеніша відповідь аграріїв', 3.0, end);
 
-  const e = vis(t, .5, end, .6, .4);
+// ---------- dot field shared by "registry" and "narrowing" ----------
+const DOTS = [];
+{ const r = rng(44); for (let j = 0; j < 30; j++) for (let i = 0; i < 50; i++) DOTS.push({ x: 148 + i * 16, y: 800 + j * 16, h: r(), d: Math.hypot(i - 24.5, j - 14.5) }); }
+const HUNDRED = new Set(); { const r = rng(9); while (HUNDRED.size < 100) HUNDRED.add(Math.floor(r() * DOTS.length)); }
+const EXTRA = []; { const r = rng(10); for (let i = 0; i < 50; i++) EXTRA.push({ x: 148 + i * 16, y: 800 + 30 * 16, d: r() }); }
+
+function sceneRegistry(t) {
+  const a = S.reg, end = S.years;
+  kicker('Державний реєстр України', 1, a, end);
+  title(['Понад', [['1500 ', YELLOW], ['гібридів', CREAM]]], 90, 540, 116, 130, a + .1, end);
+  note('і перелік постійно збільшується', 8.24, end, 1460);
+  const e = vis(t, a, end, .3, .35);
   if (e <= 0) return;
-  ctx.save(); ctx.globalAlpha = e; ctx.translate(0, 90 + (1 - e) * 40);
-  // grains falling from the spout above
-  for (const g of GRAIN) {
-    const u = (t - g.t0) / .55;
-    if (u < 0) continue;
-    const f = clamp(u), y = lerp(720, g.y, f * f), x = lerp(g.sx, g.x, outCubic(f));
-    circle(x, y, g.s * .5 + 1, YELLOW, .95);
+  for (const p of DOTS) {
+    const app = outBack(prog(t, 3.7 + p.d * .085, 4.0 + p.d * .085), 2);
+    circle(p.x, p.y, 4.2 * app, CREAM, .6 * e);
   }
-  // hopper
-  ctx.beginPath(); HOP.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); stroke();
-  ctx.beginPath(); ctx.moveTo(460, 1270); ctx.lineTo(470, 1330); ctx.lineTo(610, 1330); ctx.lineTo(620, 1270); stroke();
-  // auger spout
-  ctx.beginPath(); ctx.moveTo(420, 690); ctx.lineTo(560, 690); ctx.quadraticCurveTo(600, 690, 600, 730); stroke(CREAM, .5, 10);
-  ctx.restore();
+  // the list keeps growing: a new row ticks in, dot by dot, in yellow
+  for (let i = 0; i < EXTRA.length; i++) {
+    const p = EXTRA[i], app = outBack(prog(t, 8.5 + i * .03, 8.8 + i * .03), 3);
+    circle(p.x, p.y, 4.2 * app, YELLOW, e);
+  }
 }
 
-// ---------- scene 2: 100+ years ----------
-function scene2(t) {
-  const a = B(2), end = B(4);
-  kicker('Перевіряти все самому?', 2, a + .05, end);
-  title(['10 гібридів', [['на рік', CREAM]]], 90, 540, 120, 134, a + .15, a + 2.6);
-  title([[['Понад ', CREAM], ['100 років', YELLOW]]], 90, 540, 104, 120, a + 2.75, end);
-  note('щоб перевірити всі гібриди\nз Держреєстру сортів України', a + 2.8, end);
-
-  const e = vis(t, a + .3, end, .5, .4);
+// ---------- 3. 150 years ----------
+function sceneYears(t) {
+  const a = S.years, end = S.fast;
+  kicker('Перевіряти самому?', 2, a, end);
+  title(['По 10 гібридів', 'на рік'], 90, 540, 116, 130, a + .1, 18.2);
+  title(['Знадобиться', [['150 років', YELLOW]]], 90, 540, 116, 130, 18.3, end);
+  note('щоб перевірити лише новинки\nз реєстру на своєму полі', 15.4, end);
+  const e = vis(t, a + .2, end, .4, .35);
   if (e <= 0) return;
   ctx.globalAlpha = e;
-  // year grid: each row = one season with 10 test plots
-  const c0 = a + .4, c1 = a + 2.6;
-  const years = Math.floor(lerp(0, 100, inCubic(prog(t, c0, c1)) * 1));
-  const shown = Math.min(years, 10), cols = 10, s = 34, gx = 540 - (cols * s) / 2 + s / 2;
-  for (let r = 0; r < shown; r++) for (let c = 0; c < cols; c++)
-    circle(gx + c * s, 1450 - r * 22, 6, r === shown - 1 ? YELLOW : CREAM, r === shown - 1 ? .9 : .25);
-  // counter
+  const c0 = 14.2, c1 = 18.3;
+  const years = Math.floor(150 * inCubic(prog(t, c0, c1)));
+  const shown = Math.min(years, 10), s = 34, gx = 540 - 5 * s + s / 2;
+  for (let r = 0; r < Math.max(shown, t > a + .6 ? 1 : 0); r++) for (let c = 0; c < 10; c++) {
+    const pop = r === 0 && years === 0 ? outBack(prog(t, a + .6 + c * .05, a + .9 + c * .05), 3) : 1;
+    circle(gx + c * s, 1430 - r * 22, 6 * pop, r === shown - 1 || years === 0 ? YELLOW : CREAM, r === shown - 1 || years === 0 ? .9 : .25);
+  }
   const pop = 1 + .15 * Math.sin(Math.PI * prog(t, c1, c1 + .3));
   ctx.save(); ctx.translate(540, 1000); ctx.scale(pop, pop);
   ctx.font = '800 250px Inter'; ctx.textAlign = 'center';
-  ctx.fillStyle = rgb(t > c1 ? YELLOW : CREAM); ctx.fillText(t > c1 ? '100+' : String(years), 0, 0);
+  ctx.fillStyle = rgb(t > c1 ? YELLOW : CREAM); ctx.fillText(String(t > c1 ? 150 : years), 0, 0);
   ctx.font = '700 56px Inter'; ctx.fillStyle = rgb(CREAM, .8); ctx.fillText('років випробувань', 0, 80);
   ctx.restore(); ctx.textAlign = 'left';
   ctx.globalAlpha = 1;
 }
 
-// ---------- scene 3: choose new hybrids ----------
-function scene3(t) {
-  const a = B(4), end = B(6);
-  kicker('Порада селекціонера', 3, a + .05, end);
-  title(['Обирайте', [['новинки', YELLOW]]], 90, 540, 124, 136, a + .15, end);
-  note('Новий гібрид реєструють, лише якщо\nвін кращий за вже зареєстровані', a + .9, a + 2.9);
-  note('Гібриди, старші за 10 років,\nуже не конкурують з новими', a + 3.0, end);
+// ---------- 4. faster? ----------
+function sceneFast(t) {
+  const a = S.fast, end = S.tip;
+  title(['Як обрати', [['швидше?', YELLOW]]], 90, 540, 130, 146, a + .1, end);
+  const e = vis(t, a, end, .3, .3);
+  if (e <= 0) return;
+  const run = inOut(prog(t, a + .2, end - .1));
+  const x = lerp(-80, 1160, run), y = 1100;
+  for (let i = 0; i < 7; i++) {
+    const yy = y - 90 + i * 30, len = 120 + 90 * ((i * 37) % 5);
+    ctx.beginPath(); ctx.moveTo(x - 90 - (i % 3) * 30, yy); ctx.lineTo(x - 90 - len, yy); stroke(LIME, .7 * e, 6);
+  }
+  circle(x, y, 70, YELLOW, e);
+}
 
-  const e = vis(t, a + .3, end, .5, .4);
+// ---------- 5. choose new hybrids ----------
+function sceneTip(t) {
+  const a = S.tip, end = S.narrow;
+  kicker('Порада селекціонерів', 3, 23.6, end);
+  title(['Обирайте', [['новинки', YELLOW]]], 90, 540, 124, 136, 25.3, end);
+  note('Реєстрацію отримує лише гібрид,\nякий справді кращий за наявні', 26.9, end);
+  const e = vis(t, a + .2, end, .5, .35);
   if (e <= 0) return;
   ctx.globalAlpha = e;
   const base = 1430, bw = 96, gap = 34, x0 = 540 - (6 * bw + 5 * gap) / 2;
-  const hs = [250, 300, 280, 340, 320, 520];
-  const old = prog(t, a + 3.0, a + 3.6);
+  const hs = [250, 300, 280, 340, 320, 500];
   for (let i = 0; i < 6; i++) {
     const isNew = i === 5;
-    const g = isNew ? outBack(prog(t, a + 1.0, a + 1.6), 1.4) : outCubic(prog(t, a + .4 + i * .08, a + .9 + i * .08));
-    const h = hs[i] * g, x = x0 + i * (bw + gap);
-    const dim = !isNew && i < 3 ? old : 0;
-    rr(x, base - h, bw, h, 18); ctx.fillStyle = isNew ? rgb(YELLOW) : rgb(CREAM, .32 - .2 * dim); ctx.fill();
+    const g = isNew ? outBack(prog(t, 27.6, 28.2), 1.4) : outCubic(prog(t, 24.0 + i * .1, 24.6 + i * .1));
+    const better = isNew ? 1 + .06 * Math.sin(Math.PI * prog(t, 31.3, 31.8)) : 1;
+    const h = hs[i] * g * better, x = x0 + i * (bw + gap);
+    rr(x, base - h, bw, h, 18); ctx.fillStyle = isNew ? rgb(YELLOW) : rgb(CREAM, .3); ctx.fill();
     if (isNew && g > .5) {
-      const p = outBack(prog(t, a + 1.45, a + 1.8), 2.2);
+      const p = outBack(prog(t, 28.0, 28.4), 2.2);
       rr(x + bw / 2 - 74 * p, base - h - 82, 148 * p, 56, 28); ctx.fillStyle = rgb(LIME); ctx.fill();
       if (p > .8) { ctx.font = '800 30px Inter'; ctx.fillStyle = rgb(DEEP); ctx.textAlign = 'center'; ctx.fillText('НОВИЙ', x + bw / 2, base - h - 44); ctx.textAlign = 'left'; }
     }
-  }
-  // "10+ years" bracket over the oldest three
-  if (old > 0) {
-    const xa = x0, xb = x0 + 3 * bw + 2 * gap, y = base + 44;
-    ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(lerp(xa, xb, outCubic(old)), y); stroke(RED, 1, 6);
-    ctx.font = '700 34px Inter'; ctx.fillStyle = rgb(CREAM, .8 * old); ctx.fillText('10+ років', xa, y + 52);
   }
   ctx.beginPath(); ctx.moveTo(x0 - 30, base); ctx.lineTo(x0 + 6 * bw + 5 * gap + 30, base); stroke(CREAM, .5, 6);
   ctx.globalAlpha = 1;
 }
 
-// ---------- scene 4: yield doubled ----------
-function scene4(t) {
-  const a = B(6), end = B(8);
-  kicker('Урожайність кукурудзи в Україні', 4, a + .05, end);
-  title(['Більш ніж', [['у 2 рази ', YELLOW], ['вища', CREAM]]], 90, 540, 116, 130, a + .15, end);
-  note('нові гібриди + кращі технології\nвирощування', a + 1.6, end);
+// ---------- 6. the field narrows to 100 ----------
+function sceneNarrow(t) {
+  const a = S.narrow, end = S.demo;
+  kicker('Державний реєстр України', 4, a, end);
+  title(['Коло', [['звужується', YELLOW]]], 90, 540, 124, 136, a + .1, 36.7);
+  title([[['2024', YELLOW], [' рік —', CREAM]], [['100 ', YELLOW], ['новинок', CREAM]]], 90, 540, 124, 136, 36.9, end);
+  const e = vis(t, a, end, .4, .35);
+  if (e <= 0) return;
+  const fade = outCubic(prog(t, 34.6, 36.2)), lit = prog(t, 39.9, 40.6);
+  DOTS.forEach((p, i) => {
+    const app = outBack(prog(t, a + p.d * .025, a + .3 + p.d * .025), 2);
+    const isH = HUNDRED.has(i);
+    if (isH) {
+      const r = lerp(4.2, 6.5, outBack(lit, 3));
+      circle(p.x, p.y, r * app, lit > 0 ? YELLOW : CREAM, (lit > 0 ? 1 : .6) * e);
+    } else circle(p.x, p.y, 4.2 * app, CREAM, lerp(.6, .1, fade) * e);
+  });
+}
 
-  const e = vis(t, a + .3, end, .5, .4);
+// ---------- 7. demo fields ----------
+function plant(x, y, s, cob = 1) {
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 110 * s); stroke(LIME, 1, 6 * s);
+  ctx.beginPath(); ctx.moveTo(x, y - 40 * s); ctx.quadraticCurveTo(x - 40 * s, y - 70 * s, x - 56 * s, y - 50 * s); stroke(LIME, 1, 5 * s);
+  ctx.beginPath(); ctx.moveTo(x, y - 62 * s); ctx.quadraticCurveTo(x + 40 * s, y - 92 * s, x + 56 * s, y - 72 * s); stroke(LIME, 1, 5 * s);
+  ctx.fillStyle = rgb(YELLOW); ctx.beginPath(); ctx.ellipse(x + 12 * s, y - 64 * s, 11 * s * cob, 26 * s * cob, .35, 0, 6.2832); ctx.fill();
+}
+function sceneDemo(t) {
+  const a = S.demo, end = S.tricks;
+  kicker('Демополя', 5, a, end);
+  title(['Спершу —', [['демополя', YELLOW]]], 90, 540, 124, 136, a + .1, 45.5);
+  title(['З часткою', [['скепсису', YELLOW]]], 90, 540, 124, 136, 45.64, 49.1);
+  title(['Демо —', [['це вітрина', YELLOW]]], 90, 540, 124, 136, 49.22, end);
+  const e = vis(t, a + .1, end, .5, .35);
   if (e <= 0) return;
   ctx.globalAlpha = e;
-  const base = 1440, bw = 230;
-  const g1 = outCubic(prog(t, a + .45, a + 1.0)), g2 = outBack(prog(t, a + 1.0, a + 1.9), 1.2);
-  const h1 = 270 * g1, h2 = 560 * g2;
-  rr(230, base - h1, bw, h1, 28); ctx.fillStyle = rgb(CREAM, .35); ctx.fill();
-  rr(620, base - h2, bw, h2, 28); ctx.fillStyle = rgb(YELLOW); ctx.fill();
-  ctx.font = '800 54px Inter'; ctx.textAlign = 'center';
-  if (g1 > .6) { ctx.fillStyle = rgb(CREAM, g1); ctx.fillText('30 ц/га', 345, base - h1 - 28); }
-  if (g2 > .9) { ctx.fillStyle = rgb(YELLOW); ctx.font = '800 72px Inter'; ctx.fillText('×2+', 735, base - h2 - 34); }
-  ctx.font = '700 40px Inter'; ctx.fillStyle = rgb(CREAM, .8);
-  ctx.fillText('2000 рік', 345, base + 60); ctx.fillText('тепер', 735, base + 60);
-  ctx.textAlign = 'left';
-  ctx.beginPath(); ctx.moveTo(180, base); ctx.lineTo(900, base); stroke(CREAM, .5, 6);
+  // a small plot of corn
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+    const g = outBack(prog(t, 41.6 + (r * 6 + c) * .06, 42.0 + (r * 6 + c) * .06), 2);
+    if (g > 0) plant(220 + c * 128 + (r % 2) * 30, 1060 + r * 150, .95 * g);
+  }
+  // the shop window around it
+  const win = outCubic(prog(t, 50.4, 51.2));
+  if (win > 0) {
+    rr(130, 820, 820, 620, 36);
+    ctx.setLineDash([2640 * win, 2640]); stroke(CREAM, 1, 12); ctx.setLineDash([]);
+    const tag = outBack(prog(t, 51.1, 51.5), 2.4);
+    if (tag > 0) {
+      ctx.save(); ctx.translate(820, 820); ctx.rotate(.08); ctx.scale(tag, tag);
+      rr(-140, -36, 280, 72, 36); ctx.fillStyle = rgb(RED); ctx.fill();
+      ctx.font = '800 34px Inter'; ctx.fillStyle = rgb(CREAM); ctx.textAlign = 'center'; ctx.fillText('РЕКЛАМА', 0, 12); ctx.textAlign = 'left';
+      ctx.restore();
+    }
+  }
+  // a sceptical magnifier sweeps the plot
+  const m = vis(t, 45.8, 49.3, .4, .3);
+  if (m > 0) {
+    const u = inOut(prog(t, 45.9, 49.0));
+    const mx = 300 + 480 * u, my = 1110 + 90 * Math.sin(u * Math.PI * 2);
+    ctx.globalAlpha = e * m;
+    ctx.beginPath(); ctx.arc(mx, my, 92, 0, 6.2832); ctx.fillStyle = 'rgba(244,241,230,.10)'; ctx.fill(); stroke(CREAM, 1, 12);
+    ctx.beginPath(); ctx.moveTo(mx + 66, my + 66); ctx.lineTo(mx + 140, my + 140); stroke(CREAM, 1, 20);
+    ctx.font = '800 92px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = rgb(YELLOW); ctx.fillText('?', mx, my + 32); ctx.textAlign = 'left';
+  }
   ctx.globalAlpha = 1;
 }
 
-// ---------- scene 5: one of a thousand ----------
-const PLOTS = [];
-{ const r = rng(44); for (let j = 0; j < 25; j++) for (let i = 0; i < 40; i++) PLOTS.push({ x: 150 + i * 20, y: 780 + j * 20, h: r(), d: Math.hypot(i - 19.5, j - 12) }); }
-const WINNER = PLOTS[12 * 40 + 27];
-const PARAMS = ['урожайність', 'збиральна вологість', 'щільність обгортки', 'кут кріплення качана', '+ ще ~16'];
-function scene5(t) {
-  const a = B(8), end = B(10.5);
-  kicker('Робота селекціонера', 5, a + .05, end);
-  title(['1 гектар —', [['до 1000 ', YELLOW], ['ділянок', CREAM]]], 90, 540, 104, 120, a + .15, a + 2.5);
-  title([[['≈20 ', YELLOW], ['параметрів', CREAM]], 'для кожної'], 90, 540, 112, 126, a + 2.7, a + 4.8);
-  title(['Один', [['з тисячі', YELLOW]]], 90, 540, 130, 144, a + 5.0, end);
-
-  const e = vis(t, a + .2, end, .4, .3);
+// ---------- 8. three demo tricks ----------
+const TRICKS = [
+  { t: 52.7, a: 'Нижча густота —', b: 'більші качани', icon: 'cob' },
+  { t: 57.32, a: 'Спеціальна обробка', b: 'насіння', icon: 'seed' },
+  { t: 60.44, a: 'Додаткове', b: 'удобрення поля', icon: 'drops' },
+];
+function sceneTricks(t) {
+  const a = S.tricks, end = S.eco;
+  kicker('Що може бути на демо', 6, a, end);
+  title(['Три прийоми', [['демополів', YELLOW]]], 90, 540, 112, 126, a + .1, end);
+  const e = vis(t, a, end, .3, .35);
   if (e <= 0) return;
-  // dots appear in a wave, then the selection filters them away
-  const sel = prog(t, a + 3.0, a + 5.2);
-  for (const p of PLOTS) {
-    const app = outBack(prog(t, a + .3 + p.d * .045, a + .6 + p.d * .045), 2);
-    const isW = p === WINNER;
-    const gone = isW ? 0 : outCubic(prog(sel, p.h * .85, p.h * .85 + .15));
-    const r = 5.5 * app * (1 - gone);
-    if (!isW) circle(p.x, p.y, r, CREAM, .55 * e);
-  }
-  // the chosen one
-  {
-    const app = outBack(prog(t, a + .3 + WINNER.d * .045, a + .6 + WINNER.d * .045), 2);
-    const grow = outBack(prog(t, a + 5.0, a + 5.6), 1.8);
-    const toC = inOut(prog(t, a + 5.3, a + 6.0));
-    const x = lerp(WINNER.x, 540, toC), y = lerp(WINNER.y, 1030, toC);
-    const R = lerp(5.5 * app, 70, grow);
-    circle(x, y, R, sel > 0 ? YELLOW : CREAM, e);
-    const rp = prog(t, a + 5.0, a + 5.8);
-    if (rp > 0 && rp < 1) { ctx.beginPath(); ctx.arc(x, y, R + 20 + 120 * outCubic(rp), 0, 6.2832); stroke(YELLOW, (1 - rp) * e, 4); }
-  }
-  // parameter chips
-  let cx = 90, cy = 1380;
-  ctx.font = '700 36px Inter';
-  PARAMS.forEach((s, i) => {
-    const w = ctx.measureText(s).width + 56;
-    if (cx + w > 990) { cx = 90; cy += 82; }
-    const p = outBack(prog(t, a + 2.9 + i * .18, a + 3.25 + i * .18), 2) * (1 - inCubic(prog(t, a + 4.9, a + 5.2)));
-    if (p > 0) {
-      ctx.save(); ctx.translate(cx + w / 2, cy + 30); ctx.scale(p, p);
-      rr(-w / 2, -30, w, 60, 30); ctx.fillStyle = rgb(i === 0 ? YELLOW : CREAM, i === 0 ? 1 : .14); ctx.fill();
-      ctx.fillStyle = rgb(i === 0 ? DEEP : CREAM); ctx.textAlign = 'center'; ctx.fillText(s, 0, 13); ctx.textAlign = 'left';
-      ctx.restore();
-    }
-    cx += w + 16;
+  TRICKS.forEach((k, i) => {
+    const p = outBack(prog(t, k.t, k.t + .45), 1.6);
+    if (p <= 0) return;
+    const y = 760 + i * 250, x = 90 + (1 - p) * -200;
+    ctx.globalAlpha = e * clamp(p);
+    rr(x, y, 900, 210, 32); ctx.fillStyle = rgb(CREAM, .09); ctx.fill();
+    // icon
+    const ix = x + 110, iy = y + 105;
+    if (k.icon === 'cob') { ctx.fillStyle = rgb(YELLOW); ctx.beginPath(); ctx.ellipse(ix, iy, 30, 66, .35, 0, 6.2832); ctx.fill(); circle(ix - 52, iy + 46, 8, LIME); circle(ix + 52, iy - 46, 8, LIME); }
+    if (k.icon === 'seed') { ctx.fillStyle = rgb(YELLOW); ctx.beginPath(); ctx.moveTo(ix, iy - 52); ctx.quadraticCurveTo(ix + 46, iy, ix, iy + 52); ctx.quadraticCurveTo(ix - 46, iy, ix, iy - 52); ctx.fill(); ctx.beginPath(); ctx.arc(ix, iy, 72, -1.2, 1.9); stroke(LIME, 1, 7); }
+    if (k.icon === 'drops') { for (let d = 0; d < 3; d++) { const dx = ix - 40 + d * 40, dy = iy - 20 + (d % 2) * 40; ctx.fillStyle = rgb(LIME); ctx.beginPath(); ctx.moveTo(dx, dy - 30); ctx.quadraticCurveTo(dx + 22, dy, dx, dy + 18); ctx.quadraticCurveTo(dx - 22, dy, dx, dy - 30); ctx.fill(); } }
+    ctx.font = '800 54px Inter'; ctx.fillStyle = rgb(CREAM); ctx.fillText(k.a, x + 230, y + 92);
+    ctx.fillStyle = rgb(YELLOW); ctx.fillText(k.b, x + 230, y + 158);
+    ctx.globalAlpha = 1;
   });
 }
 
-// ---------- scene 6: from the Steppe to Polissia ----------
-function stemPoint(u) { return { x: lerp(170, 910, u), y: lerp(1440, 880, u) + 60 * Math.sin(u * Math.PI * 1.6) }; }
-function scene6(t) {
-  const a = B(10.5), end = B(12);
-  kicker('Контрольні випробування', 6, a + .05, end);
-  title(['Від Степу', [['до ', CREAM], ['Полісся', YELLOW]]], 90, 540, 124, 136, a + .15, end);
-  note('Гібрид перевіряють у різних регіонах,\nперш ніж вивести на ринок', a + 1.0, end);
-
-  const e = vis(t, a, end, .3, .3);
+// ---------- 9. ecological variety trials ----------
+function stemPoint(u) { return { x: lerp(170, 910, u), y: lerp(1440, 900, u) + 60 * Math.sin(u * Math.PI * 1.6) }; }
+function sceneEco(t) {
+  const a = S.eco, end = S.next;
+  kicker('Надійніше джерело', 7, a, end);
+  title(['Екологічні', [['сортовипробування', YELLOW]]], 90, 540, 86, 104, a + .1, end);
+  const e = vis(t, a, end, .3, .35);
   if (e <= 0) return;
-  const drawn = outCubic(prog(t, a + .2, a + 2.2));
+  const drawn = outCubic(prog(t, a + .3, a + 2.6));
   ctx.beginPath();
   for (let i = 0; i <= 80 * drawn; i++) { const p = stemPoint(i / 80); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
   stroke(LIME, e, 7);
-  const stops = [0, .33, .66, 1], names = ['Степ', '', '', 'Полісся'];
+  const stops = [0, .25, .5, .75, 1];
   stops.forEach((u, i) => {
-    const p = stemPoint(u), on = outBack(prog(t, a + .3 + u * 1.9, a + .6 + u * 1.9), 3);
-    circle(p.x, p.y, 16 * on, CREAM, e);
-    if (names[i] && on > .5) { ctx.font = '700 38px Inter'; ctx.fillStyle = rgb(CREAM, .85 * e); ctx.textAlign = i ? 'right' : 'left'; ctx.fillText(names[i], p.x + (i ? -34 : -10), p.y + (i ? 12 : 70)); ctx.textAlign = 'left'; }
+    const p = stemPoint(u), on = outBack(prog(t, a + .4 + u * 2.2, a + .7 + u * 2.2), 3);
+    circle(p.x, p.y, 16 * on, i === 4 ? YELLOW : CREAM, e);
   });
-  // the chosen dot rides the stem
-  const ride = inOut(prog(t, a + .15, a + 2.3));
-  const p = stemPoint(ride), q0 = { x: 540, y: 1030 };
-  const ent = outCubic(prog(t, a - .1, a + .3));
-  circle(lerp(q0.x, p.x, ent), lerp(q0.y, p.y, ent), lerp(70, 26, ent), YELLOW, 1);
+  const lb = vis(t, a + 2.4, end, .4, .3);
+  if (lb > 0) {
+    ctx.font = '700 38px Inter'; ctx.fillStyle = rgb(CREAM, .85 * lb);
+    const p0 = stemPoint(0), p1 = stemPoint(1);
+    ctx.fillText('Степ', p0.x - 10, p0.y + 70);
+    ctx.textAlign = 'right'; ctx.fillText('Полісся', p1.x - 34, p1.y + 12); ctx.textAlign = 'left';
+  }
+  note('результати з різних регіонів —\nадекватніша інформація', 64.5, end);
 }
 
-// ---------- scene 7: end card ----------
-function scene7(t) {
-  const E0 = B(12);
+// ---------- 10. next video ----------
+function sceneNext(t) {
+  const a = S.next, end = S.end;
+  title(['Про них —', [['у наступному', YELLOW]], [['відео', YELLOW]]], 90, 640, 120, 136, a + .05, end);
+  const e = vis(t, a + .3, end, .4, .3);
+  if (e <= 0) return;
+  const nudge = 18 * Math.sin((t - a) * 7);
+  const x = 700 + nudge;
+  ctx.beginPath(); ctx.moveTo(x - 160, 1180); ctx.lineTo(x + 60, 1180); ctx.moveTo(x, 1120); ctx.lineTo(x + 60, 1180); ctx.lineTo(x, 1240); stroke(YELLOW, e, 18);
+}
+
+// ---------- end card ----------
+function sceneEnd(t) {
+  const E0 = S.end;
   if (t < E0 - .3) return;
   const fly = inOut(prog(t, E0 - .3, E0 + .2));
-  const from = stemPoint(1);
-  const dx = lerp(from.x, 540, fly), dy = lerp(from.y, 700, fly);
+  const dx = lerp(780, 540, fly), dy = lerp(1180, 700, fly);
   const wipe = inOut(prog(t, E0 + .1, E0 + .65));
   if (wipe > 0) circle(540, 700, 26 + wipe * 1500, CREAM);
   if (wipe < 1) circle(dx, dy, 26, YELLOW);
@@ -328,21 +365,23 @@ function scene7(t) {
   }
 }
 
-// ---------- progress stem along the bottom ----------
+// ---------- progress line ----------
+const MARKS = [S.hook, S.reg, S.years, S.tip, S.narrow, S.demo, S.tricks, S.eco];
 function progress(t) {
-  const a = outCubic(prog(t, .3, .9)) * (1 - prog(t, B(12) - .4, B(12)));
+  const a = outCubic(prog(t, .3, .9)) * (1 - prog(t, S.end - .4, S.end));
   if (a <= 0) return;
-  const f = clamp(t / B(12));
+  const f = clamp(t / S.end);
   ctx.beginPath(); ctx.moveTo(90, 1760); ctx.lineTo(990, 1760); stroke(LIME, .2 * a, 5);
   ctx.beginPath(); ctx.moveTo(90, 1760); ctx.lineTo(lerp(90, 990, f), 1760); stroke(LIME, a, 5);
-  for (let i = 0; i < 6; i++) {
-    const x = lerp(90, 990, B([0, 2, 4, 6, 8, 10.5][i]) / B(12)), on = t >= B([0, 2, 4, 6, 8, 10.5][i]) + .1;
-    circle(x, 1760, on ? 11 : 8, on ? YELLOW : LIME, a * (on ? 1 : .35));
-  }
+  for (const m of MARKS) { const x = lerp(90, 990, m / S.end), on = t >= m + .1; circle(x, 1760, on ? 11 : 8, on ? YELLOW : LIME, a * (on ? 1 : .35)); }
 }
 
 // ---------- frame ----------
-let t_ = 0;
+const SCENES = [
+  [sceneHook, S.hook, S.reg], [sceneRegistry, S.reg, S.years], [sceneYears, S.years, S.fast], [sceneFast, S.fast, S.tip],
+  [sceneTip, S.tip, S.narrow], [sceneNarrow, S.narrow, S.demo], [sceneDemo, S.demo, S.tricks], [sceneTricks, S.tricks, S.eco],
+  [sceneEco, S.eco, S.next], [sceneNext, S.next, S.end],
+];
 function render(t) {
   t_ = t;
   ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
@@ -350,14 +389,9 @@ function render(t) {
     const y = ((p.y - t * p.sp) % H + H) % H, x = p.x + 10 * Math.sin(t * .7 + p.ph);
     circle(x, y, p.s, YELLOW, p.a);
   }
-  if (t < B(2) + .1) scene1(t);
-  if (t > B(2) - .2 && t < B(4) + .1) scene2(t);
-  if (t > B(4) - .2 && t < B(6) + .1) scene3(t);
-  if (t > B(6) - .2 && t < B(8) + .1) scene4(t);
-  if (t > B(8) - .2 && t < B(10.5) + .1) scene5(t);
-  if (t > B(10.5) - .2 && t < B(12) + .1) scene6(t);
+  for (const [fn, a, b] of SCENES) if (t > a - .2 && t < b + .1) fn(t);
   progress(t);
-  scene7(t);
+  sceneEnd(t);
 }
 
 window.render = render;

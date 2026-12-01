@@ -1,9 +1,9 @@
-"""Builds assets/music.m4a for mais-hybrid: generated score + SFX on the scene cues.
+"""Builds assets/music.m4a for mais-hybrid: voiceover + generated score (ducked) + light SFX.
 
   python motion/mais-hybrid/audio.py
 
-Uses the studio kit (.claude/skills/make-2d-video/kit/audio). Cue times mirror
-index.html: 88 bpm, one bar = 4 beats, scene changes on bars 2, 4, 6, 8, 10.5, 12.
+Uses the studio kit (.claude/skills/make-2d-video/kit/audio). Cue times mirror the
+scene starts in index.html (word timestamps of assets/voiceover.mp3).
 """
 import os, subprocess, sys, tempfile
 import numpy as np
@@ -15,46 +15,47 @@ from dsp import SR, secs, place, write_wav, db, rms_db  # noqa: E402
 from music import render_score  # noqa: E402
 from sfx import make  # noqa: E402
 
-BAR = 60 / 88 * 4
-B = lambda n: n * BAR
-DUR = B(13) + .3
+DUR = 75.0
+S = dict(hook=0, reg=3.4, years=11.0, fast=20.2, tip=23.4, narrow=33.3, demo=41.2, tricks=52.6, eco=63.3, next=68.3, end=70.9)
 
-score = render_score([{"start": 0, "end": DUR, "mood": "hopeful", "intensity": .55}], DUR, seed=1)
-out = np.zeros((secs(DUR + .5), 2), np.float32)
-place(out, score[:len(out)], 0, db(-3))
+def load(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+n = secs(DUR)
+vo = np.zeros((n, 2), np.float32); v = load(os.path.join(HERE, 'assets', 'voiceover.mp3'))[:n]; vo[:len(v)] = v
+vo *= db(-18 - rms_db(vo))
+
+music = render_score([{"start": 0, "end": DUR, "mood": "hopeful", "intensity": .45}], DUR, seed=3)[:n]
+music *= db(-18 - rms_db(music))
+# duck the music under the voice: smoothed voice envelope -> gain between -13 dB (voice) and -5 dB (gaps / end card)
+env = np.abs(vo).max(1)
+win = secs(.25); env = np.convolve(env, np.ones(win) / win, 'same')
+k = secs(.4); env = np.convolve(env, np.ones(k) / k, 'same')
+speaking = np.clip(env / (env.max() * .08), 0, 1)
+gain = db(-5) * (1 - speaking) + db(-13) * speaking
+out = np.zeros((n, 2), np.float32)
+place(out, music * gain[:len(music), None], 0)
+place(out, vo, 0)
 
 def cue(name, at, gain_db, **kw):
     place(out, make(name, **kw), secs(at), db(gain_db))
 
-# scene transitions
-for n in (2, 4, 6, 8, 10.5):
-    cue('whoosh', B(n) - .3, -16, seed=int(n * 10))
-# 1: grain pouring into the bunker
-cue('rain', 1.1, -24, dur=3.8, heavy=.3)
-# 2: year counter, then the 100+ hit
-cue('counter', B(2) + .4, -20, dur=2.2)
-cue('hit', B(2) + 2.6, -14)
-# 3: bars pop, the new one lands
-for i in range(5):
-    cue('pop', B(4) + .4 + i * .08, -24, pitch=.9 + i * .05)
-cue('pop', B(4) + 1.0, -16, pitch=1.4)
-# 4: the yield bar rises
-cue('riser', B(6) + .2, -22, dur=1.6)
-# 5: plots appear, parameters, the chosen one
-cue('shimmer', B(8) + .3, -24, dur=1.8)
-for i in range(5):
-    cue('blip', B(8) + 2.9 + i * .18, -22, pitch=1 + i * .08)
-cue('ding', B(8) + 5.0, -14)
-# 6/7: route and the logo
-cue('swish', B(10.5) + .2, -20)
-cue('whoosh', B(12) - .2, -14, seed=7)
-cue('shimmer', B(12) + .35, -18)
+for key in ('reg', 'years', 'fast', 'tip', 'narrow', 'demo', 'tricks', 'eco', 'next'):
+    cue('swish', S[key] - .15, -30, seed=int(S[key] * 10))
+cue('counter', 14.2, -32, dur=4.0)
+cue('pop', 18.3, -26, pitch=1.2)
+cue('pop', 27.6, -28, pitch=1.4)
+cue('blip', 39.95, -28)
+for t in (52.7, 57.32, 60.44):
+    cue('pop', t, -28, pitch=1.1)
+cue('whoosh', S['end'] - .2, -22, seed=7)
+cue('shimmer', S['end'] + .35, -24)
 
-out *= db(-16 - rms_db(out))
 peak = np.abs(out).max()
 if peak > .95: out *= .95 / peak
 with tempfile.TemporaryDirectory() as d:
     wav = os.path.join(d, 'mix.wav'); write_wav(wav, out)
-    dst = os.path.join(HERE, 'assets', 'music.m4a'); os.makedirs(os.path.dirname(dst), exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'aac', '-b:a', '192k', dst], check=True)
+    dst = os.path.join(HERE, 'assets', 'music.m4a')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', dst], check=True)
 print('wrote', dst)
