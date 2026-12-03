@@ -2,7 +2,7 @@
 //        node render.mjs --stills dir t1 t2 -> PNG stills at times
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { spawn } from 'child_process';
+import { spawn, execFileSync } from 'child_process';
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import path from 'path';
 const here = path.dirname(new URL(import.meta.url).pathname);
@@ -26,5 +26,7 @@ if (args[0] === '--stills') {
     if (f % 150 === 0) console.log('frame', f);
   }
   ff.stdin.end(); await new Promise(r => ff.on('close', r));
+  // add synthesized SFX under the voice (sound.py -> out/sfx.wav, mixed by mix.sh)
+  if (existsSync(here + '/out/sfx.wav')) execFileSync(here + '/mix.sh', [path.resolve(out)], { stdio: 'inherit' });
 }
 await browser.close();
