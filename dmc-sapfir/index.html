@@ -199,11 +199,14 @@ function build() {
   const s6 = { gy: 1180 };
   s6.h = fit('Холодостійкість', 800, 112, 900);
   s6.l2 = wrap('та енергійний стартовий ріст', 74, 700, 900, 0, 450, 88, 'center');
-  s6.l3 = wrap('толерантний до ранніх строків посіву', 52, 500, 820, 0, 1400, 70, 'center');
+  s6.l3 = wrap('толерантний до ранніх строків посіву', 52, 500, 820, 0, 1540, 70, 'center');
   S.s6 = s6;
-  K(v(20.15), 540, s6.gy - R - 2, R, 360);
-  K(v(20.35), 540, s6.gy + 46, 20, 0);
-  K(v(25.2), 540, s6.gy + 46, 20);
+  const kx = SP.ox + (SP.kx - SP.bx) * SP.sc, ky = s6.gy + 70 + (SP.ky - SP.by) * SP.sc;
+  K(v(20.15), kx, s6.gy - R - 2, R, 360);
+  K(v(20.4), kx, ky, 26, 0);
+  K(v(20.62), kx, ky, 0, 0);
+  K(v(25.15), kx, ky, 0, 0);
+  K(v(25.3), kx, ky - 30, 18, 0);
 
   // ===== 7: steppe / forest-steppe =====
   const s7 = { by: x => 1310 + 46 * Math.sin(x / 150 + .6) };
@@ -458,28 +461,73 @@ function scene6(g, t) {
     g.globalAlpha = .22 * a * (1 - Math.abs(x - 540) / 420); g.fillStyle = C.cream; g.beginPath(); g.arc(x, y, 3 + rnd(i + 3) * 4, 0, 7); g.fill();
   }
   g.globalAlpha = 1;
-  const sp = eo(P(t, v(20.5), v(21.9)));
-  if (sp > 0) {
-    g.strokeStyle = C.lime; g.lineWidth = 16; g.lineCap = 'round';
-    g.beginPath();
-    const N = 40; for (let i = 0; i <= N * sp; i++) {
-      const u = i / N, y = s.gy + 30 - u * 420, x = 540 + Math.sin(u * 3.2) * 34 * u;
-      i ? g.lineTo(x, y) : g.moveTo(x, y);
-    }
-    g.stroke();
-    const leaf = (u, dir, tt, len) => {
-      const p = eback(P(t, tt, tt + .55)); if (p <= 0) return;
-      const y = s.gy + 30 - u * 420, x = 540 + Math.sin(u * 3.2) * 34 * u;
-      const sway = Math.sin(t * 2 + dir) * .05;
-      g.save(); g.translate(x, y); g.rotate(dir * (-.55 + sway)); g.scale(dir * p, p);
-      g.fillStyle = C.lime; g.beginPath(); g.moveTo(0, 0);
-      g.quadraticCurveTo(len * .45, -len * .42, len, -len * .12); g.quadraticCurveTo(len * .5, len * .18, 0, 0); g.fill(); g.restore();
-    };
-    leaf(.55, -1, v(21.0), 190); leaf(.78, 1, v(21.4), 160); leaf(.98, -1, v(21.8), 90);
-  }
+  drawSprout(g, t, s);
   txt(g, 'Холодостійкість', 540, 330, s.h, 800, C.cream, P(t, v(19.75), v(20.3)), { align: 'center' });
   words(g, t, s.l2, [20.64, 20.82, 21.52, 22.02].map(v), C.cream, { a: .85 });
   words(g, t, s.l3, [22.52, 23.20, 23.38, 23.98, 24.32].map(v), C.lime, { dy: 26 });
+}
+// Sprout redrawn from the supplied reference image (image units: 72x249, origin = stem base 44,185)
+const SP = { sc: 3.2, ox: 566, kx: 20, ky: 183, bx: 44, by: 185 };
+function cubicPart(g, p, u) { // draw first u of a cubic bezier p=[x0,y0,x1,y1,x2,y2,x3,y3]
+  const N = 30; g.beginPath();
+  for (let i = 0; i <= N * u; i++) {
+    const q = i / N, m = 1 - q;
+    const x = m*m*m*p[0] + 3*m*m*q*p[2] + 3*m*q*q*p[4] + q*q*q*p[6];
+    const y = m*m*m*p[1] + 3*m*m*q*p[3] + 3*m*q*q*p[5] + q*q*q*p[7];
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.stroke();
+}
+function drawSprout(g, t, s) {
+  const oy = s.gy + 70;
+  g.save(); g.translate(SP.ox, oy); g.scale(SP.sc, SP.sc); g.translate(-SP.bx, -SP.by);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  // root
+  const rp = eo(P(t, v(20.55), v(21.6)));
+  if (rp > 0) {
+    g.strokeStyle = '#ddcda6'; g.lineWidth = 1.7;
+    cubicPart(g, [44, 186, 48, 200, 45, 222, 44.5, 248], rp);
+  }
+  // stem
+  const sp = eo(P(t, v(20.65), v(21.25)));
+  if (sp > 0) {
+    g.strokeStyle = '#72ba5a'; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(44.5, 186); g.lineTo(lerp(44.5, 45.5, sp), lerp(186, 138, sp)); g.stroke();
+  }
+  // leaves, unfolding from the stem top
+  const leaf = (tt, dur, rot0, draw) => {
+    const p = P(t, tt, tt + dur); if (p <= 0) return;
+    const e = eback(p), sway = Math.sin(t * 1.8 + rot0 * 7) * .025 * p;
+    g.save(); g.translate(45.5, 140); g.rotate(rot0 * (1 - eo(p)) + sway); g.scale(Math.min(1, e * 1.1) * .98 + .02, e);
+    g.translate(-45.5, -140); draw(); g.restore();
+  };
+  leaf(v(21.25), .75, .5, () => { // right leaf (dark)
+    g.fillStyle = '#3f8e23';
+    g.beginPath(); g.moveTo(45, 141); g.bezierCurveTo(46, 100, 56, 56, 72, 35); g.bezierCurveTo(71, 72, 62, 112, 48.5, 141); g.closePath(); g.fill();
+  });
+  leaf(v(21.0), .8, -.45, () => { // left leaf (light, dark rim on the right)
+    g.fillStyle = '#54a53d';
+    g.beginPath(); g.moveTo(47, 141); g.bezierCurveTo(46, 82, 30, 32, 10, 1); g.bezierCurveTo(13, 52, 28, 108, 44, 141); g.closePath(); g.fill();
+    g.fillStyle = '#3f8e23';
+    g.beginPath(); g.moveTo(47, 141); g.bezierCurveTo(46, 82, 30, 32, 10, 1); g.bezierCurveTo(28, 36, 41, 86, 44.5, 141); g.closePath(); g.fill();
+  });
+  // kernel (grows out of the falling dot)
+  const kp = P(t, v(20.4), v(20.7));
+  if (kp > 0) {
+    const e = eback(kp);
+    g.save(); g.translate(SP.kx, SP.ky); g.scale(e, e); g.translate(-SP.kx, -SP.ky);
+    g.beginPath(); g.moveTo(45, 181); g.bezierCurveTo(38, 175, 26, 171, 8, 171.5);
+    g.bezierCurveTo(1.5, 172, 0, 178, 0, 184); g.bezierCurveTo(0, 192, 3, 196.5, 10, 196.5);
+    g.bezierCurveTo(26, 196.5, 38, 192, 45, 188); g.closePath();
+    g.fillStyle = '#f4cd1f'; g.fill();
+    g.save(); g.clip();
+    g.fillStyle = '#eab713'; g.fillRect(0, 191, 50, 10);
+    g.fillStyle = '#f9e70b'; g.fillRect(0, 170, 4.5, 30);
+    g.restore();
+    g.fillStyle = '#ddcda6'; g.beginPath(); g.ellipse(31, 183.5, 12, 3.6, -.03, 0, 7); g.fill();
+    g.restore();
+  }
+  g.restore();
 }
 function scene7(g, t) {
   const s = S.s7;
