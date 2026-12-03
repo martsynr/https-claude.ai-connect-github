@@ -14,11 +14,12 @@ canvas{height:100vh;max-width:100vw;object-fit:contain;display:block}
 </head>
 <body>
 <canvas id="cv" width="1080" height="1920"></canvas>
+<script src="logo-dots.js"></script>
 <audio id="vo" src="voiceover.mp3" preload="auto"></audio>
 <script>
 // Timeline is synced to voiceover.mp3, which starts at t = VO (seconds).
-const W = 1080, H = 1920, DUR = 61, VO = 2.2;
-const C = { bg: '#0B3B26', dot: '#F5BC00', cream: '#F4F1E6', lime: '#BFCF0B' };
+const W = 1080, H = 1920, DUR = 65, VO = 2.2;
+const C = { bg: '#0B3B26', dot: '#F5BC00', cream: '#F4F1E6', lime: '#BFCF0B', red: '#E30613' };
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
 const lx = layer.getContext('2d');
@@ -267,10 +268,11 @@ function build() {
 
   // ===== 11: outro =====
   K(56.95, s1.tx, s1.ty, s1.tr, 520);
-  K(59.6, s1.tx, s1.ty, s1.tr);
-  K(60.2, 540, 960, 34, 0);
-  K(60.45, 540, 960, 30, 0);
-  K(60.9, 540, 960, 0, 0);
+  K(58.75, s1.tx, s1.ty, s1.tr);
+  const lt = [LOGO_C[0] + LOGO.top[0], LOGO_C[1] + LOGO.top[1]];
+  K(60.3, lt[0], lt[1], 29, 380);
+  K(61.0, lt[0], lt[1], 29);
+  K(61.5, lt[0], lt[1], 0);
 }
 
 // ---------- corn halftone ----------
@@ -342,7 +344,8 @@ const scenes = [
   { a: v(29.9), b: v(36.55), draw: scene8 },
   { a: v(36.1), b: v(45.55), draw: scene9 },
   { a: v(45.1), b: v(54.05), draw: scene10 },
-  { a: v(53.6), b: DUR + 1, exitAt: 59.6, draw: scene11 },
+  { a: v(53.6), b: 59.3, exitAt: 58.7, draw: scene11 },
+  { a: 58.6, b: DUR + 1, exitAt: 999, draw: scene12 },
 ];
 
 function scene1(g, t) {
@@ -352,12 +355,13 @@ function scene1(g, t) {
 }
 function scene2(g, t) {
   const s = S.s2;
-  txt(g, 'DMC Sapfir —', X0, 660, 58, 700, C.lime, P(t, v(.0), v(.5)));
+  txt(g, 'DMC Sapfir', X0, 660, 58, 700, C.lime, P(t, v(.0), v(.5)));
+  txt(g, '—', X0 + meas('DMC Sapfir ', 58, 700).width, 660, 58, 700, C.red, P(t, v(.1), v(.6)));
   s.big.forEach((w, i) => txt(g, w.s, w.x, w.y, 124, 800, C.cream, P(t, s.tb[i] - .1, s.tb[i] + .45)));
   const keys = new Set(['стабільної', 'врожайності']);
   words(g, t, s.body, s.tw, w => keys.has(w) ? C.lime : C.cream, { dy: 30 });
-  const rp = eo(P(t, v(.3), v(1.1))); g.fillStyle = C.cream; g.globalAlpha = .25;
-  g.fillRect(X0, 1140, 900 * rp, 2); g.globalAlpha = 1;
+  const rp = eo(P(t, v(.3), v(1.1))); g.fillStyle = C.red;
+  g.fillRect(X0, 1160, 900 * rp, 5);
 }
 function scene3(g, t) {
   const s = S.s3;
@@ -366,6 +370,7 @@ function scene3(g, t) {
   const grid = (lvl, amt) => {
     if (lvl < 0 || amt <= 0) return;
     const cols = s.cols[lvl], sp = W / cols, rows = Math.ceil(H / sp);
+    const redC = Math.floor(250 / sp), redR = Math.floor(1640 / sp);
     g.fillStyle = C.cream;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const x = c * sp + sp / 2, y = r * sp + sp / 2;
@@ -374,6 +379,7 @@ function scene3(g, t) {
       const loc = cl((amt - dist * .45) / .55);
       const f = cl(Math.min(Math.abs(y - b0), Math.abs(y - b1)) / 60);
       const rr = sp * .2 * eback(loc) * f; if (rr <= .3) continue;
+      g.fillStyle = r === redR && c === redC ? C.red : C.cream;
       g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
     }
   };
@@ -408,7 +414,7 @@ function scene4(g, t) {
     const shimmer = 1 + .18 * Math.sin(t * 6 + i * 1.3) * P(t, v(14.6), v(15));
     const r1 = s.R + 48, r2 = s.R + 48 + 90 * rayP * shimmer;
     if (rayP > 0) {
-      g.strokeStyle = i === 8 ? C.dot : C.lime; g.lineWidth = 10; g.lineCap = 'round';
+      g.strokeStyle = i === 8 ? C.dot : C.red; g.lineWidth = 10; g.lineCap = 'round';
       g.beginPath(); g.moveTo(s.cx + Math.cos(a) * r1, s.cy + Math.sin(a) * r1); g.lineTo(s.cx + Math.cos(a) * r2, s.cy + Math.sin(a) * r2); g.stroke();
     }
     if (i < 8 && p > 0) { g.fillStyle = C.cream; g.beginPath(); g.arc(x, y, 24 * eback(p), 0, 7); g.fill(); }
@@ -531,7 +537,7 @@ function drawSprout(g, t, s) {
 }
 function scene7(g, t) {
   const s = S.s7;
-  words(g, t, s.lab, [v(25.4)], C.lime);
+  words(g, t, s.lab, [v(25.4)], w => w === '—' ? C.red : C.lime);
   words(g, t, s.big, [25.94, 26.68].map(v), C.cream);
   const zk = new Set(['степової', 'лісостепової', 'зон']);
   words(g, t, s.sub, [26.98, 27.16, 27.80, 28.48, 28.70, 29.62].map(v), w => zk.has(w) ? C.lime : C.cream, { dy: 26 });
@@ -617,7 +623,7 @@ function scene10(g, t) {
   const wy = 1090, wp = [P(t, v(49.36), v(49.8)), P(t, v(49.5), v(49.95)), P(t, v(49.65), v(50.1))];
   const xs = [270, 540, 810];
   if (wp[0] > 0) { // sun
-    const e = eback(wp[0]); g.fillStyle = C.dot === C.dot ? C.cream : C.cream;
+    const e = eback(wp[0]); g.fillStyle = C.red;
     g.beginPath(); g.arc(xs[0], wy, 34 * e, 0, 7); g.fill();
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t * .4; g.beginPath(); g.arc(xs[0] + Math.cos(a) * 62 * e, wy + Math.sin(a) * 62 * e, 8 * e, 0, 7); g.fill(); }
   }
@@ -659,10 +665,27 @@ function scene10(g, t) {
   txt(g, 'від посушливого степу', s.x0 - 40, s.ly - 60, 44, 700, C.cream, P(t, v(50.6), v(51.1)), { dy: 20 });
   txt(g, 'до вологішого лісостепу', s.x1 + 40, s.ly + 100, 44, 700, C.lime, P(t, v(52.1), v(52.6)), { dy: 20, align: 'right' });
 }
+// ---------- MAIS logo, assembled from small dots ----------
+const LOGO_C = [540, 900];
+const LCOL = [C.red, C.cream, C.lime, C.dot, '#139A43'];
+function scene12(g, t) {
+  const [cx, cy] = LOGO_C, breathe = P(t, 61.3, 62.0);
+  LOGO.dots.forEach((d, i) => {
+    const n = rnd(i * 1.7 + 3), dist = Math.hypot(d[0], d[1]) / 540;
+    const t0 = 58.95 + dist * .8 + n * .45, p = P(t, t0, t0 + .75); if (p <= 0) return;
+    const ang = rnd(i * 3.3) * 6.283, far = 500 + rnd(i * 5.1) * 700, e = eo(p);
+    const x = cx + d[0] + Math.cos(ang) * far * (1 - e), y = cy + d[1] + Math.sin(ang) * far * (1 - e);
+    const wave = 1 + .14 * Math.sin(t * 3.2 - dist * 7) * breathe;
+    g.globalAlpha = cl(p * 2); g.fillStyle = LCOL[d[3]];
+    g.beginPath(); g.arc(x, y, d[2] * Math.min(eback(p), 1.3) * wave, 0, 7); g.fill();
+  });
+  g.globalAlpha = 1;
+}
 function scene11(g, t) {
   const s = S.s1;
   s.L1.forEach((l, i) => txt(g, l.ch, l.x, s.b1, s.sz1, 800, C.cream, P(t, 56.0 + i * .07, 56.6 + i * .07), { blur: 30, dy: 70 }));
   s.L2.forEach((l, i) => txt(g, l.ch, l.x, s.b2, s.sz2, 800, C.lime, P(t, 56.2 + i * .05, 56.8 + i * .05), { blur: 30, dy: 70 }));
+  const bp = eo(P(t, 56.9, 57.4)); g.fillStyle = C.red; g.fillRect(540 - 60 * bp, s.b2 + 92, 120 * bp, 6);
   txt(g, 'зубовидний гібрид кукурудзи', 540, s.b2 + 170, 50, 500, C.cream, P(t, 57.1, 57.7), { align: 'center', a: .75, dy: 24 });
   txt(g, 'до 16 т/га   ·   9 балів', 540, s.b2 + 255, 46, 700, C.lime, P(t, 57.4, 58.0), { align: 'center', dy: 20 });
 }
