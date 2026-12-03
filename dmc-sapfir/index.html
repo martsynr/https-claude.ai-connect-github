@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>DMC Сапфір</title>
+<style>
+@font-face{font-family:M;src:url(fonts/Montserrat-500.ttf);font-weight:500}
+@font-face{font-family:M;src:url(fonts/Montserrat-700.ttf);font-weight:700}
+@font-face{font-family:M;src:url(fonts/Montserrat-800.ttf);font-weight:800}
+html,body{margin:0;background:#0B3B26;height:100%}
+body{display:flex;align-items:center;justify-content:center}
+canvas{height:100vh;max-width:100vw;object-fit:contain;display:block}
+</style>
+</head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920, DUR = 30;
+const C = { bg: '#0B3B26', dot: '#F5BC00', cream: '#F4F1E6', lime: '#BFCF0B' };
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+const lx = layer.getContext('2d');
+
+// ---------- helpers ----------
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => cl((t - a) / (b - a));
+const lerp = (a, b, s) => a + (b - a) * s;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eo5 = x => 1 - Math.pow(1 - x, 5);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eback = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, s) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], s))).join(',')})`; };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const setF = (g, sz, wt) => { g.font = `${wt} ${sz}px M`; };
+const meas = (s, sz, wt) => { setF(ctx, sz, wt); return ctx.measureText(s); };
+const asc = (s, sz, wt) => meas(s, sz, wt).actualBoundingBoxAscent;
+const fit = (s, wt, sz, maxW) => Math.min(sz, sz * maxW / meas(s, sz, wt).width);
+
+// draw text with blur-rise entrance. pr: 0..1
+function txt(g, s, x, y, sz, wt, col, pr, o = {}) {
+  if (pr <= 0) return;
+  const e = eo(cl(pr));
+  g.save(); setF(g, sz, wt); g.fillStyle = col; g.textAlign = o.align || 'left';
+  g.globalAlpha = (o.a ?? 1) * cl(pr * 1.8);
+  const b = (1 - e) * (o.blur ?? 16); if (b > .3) g.filter = `blur(${b.toFixed(1)}px)`;
+  const dy = (1 - e) * (o.dy ?? sz * .5);
+  if (o.scale) { const sc = lerp(o.scale, 1, e); g.translate(x, y + dy); g.scale(sc, sc); g.fillText(s, 0, 0); }
+  else g.fillText(s, x, y + dy);
+  g.restore();
+}
+// word wrap -> [{s,x,y,w}]
+function wrap(text, sz, wt, maxW, x0, y0, lh, align = 'left') {
+  setF(ctx, sz, wt); const sp = ctx.measureText(' ').width;
+  const lines = []; let cur = [], w = 0;
+  for (const s of text.split(' ')) {
+    const ww = ctx.measureText(s).width;
+    if (cur.length && w + sp + ww > maxW) { lines.push({ cur, w }); cur = []; w = 0; }
+    w += (cur.length ? sp : 0) + ww; cur.push({ s, w: ww });
+  }
+  lines.push({ cur, w });
+  const out = [];
+  lines.forEach((L, li) => {
+    let x = align === 'center' ? (W - L.w) / 2 : x0;
+    L.cur.forEach(o => { out.push({ s: o.s, x, y: y0 + li * lh, w: o.w, line: li }); x += o.w + sp; });
+  });
+  return out;
+}
+// letters of a word, centered at cx -> [{ch,x,w,top}]
+function letters(s, sz, wt, cx, base, ch2) {
+  const tw = meas(s, sz, wt).width; let x = cx - tw / 2; const out = [];
+  [...s].forEach((ch, i) => {
+    const pre = meas(s.slice(0, i), sz, wt).width, w = meas(ch, sz, wt).width;
+    out.push({ ch, x: cx - tw / 2 + pre, w, top: base - asc(ch2 ? ch2[i] : ch, sz, wt) });
+  });
+  return out;
+}
+
+// ---------- dot keyframes ----------
+const KF = [];
+// hop>0: parabolic arc of that height; hop<0: gravity fall; 0: eased glide
+const K = (t, x, y, r = 22, hop = 0) => KF.push({ t, x, y, r, hop });
+function dotAt(t) {
+  if (t <= KF[0].t) return { ...KF[0], land: -9 };
+  for (let i = 1; i < KF.length; i++) {
+    const a = KF[i - 1], b = KF[i];
+    if (t <= b.t) {
+      const s = (t - a.t) / (b.t - a.t);
+      let x, y;
+      if (b.hop > 0) { x = lerp(a.x, b.x, s); y = lerp(a.y, b.y, s) - b.hop * 4 * s * (1 - s); }
+      else if (b.hop < 0) { x = lerp(a.x, b.x, eo(s)); y = lerp(a.y, b.y, s * s); }
+      else { const e = eio(s); x = lerp(a.x, b.x, e); y = lerp(a.y, b.y, e); }
+      // last landing time
+      let land = -9; for (let j = i - 1; j >= 1; j--) if (KF[j].hop !== 0) { land = KF[j].t; break; }
+      return { x, y, r: lerp(a.r, b.r, s), land, moving: a.x !== b.x || a.y !== b.y };
+    }
+  }
+  const L = KF[KF.length - 1]; let land = -9;
+  for (let j = KF.length - 1; j >= 1; j--) if (KF[j].hop !== 0) { land = KF[j].t; break; }
+  return { ...L, land };
+}
+function drawDot(t) {
+  const d = dotAt(t); if (d.r <= .2) return;
+  // motion ghosts
+  for (let i = 4; i >= 1; i--) {
+    const g = dotAt(t - i * .014);
+    if (Math.hypot(g.x - d.x, g.y - d.y) < 3) continue;
+    ctx.globalAlpha = .12 * (5 - i) / 4; ctx.fillStyle = C.dot;
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.r * (1 - i * .08), 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const k = t - d.land; let sx = 1, sy = 1;
+  if (k >= 0 && k < .22) { const q = Math.sin(k / .22 * Math.PI) * (1 - k / .22); sx = 1 + .38 * q; sy = 1 - .3 * q; }
+  ctx.save(); ctx.translate(d.x, d.y + d.r * (1 - sy)); ctx.scale(sx, sy);
+  ctx.shadowColor = 'rgba(245,188,0,.55)'; ctx.shadowBlur = 30;
+  ctx.fillStyle = C.dot; ctx.beginPath(); ctx.arc(0, 0, d.r, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+// ---------- layouts ----------
+let S = {};
+function build() {
+  KF.length = 0;
+  // ===== Scene 1: DMC / Сапфір =====
+  const s1 = {};
+  s1.sz1 = 300; s1.b1 = 1000;
+  s1.L1 = letters('DMC', s1.sz1, 800, W / 2, s1.b1);
+  s1.word2 = 'Сапфır'; // dotless i, our dot is the tittle
+  s1.sz2 = fit('Сапфір', 800, 230, 900); s1.b2 = s1.b1 + s1.sz2 * 1.18;
+  s1.L2 = letters(s1.word2, s1.sz2, 800, W / 2, s1.b2);
+  const iL = s1.L2[4];
+  const aI = asc('i', s1.sz2, 800), aDot = asc('ı', s1.sz2, 800);
+  s1.tr = Math.max(17, (aI - aDot) * .5);
+  s1.tx = iL.x + iL.w / 2; s1.ty = s1.b2 - aDot - s1.tr * 1.55;
+  S.s1 = s1;
+  const R = 24;
+  K(0, s1.L1[0].x + s1.L1[0].w / 2, -100, R);
+  s1.t1 = [0.6, 0.92, 1.24];
+  s1.L1.forEach((l, i) => K(s1.t1[i], l.x + l.w / 2, l.top - R, R, i ? 150 : -1));
+  s1.t2 = [1.62, 1.84, 2.06, 2.28, 2.5, 2.72];
+  s1.L2.forEach((l, i) => K(s1.t2[i], l.x + l.w / 2, l.top - R, R, i ? 95 : 170));
+  K(3.12, s1.tx, s1.ty, s1.tr, 230);
+  K(3.95, s1.tx, s1.ty, s1.tr);
+
+  // ===== Scene 2: description =====
+  const s2 = {}; const X0 = 90;
+  s2.lab = { s: 'DMC Сапфір —', y: 660 };
+  s2.big = wrap('зубовидний гібрид кукурудзи', 124, 800, 900, X0, 840, 138);
+  s2.body = wrap('створений для стабільної врожайності навіть у непередбачуваних умовах вирощування', 54, 500, 900, X0, 1220, 74);
+  s2.keys = new Set(['стабільної', 'врожайності']);
+  s2.tb = [4.75, 5.1, 5.45];
+  s2.tw0 = 5.95; s2.tws = .085;
+  S.s2 = s2;
+  K(4.3, s2.big[0].x + s2.big[0].w * .5, s2.big[0].y - asc('з', 124, 800) - R - 40, R, 200);
+  s2.big.forEach((w, i) => K(s2.tb[i] + .15, w.x + w.w * .5, w.y - asc(w.s, 124, 800) - R, R, i ? 120 : 60));
+  const lw = s2.body[s2.body.length - 1];
+  s2.endT = s2.tw0 + s2.body.length * s2.tws + .35;
+  K(s2.endT, lw.x + lw.w + 20, lw.y - 11, 11, 260);
+  K(8.45, lw.x + lw.w + 20, lw.y - 11, 11);
+
+  // ===== Scene 3: counter =====
+  const s3 = {};
+  s3.lv = [9.3, 9.85, 10.4, 10.95, 11.5];
+  s3.cols = [3, 5, 7, 11, 17];
+  s3.vals = ['1', '2', '4', '8', '16'];
+  s3.band = [700, 1330];
+  S.s3 = s3;
+  const cellNear = (k, tx, ty) => { const sp = W / s3.cols[k]; const cx = Math.round(tx / sp - .5) * sp + sp / 2; const cy = Math.round(ty / sp - .5) * sp + sp / 2; return [cx, cy, sp * .2]; };
+  s3.cellNear = cellNear;
+  let c = cellNear(0, 760, 360); K(9.35, c[0], c[1], c[2], 300);
+  for (let k = 1; k < 5; k++) { c = cellNear(k, 760 - k * 25, 400 + k * 10); K(s3.lv[k] + .05, c[0], c[1], Math.max(c[2], 11), 120); }
+  K(12.9, c[0], c[1], Math.max(c[2], 11));
+
+  // ===== Scene 4: 9 balls sun =====
+  const s4 = { cx: 540, cy: 1000, R: 330 };
+  s4.t = [...Array(9)].map((_, i) => 13.85 + i * .2);
+  s4.pts = s4.t.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 9; return [s4.cx + Math.cos(a) * s4.R, s4.cy + Math.sin(a) * s4.R, a]; });
+  S.s4 = s4;
+  s4.pts.forEach((q, i) => K(s4.t[i], q[0], q[1], 24, i ? 80 : 320));
+  K(17.2, s4.pts[8][0], s4.pts[8][1], 24);
+
+  // ===== Scene 5: halftone corn =====
+  const s5 = buildCorn();
+  s5.t1 = wrap('Дозрівання сухим листком', 100, 800, 920, X0, 1440, 112);
+  s5.t2 = wrap('збирайте сухіше зерно раніше', 52, 500, 920, X0, 1680, 70);
+  S.s5 = s5;
+  const lw5 = s5.t2[s5.t2.length - 1];
+  K(19.95, lw5.x + lw5.w + 19, lw5.y - 10, 10, 420);
+  K(21.3, lw5.x + lw5.w + 19, lw5.y - 10, 10);
+
+  // ===== Scene 6: cold / sprout =====
+  const s6 = { gy: 1180 };
+  s6.h = fit('Холодостійкість', 800, 112, 900);
+  s6.l2 = wrap('та енергійний стартовий ріст', 74, 700, 900, 0, 450, 88, 'center');
+  s6.l3 = wrap('толерантний до ранніх строків посіву', 52, 500, 820, 0, 1400, 70, 'center');
+  S.s6 = s6;
+  K(22.55, 540, s6.gy - R - 2, R, 360);
+  K(22.75, 540, s6.gy + 46, 20, 0);
+  K(25.6, 540, s6.gy + 46, 20);
+
+  // ===== Scene 7: outro =====
+  K(26.75, s1.tx, s1.ty, s1.tr, 520);
+  K(28.75, s1.tx, s1.ty, s1.tr);
+  K(29.35, 540, 960, 34, 0);
+  K(29.6, 540, 960, 30, 0);
+  K(29.95, 540, 960, 0, 0);
+}
+
+// ---------- corn halftone ----------
+function buildCorn() {
+  const oc = document.createElement('canvas'); oc.width = W; oc.height = 1300;
+  const g = oc.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, 1300);
+  g.save(); g.translate(560, 690); g.rotate(-.2);
+  // cob (red channel)
+  g.beginPath();
+  g.moveTo(0, -560); g.bezierCurveTo(120, -540, 175, -200, 170, 80);
+  g.bezierCurveTo(165, 300, 110, 420, 0, 430); g.bezierCurveTo(-110, 420, -165, 300, -170, 80);
+  g.bezierCurveTo(-175, -200, -120, -540, 0, -560); g.closePath();
+  const gr = g.createLinearGradient(-170, 0, 170, 0);
+  gr.addColorStop(0, 'rgb(110,0,0)'); gr.addColorStop(.35, 'rgb(255,0,0)'); gr.addColorStop(.6, 'rgb(235,0,0)'); gr.addColorStop(1, 'rgb(90,0,0)');
+  g.fillStyle = gr; g.fill();
+  g.save(); g.clip();
+  g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 9;
+  for (let y = -560; y < 440; y += 44) { g.beginPath(); g.moveTo(-200, y); g.quadraticCurveTo(0, y + 26, 200, y); g.stroke(); }
+  for (let x = -150; x <= 150; x += 58) { g.beginPath(); g.moveTo(x, -600); g.quadraticCurveTo(x * 1.25, 0, x * .8, 460); g.stroke(); }
+  g.restore();
+  // husk leaves (green channel)
+  const leaf = (pts, sh) => {
+    g.beginPath(); g.moveTo(...pts[0]);
+    g.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]);
+    g.bezierCurveTo(...pts[4], ...pts[5], ...pts[0]); g.closePath();
+    const lg = g.createLinearGradient(pts[0][0], pts[0][1], pts[3][0], pts[3][1]);
+    lg.addColorStop(0, `rgb(0,${sh},0)`); lg.addColorStop(.6, 'rgb(0,255,0)'); lg.addColorStop(1, 'rgb(0,150,0)');
+    g.fillStyle = lg; g.fill();
+  };
+  leaf([[-40, 470], [-260, 300], [-360, -40], [-330, -380], [-250, -60], [-150, 260]], 200);
+  leaf([[40, 470], [250, 330], [380, 80], [430, -230], [290, 60], [140, 300]], 200);
+  leaf([[0, 480], [180, 470], [340, 520], [430, 640], [300, 540], [140, 520]], 170);
+  leaf([[-10, 480], [-200, 520], [-330, 600], [-380, 700], [-280, 580], [-140, 540]], 170);
+  g.fillStyle = 'rgb(0,220,0)'; g.fillRect(-35, 430, 70, 150);
+  g.restore();
+  const img = g.getImageData(0, 0, W, 1300).data;
+  const sp = 21, dots = [];
+  for (let y = sp / 2; y < 1300; y += sp) for (let x = sp / 2; x < W; x += sp) {
+    const i = (Math.floor(y) * W + Math.floor(x)) * 4, r = img[i] / 255, gg = img[i + 1] / 255;
+    const v = Math.max(r, gg); if (v < .08) continue;
+    dots.push({ x, y: y + 60, r: sp * .5 * Math.sqrt(v), leaf: gg > r, d: rnd(x * 7 + y) });
+  }
+  return { dots, sp };
+}
+
+// ---------- scenes ----------
+const scenes = [
+  { a: 0, b: 4.25, draw: scene1 },
+  { a: 4.15, b: 8.9, draw: scene2 },
+  { a: 8.8, b: 13.35, draw: scene3 },
+  { a: 13.3, b: 17.65, draw: scene4 },
+  { a: 17.6, b: 21.85, draw: scene5 },
+  { a: 21.8, b: 26.05, draw: scene6 },
+  { a: 26.0, b: DUR + 1, draw: scene7 },
+];
+
+function drawLetters(g, t, L, base, sz, col, times, pre = .2, dur = .5) {
+  L.forEach((l, i) => txt(g, l.ch, l.x, base, sz, 800, col, P(t, times[i] - pre, times[i] - pre + dur), { dy: sz * .35, blur: 22 }));
+}
+function scene1(g, t) {
+  const s = S.s1;
+  drawLetters(g, t, s.L1, s.b1, s.sz1, C.cream, s.t1, .18);
+  drawLetters(g, t, s.L2, s.b2, s.sz2, C.lime, s.t2, .16);
+}
+function scene2(g, t) {
+  const s = S.s2;
+  txt(g, s.lab.s, 90, s.lab.y, 58, 700, C.lime, P(t, 4.45, 4.95));
+  s.big.forEach((w, i) => txt(g, w.s, w.x, w.y, 124, 800, C.cream, P(t, s.tb[i], s.tb[i] + .55)));
+  s.body.forEach((w, i) => {
+    const a = s.tw0 + i * s.tws;
+    txt(g, w.s, w.x, w.y, 54, 500, s.keys.has(w.s) ? C.lime : C.cream, P(t, a, a + .5), { a: s.keys.has(w.s) ? 1 : .82, dy: 30 });
+  });
+  // thin rule
+  const rp = eo(P(t, 4.4, 5.2)); g.fillStyle = C.cream; g.globalAlpha = .25;
+  g.fillRect(90, 1140, 900 * rp, 2); g.globalAlpha = 1;
+}
+function scene3(g, t) {
+  const s = S.s3;
+  let k = -1; for (let i = 0; i < 5; i++) if (t >= s.lv[i]) k = i;
+  const [b0, b1] = s.band;
+  const grid = (lvl, amt) => {
+    if (lvl < 0 || amt <= 0) return;
+    const cols = s.cols[lvl], sp = W / cols, rows = Math.ceil(H / sp);
+    g.fillStyle = C.cream;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = c * sp + sp / 2, y = r * sp + sp / 2;
+      const dist = Math.hypot(x - 540, y - 1015) / 1100;
+      const loc = cl((amt - dist * .45) / .55);
+      let f = 1;
+      if (y > b0 - 60 && y < b1 + 60) f = cl(Math.min(Math.abs(y - b0), Math.abs(y - b1)) / 60 * (y > b0 && y < b1 ? -1 : 1));
+      if (y > b0 && y < b1) f = 0;
+      const rr = sp * .2 * eback(loc) * f; if (rr <= .3) continue;
+      g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
+    }
+  };
+  const ent = P(t, 8.9, 9.3);
+  if (k >= 0) {
+    const tin = P(t, s.lv[k], s.lv[k] + .5);
+    if (k > 0) grid(k - 1, 1 - P(t, s.lv[k], s.lv[k] + .22));
+    grid(k, tin);
+    // number
+    const v = s.vals[k], sz = 420, pk = P(t, s.lv[k], s.lv[k] + .35);
+    const unitP = P(t, 11.75, 12.3);
+    setF(ctx, sz, 800); const nw = ctx.measureText(v).width;
+    setF(ctx, 96, 800); const uw = ctx.measureText('т/га').width;
+    const gap = 30 * unitP, total = nw + (uw + gap) * eo(unitP);
+    const nx = 540 - total / 2, base = 1150;
+    g.save(); g.translate(nx + nw / 2, base); const sc = 1 + .12 * (1 - eo(pk)); g.scale(sc, sc);
+    if (pk < 1) g.filter = `blur(${((1 - eo(pk)) * 14).toFixed(1)}px)`;
+    setF(g, sz, 800); g.fillStyle = C.cream; g.textAlign = 'center'; g.fillText(v, 0, -(1 - eo(pk)) * 50); g.restore();
+    txt(g, 'т/га', nx + nw + gap, base, 96, 800, C.lime, unitP, { dy: 40 });
+    txt(g, 'до', nx + 6, base - 330, 70, 700, C.lime, P(t, 11.85, 12.35), { dy: 30 });
+  }
+  const lab = P(t, 12.0, 12.5), lab2 = P(t, 12.12, 12.62);
+  txt(g, 'Високий потенціал', 540, 1240, 64, 700, C.cream, lab, { align: 'center', dy: 30 });
+  txt(g, 'врожайності', 540, 1310, 64, 700, C.cream, lab2, { align: 'center', dy: 30, a: .75 });
+  if (ent < 1 && k < 0) { /* waiting for dot */ }
+}
+function scene4(g, t) {
+  const s = S.s4;
+  // ring
+  const rp = eio(P(t, 13.45, 15.6));
+  g.strokeStyle = C.cream; g.globalAlpha = .18; g.lineWidth = 2;
+  g.beginPath(); g.arc(s.cx, s.cy, s.R, -Math.PI / 2, -Math.PI / 2 + rp * Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(s.cx, s.cy, s.R - 70, 0, 7 * eio(P(t, 13.5, 14.5))); g.globalAlpha = .07; g.stroke();
+  g.globalAlpha = 1;
+  let n = 0;
+  s.pts.forEach(([x, y, a], i) => {
+    const p = P(t, s.t[i] + .05, s.t[i] + .4); if (t >= s.t[i]) n = i + 1;
+    // ray
+    const rayP = eo(P(t, s.t[i], s.t[i] + .5));
+    const shimmer = 1 + .18 * Math.sin(t * 6 + i * 1.3) * P(t, 15.8, 16.3);
+    const r1 = s.R + 48, r2 = s.R + 48 + 90 * rayP * shimmer;
+    if (rayP > 0) {
+      g.strokeStyle = i === 8 ? C.dot : C.lime; g.lineWidth = 10; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(s.cx + Math.cos(a) * r1, s.cy + Math.sin(a) * r1); g.lineTo(s.cx + Math.cos(a) * r2, s.cy + Math.sin(a) * r2); g.stroke();
+    }
+    if (i < 8 && p > 0) { g.fillStyle = C.cream; g.beginPath(); g.arc(x, y, 24 * eback(p), 0, 7); g.fill(); }
+  });
+  // number
+  if (n > 0) {
+    const pk = P(t, s.t[n - 1], s.t[n - 1] + .25);
+    g.save(); g.translate(s.cx, s.cy + 120); const sc = 1 + .1 * (1 - eo(pk)); g.scale(sc, sc);
+    setF(g, 400, 800); g.textAlign = 'center'; g.fillStyle = n === 9 ? C.cream : 'rgba(244,241,230,.9)'; g.fillText(String(n), 0, 0); g.restore();
+  }
+  txt(g, 'балів', s.cx, s.cy + 215, 66, 700, C.lime, P(t, 15.6, 16.1), { align: 'center', dy: 24 });
+  txt(g, 'Відмінна', 540, 330, 82, 800, C.cream, P(t, 13.4, 13.9), { align: 'center' });
+  txt(g, 'посухо- та', 540, 425, 82, 800, C.cream, P(t, 13.52, 14.02), { align: 'center' });
+  txt(g, 'жаростійкість', 540, 520, 82, 800, C.lime, P(t, 13.64, 14.14), { align: 'center' });
+}
+function scene5(g, t) {
+  const s = S.s5;
+  const grow = (t - 17.75) / 1.1, dry = (t - 18.9) / 1.5;
+  for (const d of s.dots) {
+    const ny = 1 - (d.y - 60) / 1300;
+    const p = cl((grow - ny * .6 - d.d * .25) / .3); if (p <= 0) continue;
+    const rr = d.r * eback(p);
+    if (d.leaf) {
+      const dp = cl((dry - (1 - ny) * .55 - d.d * .2) / .3);
+      g.fillStyle = mix(C.lime, C.cream, eo(dp));
+      g.globalAlpha = lerp(1, .8, dp);
+    } else { g.fillStyle = C.dot; g.globalAlpha = 1; }
+    g.beginPath(); g.arc(d.x, d.y, rr, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  // fade halftone bottom into text area
+  const fg = g.createLinearGradient(0, 1200, 0, 1380); fg.addColorStop(0, 'rgba(11,59,38,0)'); fg.addColorStop(1, 'rgba(11,59,38,1)');
+  g.fillStyle = fg; g.fillRect(0, 1200, W, 180);
+  s.t1.forEach((w, i) => txt(g, w.s, w.x, w.y, 100, 800, C.cream, P(t, 18.55 + i * .18, 19.05 + i * .18)));
+  s.t2.forEach((w, i) => txt(g, w.s, w.x, w.y, 52, 500, C.lime, P(t, 19.2 + i * .07, 19.7 + i * .07), { dy: 26 }));
+}
+function scene6(g, t) {
+  const s = S.s6;
+  // snow
+  for (let i = 0; i < 90; i++) {
+    const x0 = rnd(i) * W, sp = 60 + rnd(i + 99) * 90, r = 2 + rnd(i + 7) * 5;
+    const y = ((rnd(i + 3) * 2100 + (t - 21.8) * sp) % 2100) - 90;
+    const x = x0 + Math.sin(t * 1.3 + i) * 18;
+    const a = .5 * P(t, 21.9, 22.6) * (1 - P(t, 24.2, 25.4) * .75) * (y < s.gy - 10 ? 1 : 0);
+    if (a <= 0) continue;
+    g.globalAlpha = a * (.4 + rnd(i + 5) * .6); g.fillStyle = C.cream;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  // ground
+  const gp = eio(P(t, 22.0, 22.6));
+  g.fillStyle = C.cream; g.globalAlpha = .55; g.fillRect(540 - 400 * gp, s.gy, 800 * gp, 3); g.globalAlpha = 1;
+  // soil dots
+  for (let i = 0; i < 40; i++) {
+    const x = 160 + rnd(i + 40) * 760, y = s.gy + 25 + rnd(i + 80) * 120, a = P(t, 22.3 + rnd(i) * .5, 22.7 + rnd(i) * .5);
+    g.globalAlpha = .22 * a * (1 - Math.abs(x - 540) / 420); g.fillStyle = C.cream; g.beginPath(); g.arc(x, y, 3 + rnd(i + 3) * 4, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  // stem
+  const sp = eo(P(t, 22.85, 23.9));
+  if (sp > 0) {
+    g.strokeStyle = C.lime; g.lineWidth = 16; g.lineCap = 'round';
+    g.beginPath();
+    const N = 40; for (let i = 0; i <= N * sp; i++) {
+      const u = i / N, y = s.gy + 30 - u * 420, x = 540 + Math.sin(u * 3.2) * 34 * u;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+    const leaf = (u, dir, tt, len) => {
+      const p = eback(P(t, tt, tt + .55)); if (p <= 0) return;
+      const y = s.gy + 30 - u * 420, x = 540 + Math.sin(u * 3.2) * 34 * u;
+      const sway = Math.sin(t * 2 + dir) * .05;
+      g.save(); g.translate(x, y); g.rotate(dir * (-.55 + sway)); g.scale(dir * p, p);
+      g.fillStyle = C.lime; g.beginPath(); g.moveTo(0, 0);
+      g.quadraticCurveTo(len * .45, -len * .42, len, -len * .12); g.quadraticCurveTo(len * .5, len * .18, 0, 0); g.fill(); g.restore();
+    };
+    leaf(.55, -1, 23.35, 190); leaf(.78, 1, 23.6, 160); leaf(.98, -1, 23.85, 90);
+  }
+  // text
+  txt(g, 'Холодостійкість', 540, 330, s.h, 800, C.cream, P(t, 22.05, 22.6), { align: 'center' });
+  s.l2.forEach((w, i) => txt(g, w.s, w.x, w.y, 74, 700, C.cream, P(t, 22.3 + i * .12, 22.8 + i * .12), { a: .85 }));
+  s.l3.forEach((w, i) => txt(g, w.s, w.x, w.y, 52, 500, C.lime, P(t, 24.0 + i * .08, 24.5 + i * .08), { dy: 26 }));
+}
+function scene7(g, t) {
+  const s = S.s1;
+  const L1 = s.L1.map(() => 26.15), L2 = s.L2.map((_, i) => 26.3 + i * .05);
+  s.L1.forEach((l, i) => txt(g, l.ch, l.x, s.b1, s.sz1, 800, C.cream, P(t, 26.1 + i * .07, 26.7 + i * .07), { blur: 30, dy: 70 }));
+  s.L2.forEach((l, i) => txt(g, l.ch, l.x, s.b2, s.sz2, 800, C.lime, P(t, 26.3 + i * .05, 26.9 + i * .05), { blur: 30, dy: 70 }));
+  txt(g, 'зубовидний гібрид кукурудзи', 540, s.b2 + 170, 50, 500, C.cream, P(t, 27.0, 27.6), { align: 'center', a: .75, dy: 24 });
+  const cy = s.b2 + 255, items = ['до 16 т/га', '9 балів'];
+  const ip = P(t, 27.3, 27.9);
+  txt(g, items[0] + '   ·   ' + items[1], 540, cy, 46, 700, C.lime, ip, { align: 'center', dy: 20 });
+}
+
+// ---------- render ----------
+function vignette() {
+  const vg = ctx.createRadialGradient(540, 900, 300, 540, 960, 1250);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,12,6,.45)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+}
+function render(t) {
+  ctx.globalAlpha = 1; ctx.filter = 'none';
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(540, 760, 0, 540, 760, 900);
+  glow.addColorStop(0, 'rgba(191,207,11,.06)'); glow.addColorStop(1, 'rgba(191,207,11,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  for (const sc of scenes) {
+    if (t < sc.a || t > sc.b) continue;
+    lx.clearRect(0, 0, W, H); lx.globalAlpha = 1; lx.filter = 'none';
+    sc.draw(lx, t);
+    const end = sc.b > DUR ? 28.65 : sc.b - .5;
+    const e = eio(P(t, end, end + .5));
+    ctx.save(); ctx.globalAlpha = 1 - e;
+    if (e > 0) ctx.filter = `blur(${(e * 20).toFixed(1)}px)`;
+    ctx.drawImage(layer, 0, -160 * e);
+    ctx.restore();
+  }
+  vignette();
+  drawDot(t);
+}
+
+window.ready = document.fonts.load('800 100px M', 'Сапфір').then(() => Promise.all([
+  document.fonts.load('700 100px M', 'Сапфір'), document.fonts.load('500 100px M', 'Сапфір')]))
+  .then(() => { build(); render(0); });
+window.render = render;
+if (!location.search.includes('render')) {
+  window.ready.then(() => { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); });
+}
+</script>
+</body>
+</html>

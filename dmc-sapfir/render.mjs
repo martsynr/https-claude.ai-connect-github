@@ -1,0 +1,30 @@
+// usage: node render.mjs out.mp4            -> full video
+//        node render.mjs --stills dir t1 t2 -> PNG stills at times
+import { createRequire } from 'module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { spawn } from 'child_process';
+import { writeFileSync, mkdirSync } from 'fs';
+import path from 'path';
+const here = path.dirname(new URL(import.meta.url).pathname);
+const args = process.argv.slice(2);
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+page.on('pageerror', e => console.error('PAGE', e));
+await page.goto('file://' + here + '/index.html?render');
+await page.evaluate(() => window.ready);
+const grab = t => page.evaluate(t => { render(t); return document.getElementById('cv').toDataURL('image/png'); }, t);
+if (args[0] === '--stills') {
+  mkdirSync(args[1], { recursive: true });
+  for (const t of args.slice(2)) writeFileSync(`${args[1]}/t${(+t).toFixed(2).padStart(5,'0')}.png`, Buffer.from((await grab(+t)).split(',')[1], 'base64'));
+} else {
+  const fps = 30, dur = 30, out = args[0] || 'out/dmc-sapfir.mp4';
+  mkdirSync(path.dirname(out), { recursive: true });
+  const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let f = 0; f < fps * dur; f++) {
+    const buf = Buffer.from((await grab(f / fps)).split(',')[1], 'base64');
+    if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+    if (f % 150 === 0) console.log('frame', f);
+  }
+  ff.stdin.end(); await new Promise(r => ff.on('close', r));
+}
+await browser.close();
