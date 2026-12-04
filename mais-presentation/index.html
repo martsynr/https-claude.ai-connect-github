@@ -16,6 +16,7 @@ canvas{height:100vh;max-width:100vw;object-fit:contain;display:block}
 <canvas id="cv" width="1080" height="1920"></canvas>
 <script src="logo-dots.js"></script>
 <script src="data.js"></script>
+<script src="brand.js"></script>
 <script>
 // Company presentation, same visual language as the DMC Sapfir clip.
 const W = 1080, H = 1920, X0 = 90, R = 24;
@@ -135,15 +136,20 @@ function drawDot(t) {
 
 // ---------- logo (from dots) ----------
 const LCOL = [C.red, C.cream, C.lime, C.dot, C.green];
-function drawLogo(g, lt, cx, cy, sc, t0, breatheAt) {
+const LOGOV = new Image(); LOGOV.src = LOGOIMG;   // crisp vector logo (rendered from the client's SVG)
+// dots fly in and assemble the logo; from vecAt they resolve into the vector logo
+function drawLogo(g, lt, cx, cy, sc, t0, breatheAt, vecAt) {
   const br = breatheAt != null ? P(lt, breatheAt, breatheAt + .7) : 0;
+  const v = vecAt != null ? eio(P(lt, vecAt, vecAt + .8)) : 0;
+  if (v > 0) { g.save(); g.globalAlpha = v; g.drawImage(LOGOV, cx - LOGO.w / 2 * sc, cy - LOGO.h / 2 * sc, LOGO.w * sc, LOGO.h * sc); g.restore(); }
+  if (v >= 1) return;
   LOGO.dots.forEach((d, i) => {
     const n = rnd(i * 1.7 + 3), dist = Math.hypot(d[0], d[1]) / 540;
     const a = t0 + dist * .8 + n * .45, p = P(lt, a, a + .75); if (p <= 0) return;
     const ang = rnd(i * 3.3) * 6.283, far = 500 + rnd(i * 5.1) * 700, e = eo(p);
     const x = cx + d[0] * sc + Math.cos(ang) * far * (1 - e), y = cy + d[1] * sc + Math.sin(ang) * far * (1 - e);
     const wave = 1 + .14 * Math.sin(lt * 3.2 - dist * 7) * br;
-    circle(g, x, y, d[2] * sc * Math.min(eback(p), 1.3) * wave, LCOL[d[3]], cl(p * 2));
+    circle(g, x, y, d[2] * sc * Math.min(eback(p), 1.3) * wave, LCOL[d[3]], cl(p * 2) * (1 - v));
   });
 }
 function letters(s, sz, wt, cx, base) {
@@ -182,8 +188,8 @@ function build() {
   }, (g, t, s) => {
     const lt = t - s.a;
     const sh = eio(P(lt, 2.65, 3.3)), sc = lerp(1, .42, sh), cy = lerp(820, 470, sh);
-    drawLogo(g, lt, 540, cy, sc, .2);
-    txt(g, 'Компанія', 540, 1010, 92, 800, C.cream, P(t, .0, .5), { align: 'center' });
+    drawLogo(g, lt, 540, cy, sc, .2, null, 2.3);
+    txt(g, 'Компанія', 540, 1010, 92, 800, C.cream, P(t, .6, 1.05), { align: 'center' });
     s.L.forEach((l, i) => txt(g, l.ch, l.x, s.base, s.sz, 800, C.lime, P(t, .6 + i * .1, 1.1 + i * .1), { dy: 80, blur: 24 }));
     rule(g, 480, s.base + 70, 120, P(t, 1.3, 1.8));
     words(g, t, s.sub, [1.6, 2.2, 2.7, 3.4, 3.8, 4.2, 4.6, 5.3], w => /повний|цикл/.test(w) ? C.lime : C.cream, { dy: 24 });
@@ -247,13 +253,14 @@ function build() {
     }
   }, [130 + 9 * 48.2, 880 - 14 * 42]);
   // 3c: 1.8 million seed units
+  // 3c: 1.8 million seed units -> the corn cob (client icon) fills with kernels as the number counts
   statScene(27.7, 34.0, 32.2, 1.8, 'млн', '', 'посівних одиниць — потужність насіннєвих заводів', (g, lt) => {
-    for (let i = 0; i < 22 * 13; i++) {
-      const c = i % 22, r = Math.floor(i / 22), t0 = .2 + r * .09 + rnd(i) * .25;
-      const q = P(lt, t0, t0 + .35); if (q <= 0) continue;
-      circle(g, 170 + c * 35.5, lerp(150, 880 - r * 35.5, eo(q)), 11, i % 9 === 0 ? C.cream : C.dot, cl(q * 3));
-    }
-  }, [540, 880 - 13 * 35.5]);
+    COB.dots.forEach((d, i) => {
+      const yy = d[1] / COB.h + .5;   // 0 top .. 1 bottom
+      const t0 = d[3] ? .25 + (1 - yy) * 1.05 + rnd(i) * .2 : -2.7 + yy * .6 + rnd(i) * .8, q = P(lt, t0, t0 + .35);
+      if (q > 0) circle(g, 540 + d[0], 580 + d[1], d[2] * eback(q), d[3] ? C.dot : C.cream, d[3] ? 1 : .85);
+    });
+  }, [540, 580 - COB.h / 2 - R]);
 
   // 4 — "Наша історія": the dream, founder 1992 (voice 34.2–47.6)
   scene(33.8, 48.4, (s) => {
@@ -344,7 +351,7 @@ function build() {
       });
     }
     if (t > 96) {
-      drawLogo(g, t - 96.2, s.lc[0], s.lc[1], s.ls, 0, 1.4);
+      drawLogo(g, t - 96.2, s.lc[0], s.lc[1], s.ls, 0, 1.4, 2.4);
       txt(g, 'селекція · виробництво · реалізація', 540, 1330, 40, 700, C.lime, P(t, 97.5, 98.1), { align: 'center', dy: 20 });
     }
     words(g, t, s.tail, [99.0, 99.1, 99.9, 100.4, 100.8, 101.4, 102.1, 102.8, 103.2, 103.9, 104.1, 104.8, 105.4], C.cream, { a: .85, dy: 22 });
@@ -410,24 +417,28 @@ function build() {
     }
   });
 
-  // 8 — breeding centres (voice 139.0–163.0)
+  // 8 — breeding centres on the dot map of Ukraine (voice 139.0–163.0)
   scene(138.9, 163.6, (s) => {
-    s.by = x => 1290 + 46 * Math.sin(x / 150 + .6);
+    s.ms = .92; s.mx = (W - UA.w * s.ms) / 2; s.my = 1000;
+    s.P = k => [s.mx + UA.pin[k][0] * s.ms, s.my + UA.pin[k][1] * s.ms];
     s.t1 = wrap('Головний центр селекції — Дніпропетровщина, посушливий степ', 52, 700, 900, X0, 470, 66);
     s.t2 = wrap('2022 — селекційна станція в Тернопільській області для регіонів зі сприятливими умовами', 48, 500, 900, X0, s.t1.bottom + 110, 62);
     s.big = wrap('Портфоліо Mais задовольняє потреби виробників з різних природно-кліматичних зон', 62, 800, 900, X0, 470, 76);
-    s.pD = [760, 1520]; s.pT = [300, 1130];
-    hop(143.5, s.pD[0], s.pD[1], 18, 320, .7); hop(150.9, s.pT[0], s.pT[1], 18, 300, .7);
-    fx('grains', 139.2, { d: 1.6, n: 120, lo: 1500, hi: 4500 });
+    s.pD = s.P('dnipro'); s.pT = s.P('ternopil');
+    s.leg = [['степ', C.cream], ['лісостеп', C.lime], ['полісся', C.green]];
+    const kv = s.P('kyiv'); hop(140.0, kv[0], kv[1], 14, 300, .7);
+    hop(143.5, s.pD[0], s.pD[1], 18, 260, .7); hop(150.9, s.pT[0], s.pT[1], 18, 300, .7);
+    fx('grains', 139.2, { d: 1.6, n: 160, lo: 1500, hi: 4500 }); fx('grains', 161.5, { d: 1.4, n: 90, lo: 2200, hi: 5200 });
   }, (g, t, s) => {
     pill(g, 'селекційні центри', X0, 330, 42, C.lime, P(t, 139.0, 139.5));
-    for (let y = 980; y < 1720; y += 30) for (let x = 30; x < W; x += 30) {
-      const forest = y < s.by(x), n = rnd(x * .37 + y * 1.91);
-      const t0 = 139.3 + (forest ? 1.2 : 0) + (x / W) * .6 + n * .15, p = P(t, t0, t0 + .4); if (p <= 0) continue;
-      const edge = cl(Math.min(y - 980, 1720 - y) / 120);
-      if (forest) { const c = .5 + .5 * Math.sin(x / 47) * Math.sin(y / 39 + 1.3); circle(g, x, y, (4 + 7 * c) * eback(p), C.lime, (.5 + .45 * c) * edge); }
-      else circle(g, x, y, (3 + 2.5 * n) * eback(p), C.cream, .42 * edge);
-    }
+    const ZC = [C.cream, C.lime, C.green];
+    UA.dots.forEach((d, i) => {
+      const x = s.mx + d[0] * s.ms, y = s.my + d[1] * s.ms, z = d[2];
+      const t0 = 139.3 + (x / W) * .9 + rnd(i) * .25, p = P(t, t0, t0 + .4); if (p <= 0) return;
+      const wv = P(t, 161.4 + z * .45, 161.75 + z * .45) * (1 - P(t, 162.2 + z * .45, 162.8 + z * .45));   // zones pulse in turn
+      const hi = (d[3] === 'dnipro' && t > 143.3) || (d[3] === 'ternopil' && t > 150.7);
+      circle(g, x, y, 7.3 * s.ms / .92 * eback(p) * (1 + .45 * wv), hi ? C.red : ZC[z], hi ? .95 : z === 0 ? .5 + .5 * wv : .9);
+    });
     const ph = P(t, 157.3, 157.7);
     if (ph < 1) {
       words(g, t, s.t1, [140.6, 141.2, 141.9, 142.5, 143.5, 144.8, 146.0], (w) => /Дніпропетровщина|степ/.test(w) ? C.lime : C.cream, out(ph));
@@ -435,10 +446,11 @@ function build() {
     }
     words(g, t, s.big, [158.1, 158.8, 159.3, 160.1, 160.5, 161.2, 161.4, 161.9, 163.0], (w) => /різних|зон/.test(w) ? C.lime : C.cream);
     const ring = (p, x, y, col) => { if (p <= 0) return; g.strokeStyle = col; g.lineWidth = 4; g.globalAlpha = 1; g.beginPath(); g.arc(x, y, 34 * eback(p), 0, 7); g.stroke(); };
-    ring(P(t, 143.4, 143.9), s.pD[0], s.pD[1], C.red); ring(P(t, 150.8, 151.3), s.pT[0], s.pT[1], C.red);
-    if (t > 150.2) circle(g, s.pD[0], s.pD[1], 12 * eback(P(t, 150.2, 150.5)), C.red);
+    ring(P(t, 143.4, 143.9), s.pD[0], s.pD[1], C.cream); ring(P(t, 150.8, 151.3), s.pT[0], s.pT[1], C.cream);
+    if (t > 150.2) circle(g, s.pD[0], s.pD[1], 12 * eback(P(t, 150.2, 150.5)), C.dot);
     pill(g, 'Дніпропетровська обл.', s.pD[0] + 50, s.pD[1] + 80, 34, C.cream, P(t, 143.7, 144.2), 'right');
     pill(g, 'Тернопільська обл.', s.pT[0] - 60, s.pT[1] - 80, 34, C.lime, P(t, 151.1, 151.6));
+    let x = X0; s.leg.forEach(([l, c], i) => { pill(g, l, x, 1760, 36, c, P(t, 161.4 + i * .45, 161.9 + i * .45)); x += mw(l, 36, 700) + 36 * 1.5 + 20; });
   });
 
   // 9 — breeder's tools (voice 163.9–196.4)
@@ -468,29 +480,39 @@ function build() {
     });
   });
 
-  // 10 — seed production + plant (voice 197.7–213.7)
+  // 10 — seed production on the map + the plant (voice 197.7–213.7)
   scene(197.2, 214.3, (s) => {
-    s.dots = [...Array(6)].map((_, i) => [150 + i * 156, 860]);
-    s.dt = i => 200.5 + i * .25;
-    s.hl = wrap('зокрема в Тернопільській, Хмельницькій та Чернівецькій областях', 48, 500, 900, X0, 1060, 62);
-    s.p2 = wrap('на заводі в Тернопільській області повністю оновили виробничу лінію', 58, 700, 900, X0, 1440, 72);
-    s.dots.forEach((d, i) => hop(s.dt(i), d[0], d[1] - 44 - R, R, i ? 90 : 300, i ? .25 : .6));
-    hop(209.7, 540, 1700, R, 260, .7);
+    s.ms = .86; s.mx = (W - UA.w * s.ms) / 2; s.my = 800;
+    s.P = k => [s.mx + UA.pin[k][0] * s.ms, s.my + UA.pin[k][1] * s.ms];
+    s.obl = { ternopil: 203.4, khmel: 204.2, chern: 205.3 };
+    s.hl = wrap('зокрема в Тернопільській, Хмельницькій та Чернівецькій областях', 48, 500, 900, X0, 1490, 62);
+    s.p2 = wrap('на заводі в Тернопільській області повністю оновили виробничу лінію', 58, 700, 900, X0, 1100, 72);
+    const kv = s.P('kyiv'); hop(200.1, kv[0], kv[1] - 14, 14, 300, .7);
+    Object.entries(s.obl).forEach(([k, t], i) => { const p = s.P(k); hop(t, p[0], p[1], 16, 110, .5); });
+    hop(209.7, 540, 1360, R, 300, .7);
   }, (g, t, s) => {
     pill(g, '02 · виробництво насіння', X0, 330, 42, C.lime, P(t, 197.5, 198.0));
     txt(g, 'Вирощуємо насіння у', X0, 520, 60, 700, C.cream, P(t, 199.4, 199.9));
     const n = Math.min(6, Math.floor(P(t, 200.4, 201.8) * 6.99));
     bigNum(g, String(Math.max(1, n)), X0, 730, 200, C.lime, P(t, 200.4, 200.7));
     txt(g, 'областях', X0 + 150, 730, 90, 800, C.cream, P(t, 201.3, 201.8), { dy: 30 });
-    s.dots.forEach((d, i) => { const p = P(t, s.dt(i), s.dt(i) + .4); circle(g, d[0], d[1], 44 * eback(p), i < 3 ? C.lime : C.green); });
-    words(g, t, s.hl, [202.7, 203.2, 203.4, 204.2, 205.1, 205.3, 205.6], (w) => /Тернопільській|Хмельницькій|Чернівецькій/.test(w) ? C.lime : C.cream, { a: .85, dy: 22 });
-    bigNum(g, '2023', X0, 1350, 130, C.dot, P(t, 208.1, 208.5));
-    txt(g, 'насіннєвий завод', X0 + mw('2023', 130, 800) + 34, 1335, 48, 700, C.lime, P(t, 206.5, 207.0), { dy: 20 });
+    const om = P(t, 206.1, 206.6);
+    if (om < 1) {
+      UA.dots.forEach((d, i) => {
+        const x = s.mx + d[0] * s.ms, y = s.my + d[1] * s.ms;
+        const t0 = 199.6 + (x / W) * .8 + rnd(i) * .2, p = P(t, t0, t0 + .4); if (p <= 0) return;
+        const ot = s.obl[d[3]], on = ot ? P(t, ot - .15, ot + .25) : 0;
+        circle(g, x, y, 6.8 * eback(p) * (1 + .25 * on), on > 0 ? mix(C.cream, C.dot, on) : C.cream, (.4 + .6 * on) * (1 - om));
+      });
+      words(g, t, s.hl, [202.7, 203.2, 203.4, 204.2, 205.1, 205.3, 205.6], (w) => /Тернопільській|Хмельницькій|Чернівецькій/.test(w) ? C.dot : C.cream, { a: .85, dy: 22, ...out(om) });
+    }
+    bigNum(g, '2023', X0, 1000, 130, C.dot, P(t, 208.1, 208.5));
+    txt(g, 'насіннєвий завод', X0 + mw('2023', 130, 800) + 34, 985, 48, 700, C.lime, P(t, 206.5, 207.0), { dy: 20 });
     words(g, t, s.p2, [209.5, 210.0, 210.4, 210.5, 211.2, 212.0, 212.6, 213.0, 213.7], (w) => /оновили/.test(w) ? C.lime : C.cream);
     const cp = P(t, 209.0, 209.6);
     if (cp > 0) {
-      g.fillStyle = C.cream; g.globalAlpha = .3; g.fillRect(X0, 1740, 900 * eo(cp), 3); g.globalAlpha = 1;
-      for (let i = 0; i < 40; i++) { const x = X0 + ((i * 26 + t * 120) % 900); circle(g, x, 1700, 9 * cp, i % 5 ? C.dot : C.cream, cp); }
+      g.fillStyle = C.cream; g.globalAlpha = .3; g.fillRect(X0, 1400, 900 * eo(cp), 3); g.globalAlpha = 1;
+      for (let i = 0; i < 40; i++) { const x = X0 + ((i * 26 + t * 120) % 900); circle(g, x, 1360, 9 * cp, i % 5 ? C.dot : C.cream, cp); }
     }
   });
 
@@ -567,11 +589,19 @@ function build() {
     s.rows = prods.map((p, i) => ({ f: p[0], n: p[1], y: 640 + i * 80, t: p[2] }));
     s.end = wrap('Оберіть гібрид саме для своїх умов', 52, 800, 900, X0, 1800, 62);
     const sr = s.rows[8], sw = mw(sr.n, 52, 800);
+    hop(257.8, 880, 505, 14, 300, .7);   // into the corn cross-section
     hop(276.8, 330 + sw + 30, sr.y - 16, 16, 380, .7);
     const le = lastW(s.end); hop(284.5, le.x + le.w + 16, le.y - 10, 10, 260);
   }, (g, t, s) => {
     pill(g, 'новинки селекції', X0, 330, 42, C.lime, P(t, 256.8, 257.3));
     pill(g, 'FAO 180–360', 990, 330, 42, C.dot, P(t, 263.6, 264.2), 'right');
+    const an = (t - 257) * .15, ca = Math.cos(an), sa = Math.sin(an);   // corn cross-section (client icon), slowly turning
+    SEC.dots.forEach((d, i) => {
+      const t0 = 257.0 + Math.hypot(d[0], d[1]) / 150 * .9 + rnd(i) * .2, q = P(t, t0, t0 + .4); if (q <= 0) return;
+      const x = d[0] * .62, y = d[1] * .62;
+      if (Math.hypot(x, y) < 20 && t > 257.7 && t < 276.2) return;   // the guide dot sits in the core
+      circle(g, 880 + x * ca - y * sa, 505 + x * sa + y * ca, d[2] * .62 * eback(q), [C.cream, C.lime, C.dot][d[3]], d[3] ? .95 : .8);
+    });
     txt(g, 'Новинки сезонів', X0, 470, 60, 800, C.cream, P(t, 258.8, 259.3));
     txt(g, '2023–2025', X0, 545, 60, 800, C.lime, P(t, 260.4, 260.9));
     s.rows.forEach((r, i) => {
@@ -612,7 +642,7 @@ function build() {
     hop(a + 1.9, s.top[0], s.top[1], 29, 380, 1.0); K(a + 2.5, s.top[0], s.top[1], 29); K(a + 2.9, s.top[0], s.top[1], 0);
     fx('swell', a, { d: 1.6 }); fx('grains', a + .2, { d: 1.6, n: 200 }); fx('chord', a + 1.9);
   }, (g, t, s) => {
-    drawLogo(g, t - s.a, 540, 820, 1, .2, 2.8);
+    drawLogo(g, t - s.a, 540, 820, 1, .2, 2.8, 3.7);
     words(g, t, s.sl, [309.5, 310.1, 310.4, 310.9], (w) => w === 'врожаю' ? C.lime : C.cream);
     txt(g, 'mais-seeds.com', 540, 1540, 48, 700, C.lime, P(t, 311.5, 312.0), { align: 'center', dy: 24, a: .85 });
   });
@@ -645,7 +675,7 @@ function render(tv) {
   drawDot(t);
 }
 
-window.ready = Promise.all(['500', '700', '800'].map(w => document.fonts.load(`${w} 100px M`, 'Mais Маїс')))
+window.ready = Promise.all([LOGOV.decode(), ...['500', '700', '800'].map(w => document.fonts.load(`${w} 100px M`, 'Mais Маїс'))])
   .then(() => { build(); render(0); });
 window.render = render;
 if (!location.search.includes('render')) {
