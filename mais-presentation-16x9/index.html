@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Mais — презентація 16:9</title>
+<style>
+@font-face{font-family:M;src:url(fonts/Montserrat-500.ttf);font-weight:500}
+@font-face{font-family:M;src:url(fonts/Montserrat-700.ttf);font-weight:700}
+@font-face{font-family:M;src:url(fonts/Montserrat-800.ttf);font-weight:800}
+html,body{margin:0;background:#0B3B26;height:100%}
+body{display:flex;align-items:center;justify-content:center}
+canvas{width:100vw;max-height:100vh;object-fit:contain;display:block}
+</style>
+</head>
+<body>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="logo-dots.js"></script>
+<script src="data.js"></script>
+<script src="brand.js"></script>
+<script src="photos.js"></script>
+<script>
+// Company presentation, 16:9 version of ../mais-presentation (same voice timings, landscape layouts, plain photos).
+const W = 1920, H = 1080, X0 = 120, R = 22;
+const C = { bg: '#0B3B26', dot: '#F5BC00', cream: '#F4F1E6', lime: '#BFCF0B', red: '#E30613', green: '#139A43' };
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+const lx = layer.getContext('2d');
+
+// ---------- helpers ----------
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => cl((t - a) / (b - a));
+const lerp = (a, b, s) => a + (b - a) * s;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eback = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, s) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], s))).join(',')})`; };
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const setF = (g, sz, wt) => { g.font = `${wt} ${sz}px M`; };
+const meas = (s, sz, wt) => { setF(ctx, sz, wt); return ctx.measureText(s); };
+const mw = (s, sz, wt) => meas(s, sz, wt).width;
+const asc = (s, sz, wt) => meas(s, sz, wt).actualBoundingBoxAscent;
+const fit = (s, wt, sz, maxW) => Math.min(sz, sz * maxW / mw(s, sz, wt));
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+function txt(g, s, x, y, sz, wt, col, pr, o = {}) {
+  if (pr <= 0) return;
+  const e = eo(cl(pr));
+  g.save(); setF(g, sz, wt); g.fillStyle = col; g.textAlign = o.align || 'left';
+  g.globalAlpha = (o.a ?? 1) * (o.mul ?? 1) * cl(pr * 1.8);
+  const b = (1 - e) * (o.blur ?? 16) + (o.xblur ?? 0); if (b > .3) g.filter = `blur(${b.toFixed(1)}px)`;
+  g.fillText(s, x, y + (1 - e) * (o.dy ?? sz * .5));
+  g.restore();
+}
+function wrap(text, sz, wt, maxW, x0, y0, lh, align = 'left', cx = W / 2) {
+  setF(ctx, sz, wt); const sp = ctx.measureText(' ').width;
+  const lines = []; let cur = [], w = 0;
+  for (const s of text.split(' ')) {
+    const ww = ctx.measureText(s).width;
+    if (cur.length && w + sp + ww > maxW) { lines.push({ cur, w }); cur = []; w = 0; }
+    w += (cur.length ? sp : 0) + ww; cur.push({ s, w: ww });
+  }
+  lines.push({ cur, w });
+  const out = [];
+  lines.forEach((L, li) => {
+    let x = align === 'center' ? cx - L.w / 2 : x0;
+    L.cur.forEach(o => { out.push({ s: o.s, x, y: y0 + li * lh, w: o.w, line: li }); x += o.w + sp; });
+  });
+  out.sz = sz; out.wt = wt; out.lines = lines.length; out.bottom = y0 + (lines.length - 1) * lh;
+  return out;
+}
+// reveal words starting at local time t0 with a step
+function words(g, lt, ws, t0, step, col, o = {}) {
+  if (Array.isArray(t0)) { o = col || {}; col = step; }   // t0 = per-word times
+  ws.forEach((w, i) => {
+    const a = Array.isArray(t0) ? t0[i] : t0 + i * step, c = typeof col === 'function' ? col(w.s, i) : col;
+    txt(g, w.s, w.x, w.y, ws.sz, ws.wt, c, P(lt, a - .08, a + .45), { dy: ws.sz * .4, ...o });
+  });
+}
+const lastW = ws => ws[ws.length - 1];
+function pill(g, s, x, y, sz, col, pr, align = 'left', fill = C.bg) {
+  if (pr <= 0) return;
+  const w = mw(s, sz, 700), ph = sz * 1.9, pw = w + sz * 1.5;
+  const x0 = align === 'right' ? x - pw : align === 'center' ? x - pw / 2 : x;
+  const e = eo(pr);
+  g.save(); g.globalAlpha = cl(pr * 1.6); g.translate(0, (1 - e) * 20);
+  g.fillStyle = fill; g.strokeStyle = col; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(x0, y - ph / 2, Math.max(ph, pw * e), ph, ph / 2); g.fill(); g.stroke();
+  setF(g, sz, 700); g.fillStyle = fill === C.bg ? col : C.bg; g.textBaseline = 'middle';
+  g.globalAlpha *= cl(pr * 2 - .6); g.fillText(s, x0 + sz * .75, y + sz * .05);
+  g.restore();
+}
+function circle(g, x, y, r, col, a = 1) { if (r <= .2) return; g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; }
+function bigNum(g, s, x, y, sz, col, pk, align = 'left') {
+  if (pk <= 0) return;
+  g.save(); setF(g, sz, 800); g.textAlign = align; g.fillStyle = col; g.globalAlpha = cl(pk * 3);
+  if (pk < 1) g.filter = `blur(${((1 - eo(pk)) * 10).toFixed(1)}px)`;
+  g.fillText(s, x, y); g.restore();
+}
+function rule(g, x, y, w, pr, col = C.red, h = 5) { const e = eo(pr); if (e > 0) { g.fillStyle = col; g.fillRect(x, y, w * e, h); } }
+
+// ---------- dot (keyframes) & sound cues ----------
+const KF = [], SFX = [];
+const K = (t, x, y, r = R, hop = 0) => KF.push({ t, x, y, r, hop });
+const fx = (k, t, o = {}) => SFX.push({ k, t, ...o });
+function dotAt(t) {
+  const lastLand = i => { for (let j = i; j >= 1; j--) if (KF[j].hop !== 0) return KF[j].t; return -9; };
+  if (t <= KF[0].t) return { ...KF[0], land: -9 };
+  for (let i = 1; i < KF.length; i++) {
+    const a = KF[i - 1], b = KF[i];
+    if (t <= b.t) {
+      const s = (t - a.t) / (b.t - a.t || 1); let x, y;
+      if (b.hop > 0) { x = lerp(a.x, b.x, s); y = lerp(a.y, b.y, s) - b.hop * 4 * s * (1 - s); }
+      else if (b.hop < 0) { x = lerp(a.x, b.x, eo(s)); y = lerp(a.y, b.y, s * s); }
+      else { const e = eio(s); x = lerp(a.x, b.x, e); y = lerp(a.y, b.y, e); }
+      return { x, y, r: lerp(a.r, b.r, s), land: lastLand(i - 1) };
+    }
+  }
+  return { ...KF[KF.length - 1], land: lastLand(KF.length - 1) };
+}
+function drawDot(t) {
+  const d = dotAt(t); if (d.r <= .2) return;
+  for (let i = 4; i >= 1; i--) {
+    const g = dotAt(t - i * .014);
+    if (Math.hypot(g.x - d.x, g.y - d.y) < 3) continue;
+    ctx.globalAlpha = .12 * (5 - i) / 4; ctx.fillStyle = C.dot;
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.r * (1 - i * .08), 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const k = t - d.land; let sx = 1, sy = 1;
+  if (k >= 0 && k < .22) { const q = Math.sin(k / .22 * Math.PI) * (1 - k / .22); sx = 1 + .38 * q; sy = 1 - .3 * q; }
+  ctx.save(); ctx.translate(d.x, d.y + d.r * (1 - sy)); ctx.scale(sx, sy);
+  ctx.shadowColor = 'rgba(245,188,0,.55)'; ctx.shadowBlur = 30;
+  ctx.fillStyle = C.dot; ctx.beginPath(); ctx.arc(0, 0, d.r, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+// ---------- photos: plain photos (no dot stylisation) — fade + de-blur in, slow push-in, fade out ----------
+const PIMG = {}; for (const k in PH) { PIMG[k] = new Image(); PIMG[k].src = PH[k].src; }
+function photo(g, t, k, cx, cy, t0, t1 = 1e9) {
+  const ph = PH[k]; if (t < t0 || t > t1 + .6) return;
+  const pin = eo(P(t, t0, t0 + .8)), vis = pin * (1 - eio(P(t, t1, t1 + .5))); if (vis <= 0) return;
+  const x0 = cx - ph.w / 2, y0 = cy - ph.h / 2;
+  const z = ph.shape === 'cut' ? 1 + .03 * (1 - pin) : 1.1 - .06 * P(t, t0, Math.min(t1, t0 + 14)) + .04 * (1 - pin);
+  const shape = () => { g.beginPath(); if (ph.shape === 'circle') g.arc(cx, cy, ph.w / 2, 0, 7); else g.roundRect(x0, y0, ph.w, ph.h, 28); };
+  g.save(); g.globalAlpha = vis; g.translate(0, (1 - pin) * 24);
+  if (pin < 1) g.filter = `blur(${((1 - pin) * 10).toFixed(1)}px)`;
+  if (ph.shape !== 'cut') { shape(); g.clip(); }
+  g.drawImage(PIMG[k], cx - ph.w * z / 2, cy - ph.h * z / 2, ph.w * z, ph.h * z);
+  g.restore();
+  if (ph.shape === 'circle') { g.save(); g.globalAlpha = vis; g.strokeStyle = C.lime; g.lineWidth = 4; shape(); g.stroke(); g.restore(); }
+  if (ph.shape === 'cut') {   // cut-out portrait melts into the background at the bottom
+    const gb = g.createLinearGradient(0, y0 + ph.h - 240, 0, y0 + ph.h); gb.addColorStop(0, 'rgba(11,59,38,0)'); gb.addColorStop(1, C.bg);
+    g.fillStyle = gb; g.fillRect(x0 - 20, y0 + ph.h - 240, ph.w + 40, 242);
+  }
+}
+
+// ---------- logo (from dots) ----------
+const LCOL = [C.red, C.cream, C.lime, C.dot, C.green];
+const LOGOV = new Image(); LOGOV.src = LOGOIMG;   // crisp vector logo (rendered from the client's SVG)
+// dots fly in and assemble the logo; from vecAt they resolve into the vector logo
+function drawLogo(g, lt, cx, cy, sc, t0, breatheAt, vecAt) {
+  const br = breatheAt != null ? P(lt, breatheAt, breatheAt + .7) : 0;
+  const v = vecAt != null ? eio(P(lt, vecAt, vecAt + .8)) : 0;
+  if (v > 0) { g.save(); g.globalAlpha = v; g.drawImage(LOGOV, cx - LOGO.w / 2 * sc, cy - LOGO.h / 2 * sc, LOGO.w * sc, LOGO.h * sc); g.restore(); }
+  if (v >= 1) return;
+  LOGO.dots.forEach((d, i) => {
+    const n = rnd(i * 1.7 + 3), dist = Math.hypot(d[0], d[1]) / 540;
+    const a = t0 + dist * .8 + n * .45, p = P(lt, a, a + .75); if (p <= 0) return;
+    const ang = rnd(i * 3.3) * 6.283, far = 500 + rnd(i * 5.1) * 700, e = eo(p);
+    const x = cx + d[0] * sc + Math.cos(ang) * far * (1 - e), y = cy + d[1] * sc + Math.sin(ang) * far * (1 - e);
+    const wave = 1 + .14 * Math.sin(lt * 3.2 - dist * 7) * br;
+    circle(g, x, y, d[2] * sc * Math.min(eback(p), 1.3) * wave, LCOL[d[3]], cl(p * 2) * (1 - v));
+  });
+}
+function letters(s, sz, wt, cx, base) {
+  const tw = mw(s, sz, wt); const out = [];
+  [...s].forEach((ch, i) => out.push({ ch, x: cx - tw / 2 + mw(s.slice(0, i), sz, wt), w: mw(ch, sz, wt), top: base - asc(ch, sz, wt) }));
+  return out;
+}
+
+// ---------- scenes ----------
+// All times below are VOICE times (seconds in ../mais-presentation/voiceover.wav). Video time = voice time + VO.
+const VO = 2.6;
+const RX = 1000;                       // right column x
+const scenes = [];
+function scene(a, b, setup, draw) { const sc = { a, b, draw, s: { a } }; setup(sc.s, a, b); scenes.push(sc); return sc; }
+// hop: hold at the previous position until t-d, then hop to (x,y), landing at t
+function hop(t, x, y, r = R, h = 220, d = .6) { const l = KF[KF.length - 1]; if (l && t - d > l.t + .02) K(t - d, l.x, l.y, l.r); K(t, x, y, r, h); }
+const out = p => ({ mul: 1 - p, xblur: p * 16 });
+const pillW = (s, sz) => mw(s, sz, 700) + sz * 1.5;
+
+function build() {
+  KF.length = 0; SFX.length = 0; scenes.length = 0;
+
+  // 1 — intro: logo assembles in the centre, slides left; "Компанія Mais" on the right  (voice 0.1–5.9)
+  scene(-2.6, 6.1, (s, a) => {
+    s.A = [960, 470, .6]; s.B = [560, 520, .5]; s.TX = 1330;
+    s.top = [s.A[0] + LOGO.top[0] * s.A[2], s.A[1] + LOGO.top[1] * s.A[2]];
+    s.sz = 230; s.base = 600;
+    s.L = letters('Maıs', s.sz, 800, s.TX, s.base);
+    const iL = s.L[2], aI = asc('i', s.sz, 800), aD = asc('ı', s.sz, 800);
+    s.tr = Math.max(15, (aI - aD) * .5); s.tx = iL.x + iL.w / 2; s.ty = s.base - aD - s.tr * 1.55;
+    s.sub = wrap('незалежна селекція кукурудзи та повний цикл виробництва насіння', 44, 500, 700, 0, s.base + 130, 58, 'center', s.TX);
+    K(a, s.top[0], -80, 18);
+    K(a + 1.9, s.top[0], s.top[1], 18, -1);
+    K(a + 2.65, s.top[0], s.top[1], 18);
+    K(a + 3.3, s.B[0] + LOGO.top[0] * s.B[2], s.B[1] + LOGO.top[1] * s.B[2], 14, 0);
+    K(a + 3.95, s.tx, s.ty, s.tr, 220);
+    fx('swell', a + .1, { d: 1.6 }); fx('grains', a + .2, { d: 1.6, n: 160 }); fx('chord', a + 1.9);
+    fx('whoosh', a + 2.6, { g: .1 });
+  }, (g, t, s) => {
+    const lt = t - s.a, sh = eio(P(lt, 2.65, 3.3));
+    drawLogo(g, lt, lerp(s.A[0], s.B[0], sh), lerp(s.A[1], s.B[1], sh), lerp(s.A[2], s.B[2], sh), .2, null, 2.3);
+    txt(g, 'Компанія', s.TX, 330, 76, 800, C.cream, P(t, .6, 1.05), { align: 'center' });
+    s.L.forEach((l, i) => txt(g, l.ch, l.x, s.base, s.sz, 800, C.lime, P(t, .6 + i * .1, 1.1 + i * .1), { dy: 70, blur: 24 }));
+    rule(g, s.TX - 60, s.base + 50, 120, P(t, 1.3, 1.8));
+    words(g, t, s.sub, [1.6, 2.2, 2.7, 3.4, 3.8, 4.2, 4.6, 5.3], w => /повний|цикл/.test(w) ? C.lime : C.cream, { dy: 22 });
+  });
+
+  // 2 — mission  (voice 6.3–18.6); field photo on the right
+  scene(5.8, 19.0, (s) => {
+    s.big = wrap('Найбільший центр селекції кукурудзи в Україні', 80, 800, 800, X0, 340, 92);
+    s.ry = s.big.bottom + 45;
+    s.f = wrap('засновано у 1992 році', 50, 700, 800, X0, s.ry + 80, 60);
+    s.goal = wrap('створити кращий гібрид кукурудзи', 58, 700, 800, X0, s.ry + 255, 70);
+    const b0 = s.big[0];
+    hop(8.7, b0.x + b0.w * .5, b0.y - asc(b0.s, 80, 800) - R, R, 200, .7);
+    const lw = lastW(s.goal); hop(18.3, lw.x + lw.w + 20, lw.y - 11, 11, 240);
+  }, (g, t, s) => {
+    photo(g, t, 'field', 1440, 540, 9.4);
+    txt(g, 'Компанія Mais', X0, 230, 50, 700, C.lime, P(t, 6.3, 6.8));
+    txt(g, '—', X0 + mw('Компанія Mais ', 50, 700), 230, 50, 700, C.red, P(t, 8.3, 8.7));
+    words(g, t, s.big, [8.7, 9.2, 9.6, 10.1, 10.6, 10.8], C.cream);
+    rule(g, X0, s.ry, 800, P(t, 11.2, 12.0));
+    words(g, t, s.f, [12.2, 12.8, 13.1, 14.3], w => w === '1992' ? C.dot : C.cream, { a: .9, dy: 22 });
+    txt(g, 'Наша мета —', X0, s.ry + 175, 44, 700, C.lime, P(t, 15.7, 16.2), { dy: 22 });
+    words(g, t, s.goal, [16.7, 17.2, 17.8, 18.2], C.cream);
+  });
+
+  // 3 — stats  (voice 19.3–33.2): visual on the left, number on the right
+  const NX = 1390;
+  const statScene = (a, b, land, num, unit, pre, label, visual, kpos) => scene(a, b, (s) => {
+    s.label = wrap(label, 44, 500, 700, 0, 700, 56, 'center', NX);
+    s.sh = land - 1.55;
+    fx('count', land - 1.3, { d: 1.3 });
+    hop(land + .1, kpos[0], kpos[1], kpos[2] || R, 260, .55);
+  }, (g, t, s) => {
+    const lt = t - s.sh;
+    visual(g, lt, s);
+    const p = eo(P(lt, .25, 1.55)), v = num * p;
+    const str = num >= 1000 ? fmt(v) : num % 1 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
+    const full = num >= 1000 ? fmt(num) : num % 1 ? String(num).replace('.', ',') : String(num);
+    const sz = Math.min(260, fit(full + (unit ? ' ' + unit : ''), 800, 260, 760));
+    const uw = unit ? mw(' ' + unit, sz * .4, 800) : 0, nw = mw(full, sz, 800);
+    const x0 = NX - (nw + uw) / 2;
+    bigNum(g, str, x0, 600, sz, C.cream, P(lt, .2, .5));
+    if (unit) txt(g, unit, x0 + nw + mw(' ', sz * .4, 800), 600, sz * .4, 800, C.lime, P(lt, 1.3, 1.8), { dy: 26 });
+    if (pre) txt(g, pre, x0 + 4, 600 - sz * .78, 56, 700, C.lime, P(lt, .3, .8), { dy: 22 });
+    words(g, t, s.label, s.a + .3, .12, C.cream, { dy: 22, a: .85 });
+  });
+  statScene(18.8, 22.8, 21.5, 320, '', '', 'співробітників', (g, lt) => {
+    const p = eo(P(lt, .25, 1.55)) * 320;
+    for (let i = 0; i < 319; i++) {
+      const q = cl(p - i); if (q <= 0) break;
+      circle(g, 270 + (i % 20) * 30, 300 + Math.floor(i / 20) * 30, 7 * eback(cl(q)), i % 37 === 5 ? C.lime : C.cream);
+    }
+  }, [270 + 19 * 30, 300 + 15 * 30, 10]);
+  statScene(22.6, 27.9, 25.9, 5000, 'га', 'до', 'земельна база для вирощування насіння', (g, lt) => {
+    for (let c = 0; c < 18; c++) {
+      const x = 250 + c * 34, hgt = 9 + Math.round(4 * Math.sin(c * .7) + 3 * rnd(c));
+      for (let k = 0; k < hgt; k++) {
+        const q = P(lt, .25 + c * .04 + k * .06, .55 + c * .04 + k * .06);
+        circle(g, x, 820 - k * 32, 6.5 * eback(q) * (1 - k / hgt * .35), k > hgt - 3 ? C.lime : C.green);
+      }
+    }
+  }, [250 + 9 * 34, 820 - 14 * 32]);
+  statScene(27.7, 34.0, 32.2, 1.8, 'млн', '', 'посівних одиниць — потужність насіннєвих заводів', (g, lt) => {
+    COB.dots.forEach((d, i) => {
+      const yy = d[1] / COB.h + .5;
+      const t0 = d[3] ? .25 + (1 - yy) * 1.05 + rnd(i) * .2 : -2.7 + yy * .6 + rnd(i) * .8, q = P(lt, t0, t0 + .35);
+      if (q > 0) circle(g, 560 + d[0] * .78, 540 + d[1] * .78, d[2] * .78 * eback(q), d[3] ? C.dot : C.cream, d[3] ? 1 : .85);
+    });
+  }, [560, 540 - COB.h * .39 - R]);
+
+  // 4 — "Наша історія": the dream, founder 1992 (voice 34.2–47.6); founder photo on the left
+  scene(33.8, 48.4, (s) => {
+    s.hw = mw('Наша історія', 110, 800);
+    s.d = wrap('Все почалося з мрії селекціонера — створити найкращий гібрид кукурудзи', 54, 800, 820, RX, 420, 66);
+    s.t1 = wrap('селекціонер Віктор Борисов засновує Mais', 54, 800, 820, RX, 560, 64);
+    s.t2 = wrap('і започатковує власну програму селекції кукурудзи', 40, 500, 820, RX, s.t1.bottom + 70, 52);
+    hop(34.7, 960 + s.hw / 2 + 26, 580 - 16, 16, 260, .5);
+    const m = s.d[3]; hop(36.9, m.x + m.w / 2, m.y - asc(m.s, 54, 800) - 15, 15, 260);
+    const ld = lastW(s.d); hop(40.1, ld.x + ld.w + 18, ld.y - 11, 11, 220);
+    const lw = lastW(s.t1); hop(44.6, lw.x + lw.w + 18, lw.y - 11, 11, 260);
+  }, (g, t, s) => {
+    const oh = P(t, 35.9, 36.4);
+    if (oh < 1) txt(g, 'Наша історія', 960, 580, 110, 800, C.lime, P(t, 34.1, 34.6), { align: 'center', ...out(oh) });
+    photo(g, t, 'founder', 520, 670, 36.5);
+    const od = P(t, 40.7, 41.1);
+    if (od < 1) words(g, t, s.d, [35.9, 36.1, 36.7, 36.9, 37.2, 37.6, 38.0, 38.7, 39.5, 39.9], w => w === 'мрії' ? C.lime : C.cream, out(od));
+    bigNum(g, '1992', RX, 450, 170, C.lime, P(t, 41.2, 41.6));
+    words(g, t, s.t1, [42.9, 43.2, 43.5, 43.8, 44.4], C.cream);
+    words(g, t, s.t2, [45.0, 45.3, 46.1, 46.7, 47.1, 47.6], C.cream, { a: .75, dy: 20 });
+  });
+
+  // 5 — horizontal timeline (voice 48.3–86.2)
+  const items = [
+    ['1999', 'Mais стає членом ASTA — Американської торговельної насіннєвої асоціації', 49.0],
+    ['2002', 'Зареєстровано перший гібрид компанії Mais', 56.3],
+    ['2015', 'Запущено новий насіннєвий завод за проєктом компанії Westrup', 60.2],
+    ['2020', 'Експорт насіння до Казахстану та Узбекистану', 69.0],
+    ['2021', 'Початок експорту насіння до Європейського Союзу', 74.7],
+    ['2022', 'Відкриття селекційної станції в західній частині України', 77.5],
+    ['2023', 'Запуск нового насіннєвого заводу в Тернопільській області', 82.6],
+  ];
+  const LY = 430;
+  scene(48.2, 87.4, (s) => {
+    s.items = items.map(([y, tx, t], i) => ({ y, wx: 300 + i * 560, w: wrap(tx, 38, 500, 460, 0, 0, 50), t }));
+    s.cam = i => Math.max(0, s.items[i].wx - 1300);
+    s.camAt = t => { let c = 0; s.items.forEach((it, i) => { if (i) c = lerp(c, s.cam(i), eio(P(t, it.t - .55, it.t))); }); return c; };
+    s.items.forEach((it, i) => hop(it.t, it.wx - s.cam(i), LY, 15, i ? 130 : 260, .55));
+  }, (g, t, s) => {
+    const cam = s.camAt(t);
+    g.save(); g.translate(-cam, 0);
+    const last = s.items[s.items.length - 1];
+    const lineP = eio(P(t, 48.4, last.t + .3));
+    g.fillStyle = C.cream; g.globalAlpha = .3; g.fillRect(200, LY - 2, (last.wx + 60 - 200) * lineP, 4); g.globalAlpha = 1;
+    s.items.forEach((it, i) => {
+      const p = P(t, it.t - .15, it.t + .35);
+      if (p <= 0) return;
+      g.strokeStyle = i === 4 ? C.red : C.lime; g.lineWidth = 4; g.beginPath(); g.arc(it.wx, LY, 24 * eback(p), 0, 7); g.stroke();
+      txt(g, it.y, it.wx - 24, LY + 130, 84, 800, i === 4 ? C.dot : C.lime, p, { dy: 26 });
+      it.w.forEach((w, j) => txt(g, w.s, it.wx - 24 + w.x, LY + 200 + w.line * 50, 38, 500, C.cream, P(t, it.t + .3 + j * .12, it.t + .75 + j * .12), { dy: 18, a: .88 }));
+    });
+    g.restore();
+    const fg = g.createLinearGradient(110, 0, 260, 0); fg.addColorStop(0, C.bg); fg.addColorStop(1, 'rgba(11,59,38,0)');
+    g.fillStyle = C.bg; g.fillRect(0, 0, 110, H); g.fillStyle = fg; g.fillRect(110, 0, 150, H);
+    pill(g, 'наша історія', X0, 150, 38, C.lime, P(t, 48.3, 48.8));
+  });
+
+  // 6 — full cycle: three pillars on the left, the logo on the right (voice 87.1–105.4)
+  scene(86.9, 106.6, (s) => {
+    s.rows = [['01', 'селекція', 92.2], ['02', 'виробництво насіння', 93.2], ['03', 'контроль реалізації', 94.6]].map((r, i) => ({ n: r[0], s: r[1], y: 500 + i * 190, t: r[2] }));
+    s.tail = wrap('це дозволяє створювати продукт, який максимально задовольняє потреби клієнта і відповідає стандартам якості', 38, 500, 820, 0, 860, 50, 'center', 1400);
+    s.rows.forEach((r, i) => hop(r.t + .1, 200, r.y - 78 - R, R, i ? 110 : 220, i ? .45 : .6));
+    s.lc = [1400, 440]; s.ls = .5;
+    hop(97.6, s.lc[0] + LOGO.top[0] * s.ls, s.lc[1] + LOGO.top[1] * s.ls, 29 * s.ls, 260, .7);
+    const lw = lastW(s.tail); hop(105.6, lw.x + lw.w + 16, lw.y - 9, 9, 240);
+    fx('grains', 96.4, { d: 1.6, n: 160 }); fx('chord', 97.6);
+  }, (g, t, s) => {
+    pill(g, 'повний цикл', X0, 150, 38, C.lime, P(t, 87.0, 87.5));
+    txt(g, 'Ми об’єднали в одному', X0, 270, 56, 800, C.cream, P(t, 89.9, 90.4));
+    txt(g, 'підприємстві', X0, 340, 56, 800, C.cream, P(t, 91.1, 91.6));
+    g.fillStyle = C.cream; g.globalAlpha = .25; g.fillRect(198, 500, 4, 380 * eio(P(t, 92.2, 95.0))); g.globalAlpha = 1;
+    s.rows.forEach((r) => {
+      const p = P(t, r.t, r.t + .45); if (p <= 0) return;
+      for (let k = 0; k < 26; k++) { const an = k / 26 * 6.283 + t * .3; circle(g, 200 + Math.cos(an) * 78, r.y + Math.sin(an) * 78, 4.5 * eback(P(t, r.t + k * .012, r.t + .3 + k * .012)), C.lime); }
+      circle(g, 200, r.y, 68 * eo(p), C.bg);
+      bigNum(g, r.n, 200, r.y + 18, 52, C.cream, p, 'center');
+      words(g, t, wrap(r.s, 58, 800, 620, 320, r.y + 20, 66), r.t + .1, .25, C.cream);
+    });
+    if (t > 96) {
+      drawLogo(g, t - 96.2, s.lc[0], s.lc[1], s.ls, 0, 1.4, 2.4);
+      txt(g, 'селекція · виробництво · реалізація', 1400, 760, 36, 700, C.lime, P(t, 97.5, 98.1), { align: 'center', dy: 18 });
+    }
+    words(g, t, s.tail, [99.0, 99.1, 99.9, 100.4, 100.8, 101.4, 102.1, 102.8, 103.2, 103.9, 104.1, 104.8, 105.4], C.cream, { a: .85, dy: 20 });
+  });
+
+  // 7 — selection (voice 106.8–138.0)
+  scene(106.5, 139.4, (s) => {
+    s.A = wrap('Найбільший в Україні генетичний банк ліній кукурудзи', 72, 800, 1500, X0, 620, 84);
+    s.C2 = wrap('у 20 регіонах України, Європи та США', 44, 500, 1400, 0, 790, 56, 'center');
+    s.C4 = wrap('найкращі — на реєстрацію в різних країнах', 40, 500, 1400, 0, 890, 52, 'center');
+    s.C3 = '5–8 нових продуктів щороку';
+    s.D1 = wrap('Зимові розсадники в Індії та Чилі', 68, 800, 760, X0, 330, 80);
+    s.D2 = wrap('пришвидшують селекційний процес', 48, 700, 760, X0, 820, 60);
+    const w13 = mw('13', 260, 800);
+    hop(107.6, 960, 330, R, 260, .7);
+    hop(113.3, 960 + w13 / 2 + 26, 760 - 26, 14, 220);
+    const c3w = mw(s.C3, 50, 700);
+    hop(129.6, 960 + c3w / 2 + 16, 970 - 10, 10, 220);
+    hop(131.6, 1420, 560 - 300 - 16, 16, 260, .7);
+    s.w20 = mw('20+', 200, 800);
+    hop(135.6, X0 + s.w20 + 26, 690 - 128, 13, 220);
+    const ld = lastW(s.D2); hop(138.1, ld.x + ld.w + 14, ld.y - 9, 9, 180, .5);
+    fx('count', 112.0, { d: 1.2 }); fx('count', 116.0, { d: 1.3 });
+  }, (g, t, s) => {
+    pill(g, '01 · селекція', X0, 150, 38, C.lime, P(t, 106.8, 107.3));
+    const hp = P(t, 107.0, 108.2);
+    for (let i = 0; i < 46; i++) {
+      const x = 160 + i * 35.5, ph = i * .42 + t * 1.6, q = cl(hp * 1.6 - i / 46 * .6) * (1 - P(t, 130.5 + i * .015, 131.0 + i * .015));
+      if (q <= 0) continue;
+      const y1 = 330 + Math.sin(ph) * 100, y2 = 330 - Math.sin(ph) * 100, z = Math.cos(ph);
+      if (i % 2 === 0) { g.fillStyle = C.cream; g.globalAlpha = .18 * q; g.fillRect(x - 1.5, Math.min(y1, y2), 3, Math.abs(y1 - y2)); g.globalAlpha = 1; }
+      circle(g, x, y1, (8 + 3.5 * z) * eback(q), z > 0 ? C.lime : C.green);
+      circle(g, x, y2, (8 - 3.5 * z) * eback(q), z < 0 ? C.cream : mix(C.cream, C.bg, .5));
+    }
+    const oA = P(t, 111.5, 111.9);
+    if (oA < 1) words(g, t, s.A, [108.2, 108.8, 109.0, 109.4, 110.1, 110.5, 110.8], w => w === 'генетичний' || w === 'банк' ? C.lime : C.cream, out(oA));
+    photo(g, t, 'breeder1', 560, 690, 112.0, 114.6); photo(g, t, 'breeder2', 1360, 690, 112.3, 114.7);
+    const oB = P(t, 114.8, 115.2);
+    if (t > 111.8 && oB < 1) {
+      const n = Math.round(13 * eo(P(t, 112.2, 113.2)));
+      bigNum(g, String(n), 960, 760, 260, C.cream, P(t, 112.0, 112.3) * (1 - oB), 'center');
+      txt(g, 'селекціонерів у команді', 960, 860, 52, 700, C.lime, P(t, 113.6, 114.1), { align: 'center', mul: 1 - oB, dy: 22 });
+    }
+    const oC = P(t, 130.8, 131.2);
+    if (t > 115 && oC < 1) {
+      const o = out(oC), n = 20000 * eo(P(t, 116.0, 117.3));
+      txt(g, '~', 960 - mw('20 000', 180, 800) / 2 - 56, 640, 120, 800, C.lime, P(t, 115.8, 116.2), { dy: 10, ...o });
+      bigNum(g, fmt(n), 960, 640, 180, C.cream, P(t, 115.8, 116.1) * (1 - oC), 'center');
+      txt(g, 'гібридів тестуємо щороку', 960, 720, 52, 700, C.cream, P(t, 117.6, 118.1), { align: 'center', dy: 22, ...o });
+      words(g, t, s.C2, [118.3, 118.5, 119.0, 119.6, 121.0, 121.5, 121.7], C.cream, { a: .75, dy: 18, ...o });
+      rule(g, 900, 830, 120 * (1 - oC), P(t, 122.0, 122.4));
+      words(g, t, s.C4, [122.3, 123.0, 124.7, 124.8, 125.4, 125.6, 125.9], C.cream, { a: .7, dy: 18, ...o });
+      txt(g, s.C3, 960, 970, 50, 700, C.lime, P(t, 129.0, 129.5), { align: 'center', dy: 22, ...o });
+    }
+    photo(g, t, 'chile', 1420, 560, 131.1);
+    if (t > 131) {
+      words(g, t, s.D1, [131.4, 131.8, 132.4, 132.6, 133.0, 133.2], w => /Індії|Чилі/.test(w) ? C.lime : C.cream);
+      bigNum(g, '20+', X0, 690, 200, C.dot, P(t, 135.1, 135.5));
+      txt(g, 'років', X0 + s.w20 + 26, 690, 60, 800, C.cream, P(t, 135.8, 136.3), { dy: 22 });
+      words(g, t, s.D2, [136.8, 137.4, 138.0], C.lime);
+    }
+  });
+
+  // 8 — breeding centres on the dot map of Ukraine (voice 139.0–163.0)
+  scene(138.9, 163.6, (s) => {
+    s.ms = 1; s.mx = 800; s.my = 250;
+    s.P = k => [s.mx + UA.pin[k][0] * s.ms, s.my + UA.pin[k][1] * s.ms];
+    s.t1 = wrap('Головний центр селекції — Дніпропетровщина, посушливий степ', 46, 700, 620, X0, 290, 58);
+    s.t2 = wrap('2022 — селекційна станція в Тернопільській області для регіонів зі сприятливими умовами', 40, 500, 620, X0, s.t1.bottom + 80, 52);
+    s.big = wrap('Портфоліо Mais задовольняє потреби виробників з різних природно-кліматичних зон', 46, 800, 620, X0, 290, 58);
+    s.pD = s.P('dnipro'); s.pT = s.P('ternopil');
+    s.leg = [['степ', C.cream], ['лісостеп', C.lime], ['полісся', C.green]];
+    const kv = s.P('kyiv'); hop(140.0, kv[0], kv[1], 14, 260, .7);
+    hop(143.5, s.pD[0], s.pD[1], 18, 220, .7); hop(150.9, s.pT[0], s.pT[1], 18, 260, .7);
+    fx('grains', 139.2, { d: 1.6, n: 160, lo: 1500, hi: 4500 }); fx('grains', 161.5, { d: 1.4, n: 90, lo: 2200, hi: 5200 });
+  }, (g, t, s) => {
+    pill(g, 'селекційні центри', X0, 150, 38, C.lime, P(t, 139.0, 139.5));
+    const ZC = [C.cream, C.lime, C.green];
+    UA.dots.forEach((d, i) => {
+      const x = s.mx + d[0] * s.ms, y = s.my + d[1] * s.ms, z = d[2];
+      const t0 = 139.3 + ((x - s.mx) / 1080) * .9 + rnd(i) * .25, p = P(t, t0, t0 + .4); if (p <= 0) return;
+      const wv = P(t, 161.4 + z * .45, 161.75 + z * .45) * (1 - P(t, 162.2 + z * .45, 162.8 + z * .45));
+      const hi = (d[3] === 'dnipro' && t > 143.3) || (d[3] === 'ternopil' && t > 150.7);
+      circle(g, x, y, 7.8 * eback(p) * (1 + .45 * wv), hi ? C.red : ZC[z], hi ? .95 : z === 0 ? .5 + .5 * wv : .9);
+    });
+    const ph = P(t, 157.3, 157.7);
+    if (ph < 1) {
+      words(g, t, s.t1, [140.6, 141.2, 141.9, 142.5, 143.5, 144.8, 146.0], (w) => /Дніпропетровщина|степ/.test(w) ? C.lime : C.cream, out(ph));
+      words(g, t, s.t2, [147.7, 148.2, 149.8, 150.4, 150.8, 150.9, 151.7, 153.9, 154.1, 154.6, 154.8, 155.6], (w, i) => i === 0 ? C.dot : /Тернопільській/.test(w) ? C.lime : C.cream, { ...out(ph), a: .85 });
+    }
+    words(g, t, s.big, [158.1, 158.8, 159.3, 160.1, 160.5, 161.2, 161.4, 161.9, 163.0], (w) => /різних|зон/.test(w) ? C.lime : C.cream);
+    const ring = (p, x, y, col) => { if (p <= 0) return; g.strokeStyle = col; g.lineWidth = 4; g.globalAlpha = 1; g.beginPath(); g.arc(x, y, 34 * eback(p), 0, 7); g.stroke(); };
+    ring(P(t, 143.4, 143.9), s.pD[0], s.pD[1], C.cream); ring(P(t, 150.8, 151.3), s.pT[0], s.pT[1], C.cream);
+    if (t > 150.2) circle(g, s.pD[0], s.pD[1], 12 * eback(P(t, 150.2, 150.5)), C.dot);
+    pill(g, 'Дніпропетровська обл.', s.pD[0] + 50, s.pD[1] + 80, 32, C.cream, P(t, 143.7, 144.2), 'right');
+    pill(g, 'Тернопільська обл.', s.pT[0] - 60, s.pT[1] - 80, 32, C.lime, P(t, 151.1, 151.6));
+    let x = X0; s.leg.forEach(([l, c], i) => { pill(g, l, x, 980, 34, c, P(t, 161.4 + i * .45, 161.9 + i * .45)); x += pillW(l, 34) + 20; });
+  });
+
+  // 9 — breeder's tools: 2×2 grid (voice 163.9–196.4)
+  scene(163.7, 197.4, (s) => {
+    s.intro = wrap('Класична селекція + сучасні інструменти', 52, 800, 1600, X0, 270, 62);
+    const cells = [[120, 500], [1000, 500], [120, 840], [1000, 840]];
+    s.rows = [
+      ['5', 'селекційних сівалок', 'зразок насіння в сошнику змінюється менш ніж за секунду', 172.4, 177.6],
+      ['5', 'селекційних комбайнів', 'комп’ютерний аналіз врожаю за 30 секунд', 183.8, 185.8],
+      ['2', 'врожаї на рік', 'завдяки розсадникам у Чилі та Індії', 189.6, 190.2],
+      ['', 'біотехнології', 'у США', 193.9, 196.0],
+    ].map((r, i) => ({ n: r[0], h: r[1], d: wrap(r[2], 34, 500, 600, 0, 0, 44), x: cells[i][0], y: cells[i][1], t: r[3], dt: r[4] }));
+    hop(165.4, 960, 640 - 300 - 16, 16, 260, .7);
+    s.rows.forEach((r, i) => hop(r.t + .12, r.x + 70, r.y - 125 - R, R, i ? 160 : 260));
+  }, (g, t, s) => {
+    pill(g, 'інструменти селекціонера', X0, 150, 38, C.lime, P(t, 163.9, 164.4));
+    words(g, t, s.intro, [168.4, 169.2, 169.8, 170.9, 171.6], w => w === '+' ? C.red : C.cream, { a: .9 });
+    photo(g, t, 'seeder', 960, 640, 164.4, 171.9);
+    s.rows.forEach((r, i) => {
+      const p = P(t, r.t, r.t + .45); if (p <= 0) return;
+      const cx = r.x + 70;
+      if (r.n) bigNum(g, r.n, cx, r.y + 40, 170, C.lime, p, 'center');
+      else for (let k = 0; k < 60; k++) {
+        const an = k / 60 * 6.283 + t * .2, q = P(t, r.t + k * .01, r.t + .3 + k * .01);
+        circle(g, cx + Math.cos(an) * 62, r.y - 22 + Math.sin(an) * 62, 5.5 * eback(q), [C.lime, C.dot, C.red, C.cream][k % 4]);
+        if (k % 6 === 0 && q > .9) { g.strokeStyle = C.cream; g.globalAlpha = .25; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + Math.cos(an) * 57, r.y - 22 + Math.sin(an) * 57); g.quadraticCurveTo(cx, r.y - 22, cx + Math.cos(an + 2.4) * 57, r.y - 22 + Math.sin(an + 2.4) * 57); g.stroke(); g.globalAlpha = 1; }
+      }
+      txt(g, r.h, r.x + 190, r.y - 30, 48, 800, C.cream, P(t, r.t + .1, r.t + .55), { dy: 22 });
+      r.d.forEach((w, j) => txt(g, w.s, r.x + 190 + w.x, r.y + 26 + w.line * 44, 34, 500, C.cream, P(t, r.dt + j * .12, r.dt + .45 + j * .12), { dy: 16, a: .75 }));
+    });
+    const lp = P(t, 183.6, 184.4); if (lp > 0) { g.fillStyle = C.cream; g.globalAlpha = .12; g.fillRect(X0, 660, 1680 * eo(lp), 2); g.globalAlpha = 1; }
+  });
+
+  // 10 — seed production on the map, then the plant (voice 197.7–213.7)
+  scene(197.2, 214.3, (s) => {
+    s.ms = .95; s.mx = 840; s.my = 200;
+    s.P = k => [s.mx + UA.pin[k][0] * s.ms, s.my + UA.pin[k][1] * s.ms];
+    s.obl = { ternopil: 203.4, khmel: 204.2, chern: 205.3 };
+    s.hl = wrap('зокрема в Тернопільській, Хмельницькій та Чернівецькій областях', 42, 500, 680, X0, 570, 54);
+    s.p2 = wrap('на заводі в Тернопільській області повністю оновили виробничу лінію', 50, 700, 780, X0, 740, 62);
+    const kv = s.P('kyiv'); hop(200.1, kv[0], kv[1] - 14, 14, 260, .7);
+    Object.entries(s.obl).forEach(([k, t]) => { const p = s.P(k); hop(t, p[0], p[1], 16, 100, .5); });
+    hop(207.5, 1420, 560 - 300 - 16, 16, 260, .7);
+    hop(209.7, 500, 960, R, 220, .7);
+  }, (g, t, s) => {
+    pill(g, '02 · виробництво насіння', X0, 150, 38, C.lime, P(t, 197.5, 198.0));
+    txt(g, 'Вирощуємо насіння у', X0, 275, 52, 700, C.cream, P(t, 199.4, 199.9));
+    const n = Math.min(6, Math.floor(P(t, 200.4, 201.8) * 6.99));
+    bigNum(g, String(Math.max(1, n)), X0, 460, 170, C.lime, P(t, 200.4, 200.7));
+    txt(g, 'областях', X0 + 130, 460, 80, 800, C.cream, P(t, 201.3, 201.8), { dy: 26 });
+    const om = P(t, 206.1, 206.6);
+    if (om < 1) {
+      UA.dots.forEach((d, i) => {
+        const x = s.mx + d[0] * s.ms, y = s.my + d[1] * s.ms;
+        const t0 = 199.6 + ((x - s.mx) / 1080) * .8 + rnd(i) * .2, p = P(t, t0, t0 + .4); if (p <= 0) return;
+        const ot = s.obl[d[3]], on = ot ? P(t, ot - .15, ot + .25) : 0;
+        circle(g, x, y, 7.4 * eback(p) * (1 + .25 * on), on > 0 ? mix(C.cream, C.dot, on) : C.cream, (.4 + .6 * on) * (1 - om));
+      });
+      words(g, t, s.hl, [202.7, 203.2, 203.4, 204.2, 205.1, 205.3, 205.6], (w) => /Тернопільській|Хмельницькій|Чернівецькій/.test(w) ? C.dot : C.cream, { a: .85, dy: 20, ...out(om) });
+    }
+    photo(g, t, 'plant', 1420, 560, 206.7);
+    bigNum(g, '2023', X0, 660, 120, C.dot, P(t, 208.1, 208.5));
+    txt(g, 'насіннєвий завод', X0 + mw('2023', 120, 800) + 30, 645, 44, 700, C.lime, P(t, 206.5, 207.0), { dy: 18 });
+    words(g, t, s.p2, [209.5, 210.0, 210.4, 210.5, 211.2, 212.0, 212.6, 213.0, 213.7], (w) => /оновили/.test(w) ? C.lime : C.cream);
+    const cp = P(t, 209.0, 209.6);
+    if (cp > 0) {
+      g.fillStyle = C.cream; g.globalAlpha = .3; g.fillRect(X0, 996, 780 * eo(cp), 3); g.globalAlpha = 1;
+      for (let i = 0; i < 34; i++) { const x = X0 + ((i * 26 + t * 120) % 780); circle(g, x, 960, 8 * cp, i % 5 ? C.dot : C.cream, cp); }
+    }
+  });
+
+  // 11 — registration: bars on the left, grain / silage / sweet corn photos on the right (voice 214.4–229.8)
+  scene(214.1, 231.0, (s) => {
+    s.bars = [['Україна', 170, '>170', 223.3], ['ЄС', 29, '29', 225.1], ['Казахстан', 7, '7', 227.6], ['Киргизстан', 5, '5', 229.2]];
+    let y = 450; s.bars = s.bars.map(([c, n, l, t]) => { const o = { c, n, l, y, t }; y += 84 + Math.ceil(n / 34) * 23; return o; });
+    s.ph = [['grain', 'зерно', 1160, 217.7], ['silage', 'силос', 1450, 218.5], ['sweet', 'цукрова кукурудза', 1740, 219.4]];
+    hop(218.6, 1450, 470 - 130 - 16, 16, 260, .7);
+    const lb = s.bars[3]; hop(lb.t + .6, 125 + 4 * 23, lb.y + 34, 8, 220);
+    fx('grains', 223.2, { d: 6.5, n: 220, lo: 1800, hi: 4800 });
+  }, (g, t, s) => {
+    pill(g, '03 · реєстрація та експорт', X0, 150, 38, C.lime, P(t, 214.4, 214.9));
+    txt(g, 'Гібриди Mais зареєстровані', X0, 280, 52, 800, C.cream, P(t, 216.7, 217.2));
+    txt(g, 'в різних країнах:', X0, 345, 52, 800, C.cream, P(t, 221.3, 221.8));
+    s.bars.forEach(b => {
+      txt(g, b.c, X0, b.y, 38, 700, C.cream, P(t, b.t, b.t + .45), { dy: 18 });
+      txt(g, b.l, 900, b.y, 54, 800, C.lime, P(t, b.t + .1, b.t + .55), { dy: 18, align: 'right' });
+      for (let i = 0; i < b.n; i++) {
+        const q = P(t, b.t + .1 + i * .008, b.t + .4 + i * .008);
+        if (b === s.bars[3] && i === 4) continue;
+        circle(g, 125 + (i % 34) * 23, b.y + 34 + Math.floor(i / 34) * 23, 6.5 * eback(q), b.c === 'ЄС' ? C.dot : C.cream);
+      }
+    });
+    s.ph.forEach(([k, l, x, ct]) => { photo(g, t, k, x, 470, ct - .2); pill(g, l, x, 660, 34, C.lime, P(t, ct, ct + .5), 'center'); });
+  });
+
+  // 12 — export: country list + map, EU, export geography (voice 231.2–256.1)
+  scene(230.9, 256.7, (s) => {
+    s.cs = [['Казахстан', 232.2], ['Узбекистан', 233.1], ['Киргизстан', 234.1], ['Польща', 235.3, 1], ['Чехія', 235.9, 1], ['Болгарія', 236.6, 1], ['Румунія', 237.5, 1], ['Словаччина', 238.3, 1], ['Литва', 239.3, 1], ['Молдова', 240.1]]
+      .map(([n, t, eu], i) => ({ n, t, eu, x: i < 5 ? 160 : 560, y: 400 + (i % 5) * 100 }));
+    s.cs.forEach((c, i) => hop(c.t, c.x, c.y - 16, 11, i ? 70 : 220, i ? Math.min(.45, c.t - s.cs[i - 1].t - .1) : .6));
+    s.H = wrap('Українська генетика в ЄС', 50, 800, 820, X0, 280, 60);
+    s.A = wrap('Mais — єдина компанія, яка експортує українську генетику кукурудзи до ЄС', 68, 800, 800, X0, 400, 80);
+    hop(241.6, 1420, 560 - 230 - R, R, 260, .7);
+    s.m1 = [1050, 360, .76]; s.m2 = [180, 350, 1.45];
+    hop(252.0, s.m2[0] + MAPD.kyiv[0] * s.m2[2], s.m2[1] + MAPD.kyiv[1] * s.m2[2], 12, 260, .8);
+    fx('grains', 231.6, { d: 1.6, n: 140, lo: 1400, hi: 4600 }); fx('grains', 250.2, { d: 1.6, n: 160, lo: 1400, hi: 4600 });
+  }, (g, t, s) => {
+    const map = (m, t0, a, pulseAt) => MAPD.dots.forEach((d, i) => {
+      const tt = t0 + d[0] / 1080 * 1.2 + rnd(i) * .3, q = P(t, tt, tt + .4); if (q <= 0) return;
+      const pulse = d[3] && pulseAt ? 1 + .25 * Math.sin(t * 3 - d[0] / 90) * P(t, pulseAt, pulseAt + .5) : 1;
+      circle(g, m[0] + d[0] * m[2], m[1] + d[1] * m[2], d[2] * m[2] * eback(q) * pulse, d[3] ? C.dot : C.cream, (d[3] ? 1 : .35) * a);
+    });
+    const oL = P(t, 240.5, 240.9);
+    if (oL < 1) {
+      const o = out(oL);
+      txt(g, 'Ми експортуємо до', X0, 270, 60, 800, C.cream, P(t, 231.2, 231.7), o);
+      s.cs.forEach(c => {
+        const p = P(t, c.t, c.t + .45); if (p <= 0) return;
+        circle(g, c.x, c.y - 16, 11 * eback(p), c.eu ? C.dot : C.cream, 1 - oL);
+        txt(g, c.n, c.x + 40, c.y, 50, 700, c.eu ? C.lime : C.cream, p, { dy: 18, ...o });
+      });
+      txt(g, '● — країни ЄС', X0, 960, 32, 500, C.dot, P(t, 235.6, 236.1) * .8, { dy: 14, ...o });
+      map(s.m1, 231.5, 1 - oL, 233);
+    }
+    const oA = P(t, 249.4, 249.8);
+    if (t > 240.6 && oA < 1) {
+      const o = out(oA);
+      words(g, t, s.H, [241.0, 241.7, 242.4, 242.6], w => w === 'ЄС' ? C.dot : C.lime, o);
+      words(g, t, s.A, [243.1, 243.5, 243.9, 244.3, 245.1, 245.3, 246.0, 246.7, 247.2, 248.0, 248.2], w => /ЄС|українську/.test(w) ? C.lime : C.cream, o);
+      photo(g, t, 'border', 1420, 560, 241.6, 249.1);
+      for (let k = 0; k < 12; k++) { const an = -Math.PI / 2 + k * Math.PI / 6 + t * .15; circle(g, 1420 + Math.cos(an) * 230, 560 + Math.sin(an) * 230, 14 * eback(P(t, 241.5 + k * .1, 241.9 + k * .1)), C.dot, 1 - oA); }
+    }
+    if (t > 249.5) {
+      pill(g, 'географія експорту', X0, 150, 38, C.lime, P(t, 249.9, 250.4));
+      txt(g, 'від Балтики', X0, 280, 72, 800, C.cream, P(t, 254.2, 254.7));
+      txt(g, 'до Ферганської долини', X0 + mw('від Балтики ', 72, 800) + 10, 280, 64, 800, C.lime, P(t, 255.1, 255.6));
+      map(s.m2, 250.2, 1, 252.3);
+    }
+  });
+
+  // 13 — new hybrids, two columns (voice 256.8–284.4)
+  const prods = [['180', 'ДМС Юніті', 267.6], ['210', 'ДМС Епос', 268.8], ['220', 'ДМС Гільдія', 269.5], ['230', 'ДМС Кортес', 270.3], ['250', 'ДМС Тріумф', 271.2], ['260', 'ДМС Домен, ДМС Тюдор', 272.7], ['270', 'ДМС Трістан', 274.3], ['290', 'ДМС Таллер, ДМС Онікс', 275.3], ['290', 'DMC Sapfir', 276.7], ['310', 'ДМС Крок', 278.2], ['320', 'ДМС Форсаж', 278.8], ['330', 'ДМС Орлан', 279.7], ['340', 'ДМС Гонор', 280.5], ['360', 'ДМС Хаммер', 281.2]];
+  scene(256.5, 285.0, (s) => {
+    s.rows = prods.map((p, i) => ({ f: p[0], n: p[1], x: i < 7 ? X0 : 1000, y: 410 + (i % 7) * 76, t: p[2] }));
+    s.end = wrap('Оберіть гібрид саме для своїх умов', 48, 800, 1600, X0, 1000, 58);
+    const sr = s.rows[8], sw = mw(sr.n, 48, 800);
+    hop(257.8, 1700, 240, 14, 260, .7);
+    hop(276.8, sr.x + 190 + sw + 26, sr.y - 15, 15, 300, .7);
+    const le = lastW(s.end); hop(284.5, le.x + le.w + 14, le.y - 9, 9, 220);
+  }, (g, t, s) => {
+    pill(g, 'новинки селекції', X0, 150, 38, C.lime, P(t, 256.8, 257.3));
+    pill(g, 'FAO 180–360', X0 + pillW('новинки селекції', 38) + 20, 150, 38, C.dot, P(t, 263.6, 264.2));
+    const an = (t - 257) * .15, ca = Math.cos(an), sa = Math.sin(an);
+    SEC.dots.forEach((d, i) => {
+      const t0 = 257.0 + Math.hypot(d[0], d[1]) / 150 * .9 + rnd(i) * .2, q = P(t, t0, t0 + .4); if (q <= 0) return;
+      const x = d[0] * .66, y = d[1] * .66;
+      if (Math.hypot(x, y) < 20 && t > 257.7 && t < 276.2) return;
+      circle(g, 1700 + x * ca - y * sa, 240 + x * sa + y * ca, d[2] * .66 * eback(q), [C.cream, C.lime, C.dot][d[3]], d[3] ? .95 : .8);
+    });
+    txt(g, 'Новинки сезонів', X0, 290, 56, 800, C.cream, P(t, 258.8, 259.3));
+    txt(g, '2023–2025', X0 + mw('Новинки сезонів ', 56, 800) + 6, 290, 56, 800, C.lime, P(t, 260.4, 260.9));
+    s.rows.forEach((r, i) => {
+      const p = P(t, r.t - .1, r.t + .35), hl = i === 8;
+      if (hl) { const hp = P(t, 276.6, 277.1); g.fillStyle = C.red; g.fillRect(r.x - 22, r.y - 38, 6, 48 * eo(hp)); }
+      txt(g, 'FAO ' + r.f, r.x, r.y, 34, 700, hl ? C.lime : C.cream, p, { dy: 16, a: hl ? 1 : .55 });
+      txt(g, r.n, r.x + 190, r.y, 48, 800, hl ? C.lime : C.cream, p, { dy: 16 });
+    });
+    words(g, t, s.end, [282.3, 282.7, 283.3, 283.7, 284.0, 284.4], C.lime);
+  });
+
+  // 14 — contacts, team photo on the right (voice 285.1–307.6)
+  scene(284.8, 308.5, (s) => {
+    s.sz = fit('mais-seeds.com', 800, 110, 800);
+    s.w1 = mw('mais-seeds', s.sz, 800); s.gap = s.sz * .34;
+    hop(286.9, X0 + mw('Дякуємо за увагу!', 68, 800) + 22, 290 - 14, 14, 260, .6);
+    hop(291.0, X0 + s.w1 + s.gap / 2, 520 - s.sz * .09, s.sz * .09, 260, .8);
+    s.soc = [['Facebook', 305.9], ['Instagram', 306.8], ['YouTube', 307.5]];
+  }, (g, t, s) => {
+    photo(g, t, 'team', 1440, 540, 286.2);
+    pill(g, 'контакти', X0, 150, 38, C.lime, P(t, 285.1, 285.6));
+    txt(g, 'Дякуємо за увагу!', X0, 290, 68, 800, C.cream, P(t, 286.3, 286.9));
+    txt(g, 'Більше інформації на сайті', X0, 375, 38, 500, C.cream, P(t, 287.8, 288.3), { a: .75, dy: 18 });
+    txt(g, 'mais-seeds', X0, 520, s.sz, 800, C.lime, P(t, 289.6, 290.1));
+    txt(g, 'com', X0 + s.w1 + s.gap, 520, s.sz, 800, C.lime, P(t, 291.1, 291.6));
+    rule(g, X0, 575, 120, P(t, 291.8, 292.2));
+    txt(g, '0 800 30 22 15', X0, 690, 76, 800, C.cream, P(t, 293.2, 293.7));
+    txt(g, 'Viber · WhatsApp · Telegram', X0, 770, 38, 500, C.lime, P(t, 297.6, 298.1), { dy: 18 });
+    txt(g, '067 230 40 98', X0, 870, 76, 800, C.cream, P(t, 300.4, 300.9));
+    let x = X0; s.soc.forEach(([c, ct]) => { pill(g, c, x, 970, 36, C.lime, P(t, ct, ct + .5)); x += pillW(c, 36) + 20; });
+  });
+
+  // 15 — outro: logo + slogan (voice 308.6–311.3)
+  const END = 314.0;
+  const o = scene(308.0, END + 99, (s, a) => {
+    s.lc = [960, 450, .62];
+    s.top = [s.lc[0] + LOGO.top[0] * s.lc[2], s.lc[1] + LOGO.top[1] * s.lc[2]];
+    s.sl = wrap('Разом до кращого врожаю', 60, 800, 1600, 0, 840, 70, 'center');
+    hop(a + 1.9, s.top[0], s.top[1], 18, 320, 1.0); K(a + 2.5, s.top[0], s.top[1], 18); K(a + 2.9, s.top[0], s.top[1], 0);
+    fx('swell', a, { d: 1.6 }); fx('grains', a + .2, { d: 1.6, n: 200 }); fx('chord', a + 1.9);
+  }, (g, t, s) => {
+    drawLogo(g, t - s.a, s.lc[0], s.lc[1], s.lc[2], .2, 2.8, 3.7);
+    words(g, t, s.sl, [309.5, 310.1, 310.4, 310.9], (w) => w === 'врожаю' ? C.lime : C.cream);
+    txt(g, 'mais-seeds.com', 960, 935, 44, 700, C.lime, P(t, 311.5, 312.0), { align: 'center', dy: 22, a: .85 });
+  });
+  o.noExit = true;
+  window.VO = VO;
+  window.DUR = +(END + VO).toFixed(2);   // video duration
+}
+
+// ---------- render ----------
+function render(tv) {
+  const t = tv - VO;   // voice time
+  ctx.globalAlpha = 1; ctx.filter = 'none';
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(960, 500, 0, 960, 500, 1000);
+  glow.addColorStop(0, 'rgba(191,207,11,.06)'); glow.addColorStop(1, 'rgba(191,207,11,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  for (const sc of scenes) {
+    if (t < sc.a || t > sc.b) continue;
+    lx.clearRect(0, 0, W, H); lx.globalAlpha = 1; lx.filter = 'none';
+    sc.draw(lx, t, sc.s);
+    const e = sc.noExit ? 0 : eio(P(t, sc.b - .5, sc.b));
+    ctx.save(); ctx.globalAlpha = 1 - e;
+    if (e > 0) ctx.filter = `blur(${(e * 20).toFixed(1)}px)`;
+    ctx.drawImage(layer, 0, -100 * e);
+    ctx.restore();
+  }
+  const vg = ctx.createRadialGradient(960, 540, 420, 960, 540, 1250);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,12,6,.45)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  drawDot(t);
+}
+
+window.ready = Promise.all([LOGOV.decode(), ...Object.values(PIMG).map(i => i.decode()), ...['500', '700', '800'].map(w => document.fonts.load(`${w} 100px M`, 'Mais Маїс'))])
+  .then(() => { build(); render(0); });
+window.render = render;
+if (!location.search.includes('render')) {
+  window.ready.then(() => { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); });
+}
+</script>
+</body>
+</html>
