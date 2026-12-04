@@ -1,0 +1,427 @@
+{
+ "title": "Заморозки і кукурудза",
+ "duration": 57.5,
+ "shots": [
+  {
+   "id": "s01",
+   "start": 0,
+   "end": 1.8,
+   "line": "Наскільки згубні для рослин",
+   "scene": "Frosty dawn corn field: rows of young sprouts with white frost, snow drifting, slow push.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.5
+   },
+   "sfx": [],
+   "amb": {
+    "name": "wind",
+    "gain": -24
+   }
+  },
+  {
+   "id": "s02",
+   "start": 1.8,
+   "end": 2.95,
+   "line": "кукурудзи заморозки?",
+   "scene": "Big glowing 'ЗАМОРОЗКИ?' over blurred frozen field, ice ring.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.55,
+     "name": "freeze",
+     "gain": -12
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -26
+   },
+   "captions": false
+  },
+  {
+   "id": "s03",
+   "start": 2.95,
+   "end": 7.15,
+   "line": "Нетривалі заморозки від 0 до -1°C",
+   "scene": "Cold field: big thermometer slides from +3 to -1; readout '0…−1 °C'.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 2.1,
+     "name": "blip",
+     "gain": -14
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s04",
+   "start": 7.15,
+   "end": 9.1,
+   "line": "пошкоджують кінчики листків",
+   "scene": "Macro: one corn leaf blade; its tip turns frosty white, crystals sparkle.",
+   "set": "leaf",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.6,
+     "name": "shimmer",
+     "gain": -16
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s05",
+   "start": 9.1,
+   "end": 12.2,
+   "line": "або невеликі ділянки листових пластинок на згині,",
+   "scene": "Blueprint leaf: bend zone highlighted gold, callout 'ЗГИН'.",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 2.5,
+     "name": "pop",
+     "gain": -12
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "start": 12.2,
+   "end": 15.95,
+   "line": "ознакою чого є їх злегка білясте забарвлення,",
+   "scene": "FARMER crouches by a sprout with whitish tips, worried; callout 'БІЛЯСТІ ПЛЯМИ'.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 2.6,
+     "name": "pop",
+     "gain": -14
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s07",
+   "start": 15.95,
+   "end": 19.85,
+   "line": "однак упродовж короткого часу листя відновлюється.",
+   "scene": "Sun rises, frost melts, leaves green up; FARMER smiles; clock spins.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "dip",
+    "dur": 0.4
+   },
+   "sfx": [
+    {
+     "at": 2.5,
+     "name": "ding",
+     "gain": -14
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "start": 19.85,
+   "end": 23.75,
+   "line": "Весняні заморозки до -2-3°C й нижче",
+   "scene": "Night storm field; thermometer plunges to -3, coral readout '−2…−3 °C'.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "freeze",
+     "gain": -10
+    },
+    {
+     "at": 1.6,
+     "name": "hit",
+     "gain": -12
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -20
+   }
+  },
+  {
+   "id": "s09",
+   "start": 23.75,
+   "end": 26.6,
+   "line": "можуть повністю знищити надземну частину,",
+   "scene": "Sprouts ice over, turn dark and collapse; camera shake.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.8,
+     "name": "impact",
+     "gain": -12
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s10",
+   "start": 26.6,
+   "end": 29.2,
+   "line": "проте якщо точка росту знаходиться",
+   "scene": "Blueprint soil cross-section: sprout above, stem down into soil, glowing growing point appears.",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 1.5,
+     "name": "blip",
+     "gain": -12
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "start": 29.2,
+   "end": 32.35,
+   "line": "нижче рівня поверхні ґрунту у вологому його шарі",
+   "scene": "Growing point below the soil line; moist blue layer fills in, label 'ВОЛОГИЙ ШАР'.",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.6,
+     "name": "pop",
+     "gain": -14
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "start": 32.35,
+   "end": 34.35,
+   "line": "(до фази 5 листків),",
+   "scene": "Blueprint sprout gains leaves 1..5 with a counter, '5 ЛИСТКІВ'.",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.8,
+     "name": "counter",
+     "gain": -14
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "start": 34.35,
+   "end": 36.9,
+   "line": "рослини впродовж тижня відростають.",
+   "scene": "Golden field: blackened stubs, fresh green shoots push up; badge '7 ДНІВ'.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.4,
+     "name": "shimmer",
+     "gain": -16
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s14",
+   "start": 36.9,
+   "end": 40.85,
+   "line": "Якщо ж конус наростання знаходиться вище рівня поверхні ґрунту",
+   "scene": "Blueprint: growing point rises above the soil line, turns coral, warning.",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 2.4,
+     "name": "buzz",
+     "gain": -16
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "start": 40.85,
+   "end": 42.55,
+   "line": "або в сухому шарі –",
+   "scene": "Blueprint: soil layer turns dry orange with cracks around the growing point.",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.5,
+     "name": "glitch",
+     "gain": -16
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "start": 42.55,
+   "end": 44.65,
+   "line": "сходи гинуть повністю.",
+   "scene": "Cold field: sprouts wither to black and fall; FARMER takes off cap, sad.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 1.0,
+     "name": "stinger",
+     "gain": -14
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s17",
+   "start": 44.65,
+   "end": 48.55,
+   "line": "Пошкоджені заморозком рослини сповільнюють ріст і розвиток,",
+   "scene": "Side by side: healthy plant shoots up, frost-damaged plant grows slowly; labels.",
+   "set": "field",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "amb": {
+    "name": "wind",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s18",
+   "start": 48.55,
+   "end": 52.5,
+   "line": "що може привести до подовження періоду вегетації на 2-3 тижні",
+   "scene": "Season timeline bar stretches; '+2–3 ТИЖНІ' in coral.",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 3.1,
+     "name": "pop",
+     "gain": -12
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "start": 52.5,
+   "end": 57.5,
+   "line": "й зниження врожаю на 10-20%.",
+   "scene": "Row of 10 cobs, 1–2 fade out; big '−10–20%' readout; then FARMER bigFace, determined.",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 1.7,
+     "name": "hit",
+     "gain": -12
+    }
+   ]
+  }
+ ],
+ "music": [
+  {
+   "start": 0,
+   "end": 19.85,
+   "mood": "mystery",
+   "intensity": 0.35
+  },
+  {
+   "start": 19.85,
+   "end": 44.65,
+   "mood": "tension",
+   "intensity": 0.5
+  },
+  {
+   "start": 44.65,
+   "end": 57.5,
+   "mood": "sad",
+   "intensity": 0.35
+  }
+ ],
+ "sfx": []
+}
