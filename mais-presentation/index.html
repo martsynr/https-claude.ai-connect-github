@@ -17,6 +17,7 @@ canvas{height:100vh;max-width:100vw;object-fit:contain;display:block}
 <script src="logo-dots.js"></script>
 <script src="data.js"></script>
 <script src="brand.js"></script>
+<script src="photos.js"></script>
 <script>
 // Company presentation, same visual language as the DMC Sapfir clip.
 const W = 1080, H = 1920, X0 = 90, R = 24;
@@ -134,6 +135,28 @@ function drawDot(t) {
   ctx.restore();
 }
 
+// ---------- photos: dots in the photo's colours fly in, the sharp photo resolves, then breaks back into dots ----------
+const PIMG = {}; for (const k in PH) { PIMG[k] = new Image(); PIMG[k].src = PH[k].src; }
+function photo(g, t, k, cx, cy, t0, t1 = 1e9) {
+  const ph = PH[k]; if (t < t0 || t > t1 + 1.3) return;
+  const x0 = cx - ph.w / 2, y0 = cy - ph.h / 2, D = Math.hypot(ph.w, ph.h) / 2;
+  const vis = eio(P(t, t0 + 1.0, t0 + 1.7)) * (1 - eio(P(t, t1 - .1, t1 + .35)));
+  const shape = () => { g.beginPath(); if (ph.shape === 'circle') g.arc(cx, cy, ph.w / 2, 0, 7); else g.roundRect(x0, y0, ph.w, ph.h, 34); };
+  if (vis < 1) ph.dots.forEach((d, i) => {
+    const n = rnd(i * 2.3 + 1), dist = Math.hypot(d[0] - ph.w / 2, d[1] - ph.h / 2) / D;
+    const a = t0 + dist * .6 + n * .35, p = P(t, a, a + .45);
+    const b = t1 + .2 + (1 - dist) * .45 + n * .3, q = eo(P(t, b, b + .45));
+    const r = d[2] * Math.min(eback(p), 1.25) * (1 - q); if (r <= .3) return;
+    circle(g, x0 + d[0], y0 + d[1] - q * 70, r, d[3], (1 - vis) * cl(p * 2));
+  });
+  if (vis > 0) {
+    const z = 1.1 - .06 * P(t, t0, Math.min(t1, t0 + 14));   // slow push-in
+    g.save(); g.globalAlpha = vis; shape(); g.clip();
+    g.drawImage(PIMG[k], cx - ph.w * z / 2, cy - ph.h * z / 2, ph.w * z, ph.h * z); g.restore();
+    if (ph.shape === 'circle') { g.save(); g.globalAlpha = vis; g.strokeStyle = C.lime; g.lineWidth = 4; shape(); g.stroke(); g.restore(); }
+  }
+}
+
 // ---------- logo (from dots) ----------
 const LCOL = [C.red, C.cream, C.lime, C.dot, C.green];
 const LOGOV = new Image(); LOGOV.src = LOGOIMG;   // crisp vector logo (rendered from the client's SVG)
@@ -205,6 +228,7 @@ function build() {
     hop(8.7, b0.x + b0.w * .5, b0.y - asc(b0.s, 104, 800) - R, R, 240, .7);
     const lw = lastW(s.goal); hop(18.3, lw.x + lw.w + 22, lw.y - 13, 13, 300);
   }, (g, t, s) => {
+    photo(g, t, 'field', 540, 1760, 9.4);
     txt(g, 'Компанія Mais', X0, 540, 58, 700, C.lime, P(t, 6.3, 6.8));
     txt(g, '—', X0 + mw('Компанія Mais ', 58, 700), 540, 58, 700, C.red, P(t, 8.3, 8.7));
     words(g, t, s.big, [8.7, 9.2, 9.6, 10.1, 10.6, 10.8], C.cream);
@@ -371,6 +395,7 @@ function build() {
     const c3w = mw(s.C3, 52, 700);
     hop(129.6, 540 + c3w / 2 + 18, 1620 - 10, 10, 260);
     s.w20 = mw('20+', 220, 800);
+    hop(131.6, 540, 640 - 220 - 16, 16, 300, .7);   // onto the Chile photo
     hop(135.6, X0 + s.w20 + 30, 1330 - 140, 14, 260);
     const ld = lastW(s.D2); hop(138.1, ld.x + ld.w + 16, ld.y - 10, 10, 200, .5);
     fx('count', 112.0, { d: 1.2 }); fx('count', 116.0, { d: 1.3 });
@@ -379,7 +404,7 @@ function build() {
     // DNA helix of dots
     const hp = P(t, 107.0, 108.2);
     for (let i = 0; i < 26; i++) {
-      const x = 110 + i * 34.4, ph = i * .45 + t * 1.6, q = cl(hp * 1.6 - i / 26 * .6);
+      const x = 110 + i * 34.4, ph = i * .45 + t * 1.6, q = cl(hp * 1.6 - i / 26 * .6) * (1 - P(t, 130.5 + i * .02, 131.0 + i * .02));
       if (q <= 0) continue;
       const y1 = 640 + Math.sin(ph) * 150, y2 = 640 - Math.sin(ph) * 150, z = Math.cos(ph);
       if (i % 2 === 0) { g.fillStyle = C.cream; g.globalAlpha = .18 * q; g.fillRect(x - 1.5, Math.min(y1, y2), 3, Math.abs(y1 - y2)); g.globalAlpha = 1; }
@@ -389,7 +414,8 @@ function build() {
     // A: gene bank
     const oA = P(t, 111.5, 111.9);
     if (oA < 1) words(g, t, s.A, [108.2, 108.8, 109.0, 109.4, 110.1, 110.5, 110.8], w => w === 'генетичний' || w === 'банк' ? C.lime : C.cream, out(oA));
-    // B: 13 breeders
+    // B: 13 breeders (two of them in photos)
+    photo(g, t, 'breeder1', 190, 1150, 112.0, 114.6); photo(g, t, 'breeder2', 890, 1150, 112.3, 114.7);
     const oB = P(t, 114.8, 115.2);
     if (t > 111.8 && oB < 1) {
       const n = Math.round(13 * eo(P(t, 112.2, 113.2)));
@@ -409,6 +435,7 @@ function build() {
       txt(g, s.C3, 540, 1620, 52, 700, C.lime, P(t, 129.0, 129.5), { align: 'center', dy: 24, ...o });
     }
     // D: winter nurseries, 20+ years
+    photo(g, t, 'chile', 540, 640, 131.1);
     if (t > 131) {
       words(g, t, s.D1, [131.4, 131.8, 132.4, 132.6, 133.0, 133.2], w => /Індії|Чилі/.test(w) ? C.lime : C.cream);
       bigNum(g, '20+', X0, 1330, 220, C.dot, P(t, 135.1, 135.5));
@@ -462,9 +489,11 @@ function build() {
       ['2', 'врожаї на рік', 'завдяки розсадникам у Чилі та Індії', 189.6, 190.2],
       ['', 'біотехнології', 'у США', 193.9, 196.0],
     ].map((r, i) => ({ n: r[0], h: r[1], d: wrap(r[2], 40, 500, 640, 340, 0, 52), y: 700 + i * 290, t: r[3], dt: r[4] }));
+    hop(165.4, 540, 1010 - 280 - 18, 18, 300, .7);   // onto the seeder photo
     s.rows.forEach((r, i) => hop(r.t + .12, 175, r.y - 120 - R, R, i ? 170 : 300));
   }, (g, t, s) => {
     pill(g, 'інструменти селекціонера', X0, 330, 42, C.lime, P(t, 163.9, 164.4));
+    photo(g, t, 'seeder', 540, 1010, 164.4, 171.9);
     words(g, t, s.intro, [168.4, 169.2, 169.8, 170.9, 171.6], w => w === '+' ? C.red : C.cream, { a: .9 });
     s.rows.forEach((r, i) => {
       const p = P(t, r.t, r.t + .45); if (p <= 0) return;
@@ -489,7 +518,8 @@ function build() {
     s.p2 = wrap('на заводі в Тернопільській області повністю оновили виробничу лінію', 58, 700, 900, X0, 1100, 72);
     const kv = s.P('kyiv'); hop(200.1, kv[0], kv[1] - 14, 14, 300, .7);
     Object.entries(s.obl).forEach(([k, t], i) => { const p = s.P(k); hop(t, p[0], p[1], 16, 110, .5); });
-    hop(209.7, 540, 1360, R, 300, .7);
+    hop(207.5, 540, 1650 - 200 - 16, 16, 300, .7);   // onto the plant photo
+    hop(209.7, 540, 1360, R, 200, .6);
   }, (g, t, s) => {
     pill(g, '02 · виробництво насіння', X0, 330, 42, C.lime, P(t, 197.5, 198.0));
     txt(g, 'Вирощуємо насіння у', X0, 520, 60, 700, C.cream, P(t, 199.4, 199.9));
@@ -506,6 +536,7 @@ function build() {
       });
       words(g, t, s.hl, [202.7, 203.2, 203.4, 204.2, 205.1, 205.3, 205.6], (w) => /Тернопільській|Хмельницькій|Чернівецькій/.test(w) ? C.dot : C.cream, { a: .85, dy: 22, ...out(om) });
     }
+    photo(g, t, 'plant', 540, 1650, 206.7);
     bigNum(g, '2023', X0, 1000, 130, C.dot, P(t, 208.1, 208.5));
     txt(g, 'насіннєвий завод', X0 + mw('2023', 130, 800) + 34, 985, 48, 700, C.lime, P(t, 206.5, 207.0), { dy: 20 });
     words(g, t, s.p2, [209.5, 210.0, 210.4, 210.5, 211.2, 212.0, 212.6, 213.0, 213.7], (w) => /оновили/.test(w) ? C.lime : C.cream);
@@ -521,7 +552,7 @@ function build() {
     s.bars = [['Україна', 170, '>170', 223.3], ['ЄС', 29, '29', 225.1], ['Казахстан', 7, '7', 227.6], ['Киргизстан', 5, '5', 229.2]];
     let y = 640; s.bars = s.bars.map(([c, n, l, t]) => { const o = { c, n, l, y, t }; y += 110 + Math.ceil(n / 34) * 24; return o; });
     s.chips = [['зерно', 217.7], ['силос', 218.5], ['цукрова кукурудза', 219.4]];
-    hop(220.1, 540, 1560, R, 300, .7);
+    hop(218.6, 540, 950 - 140 - 16, 16, 300, .7);   // over the silage photo
     const lb = s.bars[3]; hop(lb.t + .6, 130 + 4 * 24, lb.y + 40, 9, 260);
     fx('grains', 223.2, { d: 6.5, n: 220, lo: 1800, hi: 4800 });
   }, (g, t, s) => {
@@ -537,6 +568,7 @@ function build() {
         circle(g, 130 + (i % 34) * 24, b.y + 40 + Math.floor(i / 34) * 24, 7 * eback(q), b.c === 'ЄС' ? C.dot : C.cream);
       }
     });
+    photo(g, t, 'grain', 215, 950, 217.5, 222.4); photo(g, t, 'silage', 540, 950, 218.3, 222.6); photo(g, t, 'sweet', 865, 950, 219.2, 222.8);
     const cy = 1430; let x = X0;
     s.chips.forEach(([c, ct]) => { pill(g, c, x, cy, 40, C.lime, P(t, ct, ct + .5)); x += mw(c, 40, 700) + 40 * 1.5 + 22; });
   });
@@ -569,6 +601,7 @@ function build() {
       const o = out(oA);
       words(g, t, s.H, [241.0, 241.7, 242.4, 242.6], w => w === 'ЄС' ? C.dot : C.lime, o);
       words(g, t, s.A, [243.1, 243.5, 243.9, 244.3, 245.1, 245.3, 246.0, 246.7, 247.2, 248.0, 248.2], w => /ЄС|українську/.test(w) ? C.lime : C.cream, o);
+      photo(g, t, 'border', 540, 1350, 241.7, 249.1);
       for (let k = 0; k < 12; k++) { const an = -Math.PI / 2 + k * Math.PI / 6 + t * .15; circle(g, 540 + Math.cos(an) * 170, 1350 + Math.sin(an) * 170, 14 * eback(P(t, 241.5 + k * .1, 241.9 + k * .1)), C.dot, 1 - oA); }
     }
     if (t > 249.5) {
@@ -618,9 +651,11 @@ function build() {
     s.sz = fit('mais-seeds.com', 800, 120, 900);
     const w1 = mw('mais-seeds', s.sz, 800), dotGap = s.sz * .34;
     s.x0 = 540 - (w1 + dotGap + mw('com', s.sz, 800)) / 2; s.w1 = w1; s.gap = dotGap;
+    hop(286.9, X0 + mw('Дякуємо за увагу!', 76, 800) + 24, 500 - 15, 15, 300, .6);
     hop(291.0, s.x0 + w1 + dotGap / 2, 760 - s.sz * .09, s.sz * .09, 300, .8);
     s.soc = [['Facebook', 305.9], ['Instagram', 306.8], ['YouTube', 307.5]];
   }, (g, t, s) => {
+    photo(g, t, 'team', 540, 1730, 286.2);
     pill(g, 'контакти', X0, 330, 42, C.lime, P(t, 285.1, 285.6));
     txt(g, 'Дякуємо за увагу!', X0, 500, 76, 800, C.cream, P(t, 286.3, 286.9));
     txt(g, 'Більше інформації на сайті', X0, 610, 44, 500, C.cream, P(t, 287.8, 288.3), { a: .75, dy: 20 });
@@ -675,7 +710,7 @@ function render(tv) {
   drawDot(t);
 }
 
-window.ready = Promise.all([LOGOV.decode(), ...['500', '700', '800'].map(w => document.fonts.load(`${w} 100px M`, 'Mais Маїс'))])
+window.ready = Promise.all([LOGOV.decode(), ...Object.values(PIMG).map(i => i.decode()), ...['500', '700', '800'].map(w => document.fonts.load(`${w} 100px M`, 'Mais Маїс'))])
   .then(() => { build(); render(0); });
 window.render = render;
 if (!location.search.includes('render')) {
