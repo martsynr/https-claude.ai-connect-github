@@ -17,16 +17,16 @@ if (args[0] === '--stills') {
   mkdirSync(args[1], { recursive: true });
   for (const t of args.slice(2)) writeFileSync(`${args[1]}/t${(+t).toFixed(2).padStart(5,'0')}.png`, Buffer.from((await grab(+t)).split(',')[1], 'base64'));
 } else {
-  const fps = 30, [dur, vo] = await page.evaluate(() => [DUR, 0]), out = args[0] || 'out/mais-presentation.mp4';
+  const fps = 30, dur = await page.evaluate(() => DUR), out = args[0] || 'out/mais-presentation.mp4';
   mkdirSync(path.dirname(out), { recursive: true });
-  const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', ...(existsSync(here + '/voiceover.mp3') ? ['-i', here + '/voiceover.mp3', '-filter_complex', `[1:a]adelay=${Math.round(vo*1000)}:all=1,apad[a]`, '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let f = 0; f < fps * dur; f++) {
     const buf = Buffer.from((await grab(f / fps)).split(',')[1], 'base64');
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
     if (f % 150 === 0) console.log('frame', f);
   }
   ff.stdin.end(); await new Promise(r => ff.on('close', r));
-  // add synthesized SFX under the voice (sound.py -> out/sfx.wav, mixed by mix.sh)
+  // add voiceover + synthesized SFX (sound.py -> out/sfx.wav, mixed by mix.sh)
   if (existsSync(here + '/out/sfx.wav')) execFileSync(here + '/mix.sh', [path.resolve(out)], { stdio: 'inherit' });
 }
 await browser.close();
