@@ -17,7 +17,7 @@ def lg(c, x0, y0, x1, y1, stops):
 def font(c, size, bold=True): c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL); c.set_font_size(size)
 def text(c, s, x, y, size, col='2b2b2b', bold=True, align='l'):
     font(c, size, bold); e = c.text_extents(s); dx = {'l': 0, 'c': -e.x_advance / 2, 'r': -e.x_advance}[align]
-    c.move_to(x + dx, y); c.set_source_rgba(*hx(col)); c.show_text(s); return e.x_advance
+    c.move_to(x + dx, y); c.set_source_rgba(*hx(col)); c.show_text(s); c.new_path(); return e.x_advance
 
 # ---------- scenery ----------
 def sky(c, top='9fcbe8', bot='eef6fb', y1=GY):
