@@ -1,0 +1,120 @@
+{
+ "title": "lp",
+ "duration": 8.0,
+ "shots": [
+  {
+   "id": "L1",
+   "start": 0,
+   "end": 1,
+   "line": "",
+   "scene": "",
+   "set": "lp",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "captions": false
+  },
+  {
+   "id": "L2",
+   "start": 1,
+   "end": 2,
+   "line": "",
+   "scene": "",
+   "set": "lp",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "captions": false
+  },
+  {
+   "id": "L3",
+   "start": 2,
+   "end": 3,
+   "line": "",
+   "scene": "",
+   "set": "lp",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "captions": false
+  },
+  {
+   "id": "L4",
+   "start": 3,
+   "end": 4,
+   "line": "",
+   "scene": "",
+   "set": "lp",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "captions": false
+  },
+  {
+   "id": "L5",
+   "start": 4,
+   "end": 5,
+   "line": "",
+   "scene": "",
+   "set": "lp",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "captions": false
+  },
+  {
+   "id": "L6",
+   "start": 5,
+   "end": 6,
+   "line": "",
+   "scene": "",
+   "set": "lp",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "captions": false
+  },
+  {
+   "id": "L7",
+   "start": 6,
+   "end": 7,
+   "line": "",
+   "scene": "",
+   "set": "lp",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "captions": false
+  },
+  {
+   "id": "L8",
+   "start": 7,
+   "end": 8,
+   "line": "",
+   "scene": "",
+   "set": "lp",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "captions": false
+  }
+ ],
+ "music": [],
+ "sfx": []
+}
