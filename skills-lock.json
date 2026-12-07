@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "ads": {
+      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "computedHash": "7689ac860e739118f8d0309ac57835bac27f95bcf0c788e8c44c9e6f55c2d56d",
+      "skillPath": "skills/ads/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
