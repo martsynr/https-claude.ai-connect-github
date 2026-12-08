@@ -1,18 +1,27 @@
-import sys
+import sys,re,os
+ICDIR=os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])),'icons')
+def icon(name,h=28,color='currentColor',mr=8):
+  f=os.path.join(ICDIR,name+'.svg')
+  if not os.path.exists(f): return ''
+  s=open(f).read()
+  s=re.sub(r'<\?xml.*?\?>','',s,flags=re.S); s=re.sub(r'<defs>.*?</defs>','',s,flags=re.S)
+  s=re.sub(r'\sclass="[^"]*"',' fill="currentColor"',s); s=re.sub(r'\s(id|data-name)="[^"]*"','',s)
+  s=re.sub(r'<svg','<svg aria-hidden="true" style="height:%dpx;width:auto;vertical-align:middle;margin-right:%dpx;color:%s"'%(h,mr,color),s,1)
+  return re.sub(r'>\s+<','><',s).strip()
 G='#0b3b29'; G2='#14513a'; LI='#c4d40f'; Y='#f2c200'; R='#e30613'; T='#1d2b22'
 HF="font-family:'Arial Black','Montserrat',Arial,sans-serif;font-weight:900;font-style:italic"
 line_top=f'<div style="height:6px;background:{LI};margin-right:90px;border-radius:0 3px 3px 0"></div>'
 def line_bottom(): return f'<div style="display:flex;align-items:center;margin-top:18px"><span style="width:50px;height:6px;background:{R}"></span><span style="flex:1;height:6px;background:{LI}"></span><span style="width:22px;height:22px;border-radius:50%;background:{Y};margin-left:-4px"></span><span style="width:25%"></span></div>'
 circle=f'<div style="position:absolute;top:-60px;right:-60px;width:150px;height:150px;border-radius:50%;background:{Y}"></div>'
 def panel(inner,pad='22px 22px 24px'): return f'<div style="position:relative;overflow:hidden;background:{G};color:#fff;border-radius:18px;margin:20px 0 28px">{circle}{line_top}<div style="position:relative;padding:{pad}">{inner}</div></div>'
-def h3(t): return f'<h3 style="{HF};color:{G};font-size:24px;margin:34px 0 4px">{t}</h3><div style="display:flex;align-items:center;margin-bottom:14px"><span style="width:40px;height:5px;background:{R}"></span><span style="width:120px;height:5px;background:{LI}"></span><span style="width:12px;height:12px;border-radius:50%;background:{Y};margin-left:-2px"></span></div>'
+def h3(t,ic=''): return f'<h3 style="{HF};color:{G};font-size:24px;margin:34px 0 4px">{icon(ic,30,G,10) if ic else ""}{t}</h3><div style="display:flex;align-items:center;margin-bottom:14px"><span style="width:40px;height:5px;background:{R}"></span><span style="width:120px;height:5px;background:{LI}"></span><span style="width:12px;height:12px;border-radius:50%;background:{Y};margin-left:-2px"></span></div>'
 row=lambda items: '<div style="display:flex;flex-wrap:wrap;gap:12px">'+''.join(items)+'</div>'
 B=[]
-def stat(v,u,l): return f'<div style="flex:1 1 115px;border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 10px;text-align:center"><div style="{HF};font-size:clamp(22px,6vw,30px);color:{Y};line-height:1.1;white-space:nowrap">{v}<span style="font-size:14px"> {u}</span></div><div style="font-size:13px;color:#dfe9e2;margin-top:4px">{l}</div></div>'
+def stat(v,u,l,ic=''): return f'<div style="flex:1 1 115px;border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 10px;text-align:center">'+(f'<div style="line-height:0;margin-bottom:6px">{icon(ic,22,LI,0)}</div>' if ic else '')+f'<div style="{HF};font-size:clamp(22px,6vw,30px);color:{Y};line-height:1.1;white-space:nowrap">{v}<span style="font-size:14px"> {u}</span></div><div style="font-size:13px;color:#dfe9e2;margin-top:4px">{l}</div></div>'
 hero=(f'<div style="font-size:14px;letter-spacing:2px;text-transform:uppercase;color:{LI};font-weight:700;padding-right:90px">Новинка · середньоранній гібрид</div>'
  f'<h2 style="{HF};color:#fff;font-size:clamp(34px,9vw,44px);line-height:1.05;margin:6px 0 10px">ДМС Епос</h2>'
  f'<p style="color:#e8f0ea;font-size:16px;margin:0 0 18px;max-width:520px">Холодостійкий гібрид кукурудзи для раннього посіву в Лісостепу та Поліссі. Насіння проростає вже за +8–10 °C, міцне стебло й максимальна стійкість до сажки зберігають урожай до збирання.</p>'
- + row([stat('210','','ФАО'),stat('14,1','т/га','потенціал'),stat('+8°','C','проростання'),stat('100–108','дн.','вегетація')]) + line_bottom())
+ + row([stat('210','','ФАО'),stat('14,1','т/га','потенціал','vrozhainist'),stat('+8°','C','проростання'),stat('100–108','дн.','вегетація')]) + line_bottom())
 B.append(panel(hero))
 B.append(f'<p><strong>ДМС Епос</strong> — новий середньоранній гібрид кукурудзи селекції компанії «Маїс». Його головна сила — стартова холодостійкість: сівбу можна починати в ранні строки й не втрачати вологу.</p>')
 B.append(h3('Кому підходить'))
@@ -29,7 +38,7 @@ def zone(n,v,g,rec):
   badge=f'<div style="display:inline-block;background:{LI};color:{G};font-size:12px;font-weight:700;border-radius:10px;padding:2px 10px;margin-bottom:6px">рекомендовано</div>' if rec else '<div style="height:24px"></div>'
   return f'<div style="flex:1 1 150px;background:{bg};border:2px solid {G};border-radius:16px 40px 16px 16px;padding:14px;text-align:center">{badge}<div style="{HF};font-size:22px;color:{fc}">{n}</div><div style="margin-top:8px;font-size:13px;color:{sub}">Вегетація</div><div style="{HF};font-size:22px;color:{nc}">{v} днів</div><div style="margin-top:8px;font-size:13px;color:{sub}">Густота перед збиранням</div><div style="{HF};font-size:19px;color:{nc}">{g}</div><div style="font-size:12px;color:{sub}">тис. рослин/га</div></div>'
 B.append(row([zone('Степ',100,'50–55',False),zone('Лісостеп',105,'70–80',True),zone('Полісся',108,'80–90',True)]))
-B.append(h3('Урожайність у господарствах'))
+B.append(h3('Урожайність у господарствах','vrozhainist'))
 def yb(n,v,pot=False):
   w=round(float(v.replace(',','.'))/14.1*100)
   c=f'repeating-linear-gradient(45deg,{LI},{LI} 6px,#dbe77a 6px,#dbe77a 12px)' if pot else Y
