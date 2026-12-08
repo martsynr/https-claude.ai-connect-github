@@ -240,17 +240,25 @@ add_action('template_redirect', 'true_301_redirect');
 */
 function dimox_breadcrumbs() {
 
-  /* === ОПЦИИ === */
-  $text['home']     = 'Главная'; // текст ссылки "Главная"
+  /* === ОПЦИИ (тексты на языке текущей страницы Polylang) === */
+  $lang = function_exists( 'pll_current_language' ) ? pll_current_language() : 'uk';
+  $i18n = array(
+    'uk' => array( 'Головна', 'Результати пошуку за запитом "%s"', 'Записи з тегом "%s"', 'Статті автора %s', 'Помилка 404', 'Сторінка %s', 'Сторінка коментарів %s' ),
+    'ru' => array( 'Главная', 'Результаты поиска по запросу "%s"', 'Записи с тегом "%s"', 'Статьи автора %s', 'Ошибка 404', 'Страница %s', 'Страница комментариев %s' ),
+    'en' => array( 'Home', 'Search results for "%s"', 'Posts tagged "%s"', 'Articles by %s', 'Error 404', 'Page %s', 'Comments page %s' ),
+    'cs' => array( 'Domů', 'Výsledky hledání pro "%s"', 'Příspěvky se štítkem "%s"', 'Články autora %s', 'Chyba 404', 'Stránka %s', 'Stránka komentářů %s' ),
+  );
+  $tr = isset( $i18n[ $lang ] ) ? $i18n[ $lang ] : $i18n['uk'];
+  $text['home']     = $tr[0]; // текст ссылки "Главная"
   $text['category'] = '%s'; // текст для страницы рубрики
-  $text['search']   = 'Результаты поиска по запросу "%s"'; // текст для страницы с результатами поиска
-  $text['tag']      = 'Записи с тегом "%s"'; // текст для страницы тега
-  $text['author']   = 'Статьи автора %s'; // текст для страницы автора
-  $text['404']      = 'Ошибка 404'; // текст для страницы 404
-  $text['page']     = 'Страница %s'; // текст 'Страница N'
-  $text['cpage']    = 'Страница комментариев %s'; // текст 'Страница комментариев N'
+  $text['search']   = $tr[1]; // текст для страницы с результатами поиска
+  $text['tag']      = $tr[2]; // текст для страницы тега
+  $text['author']   = $tr[3]; // текст для страницы автора
+  $text['404']      = $tr[4]; // текст для страницы 404
+  $text['page']     = $tr[5]; // текст 'Страница N'
+  $text['cpage']    = $tr[6]; // текст 'Страница комментариев N'
 
-  $wrap_before    = '<div class="breadcrumbs" itemscope itemtype="http://schema.org/BreadcrumbList">'; // открывающий тег обертки
+  $wrap_before    = '<div class="breadcrumbs" itemscope itemtype="https://schema.org/BreadcrumbList">'; // открывающий тег обертки
   $wrap_after     = '</div><!-- .breadcrumbs -->'; // закрывающий тег обертки
   $sep            = '<span class="breadcrumbs__separator"> › </span>'; // разделитель между "крошками"
   $before         = '<span class="breadcrumbs__current">'; // тег перед текущей "крошкой"
@@ -263,8 +271,8 @@ function dimox_breadcrumbs() {
   /* === КОНЕЦ ОПЦИЙ === */
 
   global $post;
-  $home_url       = home_url('/');
-  $link           = '<span itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">';
+  $home_url       = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url('/');
+  $link           = '<span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">';
   $link          .= '<a class="breadcrumbs__link" href="%1$s" itemprop="item"><span itemprop="name">%2$s</span></a>';
   $link          .= '<meta itemprop="position" content="%3$s" />';
   $link          .= '</span>';
@@ -657,10 +665,12 @@ public function order_by_stock_status($posts_clauses) {
 new iWC_Orderby_Stock_Status;
 
 
-// надпись на кнопке "Добавить в корзину" -> "Купить"
+// надпись на кнопке "Добавить в корзину" -> "Купити" (на языке страницы)
 add_filter( 'woocommerce_product_single_add_to_cart_text', 'woo_new_text_for_butt_cart' );
 function woo_new_text_for_butt_cart() {
-   return 'Купить';
+   $lang  = function_exists( 'pll_current_language' ) ? pll_current_language() : 'uk';
+   $texts = array( 'uk' => 'Купити', 'ru' => 'Купить', 'en' => 'Buy', 'cs' => 'Koupit' );
+   return isset( $texts[ $lang ] ) ? $texts[ $lang ] : $texts['uk'];
 }
 
 
