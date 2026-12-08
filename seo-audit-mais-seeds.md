@@ -20,6 +20,7 @@
 | 08.12.2026 | Видалено WordPress Related Posts (Zemanta), Kadence Importer, RSS for Yandex Turbo, Bing Url Submission, IP2Location; відключено AdSense у Site Kit. | Зовнішній скрипт wprp.zemanta.com зі сторінок зник. |
 | 08.12.2026 | PHP 7.4 → 8.3 (Apache + php-fpm, панель Mirohost). | 13 ключових URL без помилок; TTFB 1,3–1,7 с (було 1,7–3,1 с). |
 | 08.12.2026 | `memory_limit` 96M → 256M (Mirohost → Налаштування Apache VirtualHost). Видалено старі піддомени-копії WordPress (maize, new, polska, ru, rus, shop, store, ua, .BAK). | «Стан сайту»: 256M. OPcache (128 МБ) лишається переповненим, тому надіслано звернення в Mirohost (`fixes/mirohost-ticket.md`). |
+| 08.12.2026 | Yoast: шаблони title `%%title%% %%sep%% %%sitename%%` (сторінки, записи), `%%title%%: насіння гібрида кукурудзи | Маїс` (товари), `%%term_title%%…` (категорії); мета-опис `%%excerpt%%`. Polylang: blogname uk «Маїс» замість довгого хвоста, слогани для всіх мов. | Title >60 символів: 228 → 69. Сторінок без мета-опису: 59 → 15. |
 
 **Наступні кроки (було):** 3 URL із петлею редиректів (50 переходів) у `/srednepozdnie-gibridy-kukuruzy-fao-300-399/…`; 12 URL з 404 у карті сайту; дублікати сторінок гібридів. Категорії ФАО фактично існують у `/product-category/…`, тож їх треба не створювати заново, а прибрати старі URL з карти сайту.
 
