@@ -1,0 +1,51 @@
+import sys
+G='#0b3b29'; G2='#14513a'; LI='#c4d40f'; Y='#f2c200'; R='#e30613'; T='#1d2b22'
+HF="font-family:'Arial Black','Montserrat',Arial,sans-serif;font-weight:900;font-style:italic"
+line_top=f'<div style="height:6px;background:{LI};margin-right:90px;border-radius:0 3px 3px 0"></div>'
+def line_bottom(): return f'<div style="display:flex;align-items:center;margin-top:18px"><span style="width:50px;height:6px;background:{R}"></span><span style="flex:1;height:6px;background:{LI}"></span><span style="width:22px;height:22px;border-radius:50%;background:{Y};margin-left:-4px"></span><span style="width:25%"></span></div>'
+circle=f'<div style="position:absolute;top:-60px;right:-60px;width:150px;height:150px;border-radius:50%;background:{Y}"></div>'
+def panel(inner,pad='22px 22px 24px'): return f'<div style="position:relative;overflow:hidden;background:{G};color:#fff;border-radius:18px;margin:20px 0 28px">{circle}{line_top}<div style="position:relative;padding:{pad}">{inner}</div></div>'
+def h3(t): return f'<h3 style="{HF};color:{G};font-size:24px;margin:34px 0 4px">{t}</h3><div style="display:flex;align-items:center;margin-bottom:14px"><span style="width:40px;height:5px;background:{R}"></span><span style="width:120px;height:5px;background:{LI}"></span><span style="width:12px;height:12px;border-radius:50%;background:{Y};margin-left:-2px"></span></div>'
+row=lambda items: '<div style="display:flex;flex-wrap:wrap;gap:12px">'+''.join(items)+'</div>'
+B=[]
+def stat(v,u,l): return f'<div style="flex:1 1 115px;border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 10px;text-align:center"><div style="{HF};font-size:clamp(22px,6vw,30px);color:{Y};line-height:1.1;white-space:nowrap">{v}<span style="font-size:14px"> {u}</span></div><div style="font-size:13px;color:#dfe9e2;margin-top:4px">{l}</div></div>'
+hero=(f'<div style="font-size:14px;letter-spacing:2px;text-transform:uppercase;color:{LI};font-weight:700;padding-right:90px">Новинка · середньоранній гібрид</div>'
+ f'<h2 style="{HF};color:#fff;font-size:clamp(34px,9vw,44px);line-height:1.05;margin:6px 0 10px">ДМС Епос</h2>'
+ f'<p style="color:#e8f0ea;font-size:16px;margin:0 0 18px;max-width:520px">Холодостійкий гібрид кукурудзи для раннього посіву в Лісостепу та Поліссі. Насіння проростає вже за +8–10 °C, міцне стебло й максимальна стійкість до сажки зберігають урожай до збирання.</p>'
+ + row([stat('210','','ФАО'),stat('14,1','т/га','потенціал'),stat('+8°','C','проростання'),stat('100–108','дн.','вегетація')]) + line_bottom())
+B.append(panel(hero))
+B.append(f'<p><strong>ДМС Епос</strong> — новий середньоранній гібрид кукурудзи селекції компанії «Маїс». Його головна сила — стартова холодостійкість: сівбу можна починати в ранні строки й не втрачати вологу.</p>')
+B.append(h3('Кому підходить'))
+def who(i,t,d): return f'<div style="flex:1 1 160px;background:#f3f6ee;border-radius:16px 40px 16px 16px;padding:16px;border-top:5px solid {LI}"><div style="width:44px;height:44px;border-radius:50%;background:{G};text-align:center;line-height:44px;font-size:22px">{i}</div><div style="{HF};color:{G};font-size:17px;margin:10px 0 4px">{t}</div><div style="font-size:14px;color:#444">{d}</div></div>'
+B.append(row([who('🌲','Лісостеп і Полісся','Найкращі результати там, де весна холодна й нестабільна.'),who('❄️','Ранній посів','Сходи не бояться холоду — сійте раніше й зберігайте вологу.'),who('🌾','Менше витрат на сушіння','Тип рослини «сухий лист» швидко віддає вологу.')]))
+B.append(h3('Стійкість'))
+def bar(name,n,lbl):
+  seg=''.join(f'<span style="display:inline-block;width:18%;height:12px;margin-right:2%;border-radius:6px;background:{Y if k<n else "#dfe6d9"}"></span>' for k in range(5))
+  return f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 0;border-bottom:1px solid #e6ece2"><div style="flex:0 0 230px;font-size:15px;color:{T}">{name}</div><div style="flex:1 1 160px;line-height:0">{seg}</div><div style="flex:0 0 100px;font-size:13px;font-weight:700;color:{G2}">{lbl}</div></div>'
+B.append('<div>'+''.join([bar('Холодостійкість',5,'Максимальна'),bar('Вилягання',5,'Максимальна'),bar('Пухирчаста та летюча сажка',5,'Максимальна'),bar('Посуха та спека',4,'Висока'),bar('Кукурудзяний метелик',4,'Висока')])+'</div>')
+B.append(h3('Вегетація та густота за зонами'))
+def zone(n,v,g,rec):
+  bg,fc,nc,sub=(G,'#fff',Y,'#cfdcd3') if rec else ('#fff',G,G2,'#555')
+  badge=f'<div style="display:inline-block;background:{LI};color:{G};font-size:12px;font-weight:700;border-radius:10px;padding:2px 10px;margin-bottom:6px">рекомендовано</div>' if rec else '<div style="height:24px"></div>'
+  return f'<div style="flex:1 1 150px;background:{bg};border:2px solid {G};border-radius:16px 40px 16px 16px;padding:14px;text-align:center">{badge}<div style="{HF};font-size:22px;color:{fc}">{n}</div><div style="margin-top:8px;font-size:13px;color:{sub}">Вегетація</div><div style="{HF};font-size:22px;color:{nc}">{v} днів</div><div style="margin-top:8px;font-size:13px;color:{sub}">Густота перед збиранням</div><div style="{HF};font-size:19px;color:{nc}">{g}</div><div style="font-size:12px;color:{sub}">тис. рослин/га</div></div>'
+B.append(row([zone('Степ',100,'50–55',False),zone('Лісостеп',105,'70–80',True),zone('Полісся',108,'80–90',True)]))
+B.append(h3('Урожайність у господарствах'))
+def yb(n,v,pot=False):
+  w=round(float(v.replace(',','.'))/14.1*100)
+  c=f'repeating-linear-gradient(45deg,{LI},{LI} 6px,#dbe77a 6px,#dbe77a 12px)' if pot else Y
+  return f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:8px 0"><div style="flex:0 0 260px;font-size:14px;color:{T}">{n}</div><div style="flex:1 1 200px;background:#e9efe4;border-radius:13px;height:26px;position:relative"><div style="width:{w}%;height:26px;background:{c};border-radius:13px"></div><span style="position:absolute;left:10px;top:3px;font-size:14px;font-weight:700;color:{G}">{v} т/га</span></div></div>'
+B.append('<p style="font-size:13px;color:#666;margin:0 0 6px">За вологості зерна 14%</p><div>'+''.join([yb('Генетичний потенціал','14,1',True),yb('м. Вінниця (Вінницька обл.)','13,0'),yb('м. Мена (Чернігівська обл.)','12,37'),yb('с. Репужинці (Чернівецька обл.)','11,0'),yb('смт Катеринопіль (Черкаська обл.)','8,0')])+'</div>')
+B.append(h3('Характеристики гібрида'))
+rows=[('Група стиглості','Середньорання'),('ФАО','210'),('Потенціал урожайності','14,1 т/га'),('Тип зерна','Зубоподібне'),('Рядів зерен у качані','12–14'),('Тип рослини під час збирання','«Сухий лист»'),('Мінімальна температура проростання','+8–10 °C')]
+B.append('<table style="width:100%;border-collapse:collapse"><tbody>'+''.join(f'<tr style="background:{"#f3f6ee" if i%2==0 else "#fff"}"><th scope="row" style="text-align:left;padding:10px 12px;color:{G};border-left:4px solid {LI if i%2==0 else Y}">{a}</th><td style="padding:10px 12px">{b}</td></tr>' for i,(a,b) in enumerate(rows))+'</tbody></table>')
+B.append(f'<div style="background:{G};border-radius:24px 80px 24px 24px;padding:14px;margin:28px 0"><img class="size-full wp-image-12882" src="https://mais-seeds.com/wp-content/uploads/2025/12/ДМС-Епос.jpg" alt="Інфографіка гібрида кукурудзи ДМС Епос (ФАО 210): характеристики, стійкість, регіони" width="1162" height="849" loading="lazy" style="display:block;width:100%;height:auto;border:4px solid #fff;border-radius:16px 64px 16px 16px" /></div>')
+cta=(f'<div style="{HF};font-size:26px;line-height:1.15;margin-bottom:8px">Хочете ДМС Епос на свої поля?</div>'
+ f'<div style="font-size:15px;color:#e1ebe4;margin-bottom:16px;max-width:480px">Агроном підкаже густоту під ваш регіон, менеджер назве ціну та умови доставки.</div>'
+ f'<a href="tel:0800302215" style="display:inline-block;background:{Y};color:{G};{HF};font-size:22px;padding:12px 24px;border-radius:30px;text-decoration:none">☎ 0 800 30-22-15</a>'
+ f'<div style="font-size:13px;margin-top:8px;color:#e1ebe4">безкоштовно по Україні · <a href="tel:+380672304098" style="color:{LI}">+38 067 230 40 98</a> · <a href="/nasinnia-kukurudzy-tsina/" style="color:{LI}">ціни на насіння</a></div>'+line_bottom())
+B.append(panel(cta))
+B.append(h3('Часті запитання'))
+faq=[('Для яких регіонів найкраще підходить ДМС Епос?','Для Лісостепу та Полісся. Завдяки холодостійкості гібрид добре переносить прохолодну весну цих регіонів. У Степу його можна вирощувати за густоти 50–55 тис. рослин/га.'),('За якої температури ґрунту можна сіяти?','Від +8–10 °C. Це дозволяє починати посівну в ранні строки.'),('Яка реальна врожайність гібрида?','Генетичний потенціал — 14,1 т/га. У господарствах за вологості 14% гібрид дав 13,0 т/га у Вінницькій області та 12,37 т/га у Чернігівській.'),('Яку густоту посіву обрати?','Густота перед збиранням: Степ — 50–55 тис., Лісостеп — 70–80 тис., Полісся — 80–90 тис. рослин/га.'),('Наскільки гібрид стійкий до хвороб і вилягання?','Стійкість до пухирчастої та летючої сажки й до вилягання — максимальна, до посухи, спеки та кукурудзяного метелика — висока.')]
+B.append(''.join(f'<details style="background:#f3f6ee;border-left:5px solid {LI};border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 8px"><summary style="cursor:pointer;font-weight:700;color:{G}">{q}</summary><p style="margin:8px 0 0">{a}</p></details>' for q,a in faq))
+B.append('<p>Дивіться також: <a href="/product-category/serednoranni-fao-200-299/">інші середньоранні гібриди (ФАО 200–299)</a> · <a href="/katalog-gibrydiv-kukurudzy/">весь каталог гібридів кукурудзи</a> · <a href="/technologiia-vyroshchuvannia/demonstratsijni-polya/">демонстраційні поля</a></p>')
+open(sys.argv[1],'w').write('\n\n'.join(B)+'\n')
