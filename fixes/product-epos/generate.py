@@ -121,12 +121,19 @@ def stat(inner, label, bg='transparent', fg=Y, lc='#dfe9e2', border='2px solid r
             f'<div style="font-size:13px;color:{lc};margin-top:4px">{label}</div></div>')
 
 B = []
-hero = (f'<div style="font-size:14px;letter-spacing:2px;text-transform:uppercase;color:{LI};font-weight:700;padding-right:90px">'
+COB = 'https://mais-seeds.com/wp-content/uploads/2026/03/ДМС-Епос.png'
+cob = (f'<div style="flex:0 1 210px;margin:0 auto;max-width:210px">'
+       f'<img src="{COB}" alt="Качан гібрида кукурудзи ДМС Епос" width="360" height="403" '
+       f'style="display:block;width:100%;height:auto;border:5px solid #fff;border-radius:46% 54% 50% 14% / 40% 46% 54% 16%;'
+       f'box-shadow:0 6px 18px rgba(0,0,0,.25)" /></div>')
+hero_text = (f'<div style="flex:1 1 280px">'
+        f'<div style="font-size:14px;letter-spacing:2px;text-transform:uppercase;color:{LI};font-weight:700;padding-right:60px">'
         f'Новинка · середньоранній гібрид</div>'
         f'<h2 style="{HF};color:#fff;font-size:clamp(34px,9vw,44px);line-height:1.05;margin:6px 0 10px">ДМС Епос</h2>'
-        f'<p style="color:#e8f0ea;font-size:16px;margin:0 0 18px;max-width:520px">Холодостійкий гібрид кукурудзи для раннього '
+        f'<p style="color:#e8f0ea;font-size:16px;margin:0">Холодостійкий гібрид кукурудзи для раннього '
         f'посіву в Лісостепу та Поліссі. Насіння проростає вже за +8–10 °C, міцне стебло й максимальна стійкість до сажки '
-        f'зберігають урожай до збирання.</p>'
+        f'зберігають урожай до збирання.</p></div>')
+hero = (f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px 24px;margin-bottom:20px">{hero_text}{cob}</div>'
         + row([
             stat('210', 'ФАО', bg=Y, fg='#111', lc='#222', border=f'2px solid {Y}'),
             stat(f'{harvest(30, LI)}<span style="margin-left:8px;vertical-align:middle">14,1<span style="font-size:14px"> т/га</span></span>',
