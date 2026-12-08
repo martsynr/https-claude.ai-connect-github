@@ -6,6 +6,18 @@ def combo_symbol():
   r1=lambda d: re.sub(r'(\d*\.\d)\d+',r'\1',d)
   g=r1(''.join(d for c,d in paths if c=='cls-2')); o=r1(''.join(d for c,d in paths if c=='cls-1'))
   return f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mais-harvest" viewBox="0 0 64.47 22.79"><path fill="currentColor" d="{g}"/><path fill="#f39200" d="{o}"/></symbol></svg>'
+# Зони на карті: клас у SVG -> назва зони
+ZONE_CLS={'cls-4':'Полісся','cls-3':'Лісостеп','cls-2':'Степ (північ)','cls-1':'Степ (південь)','cls-5':'Карпати'}
+GREY='#d6d9d4'
+def zone_map(colors):
+  src=open(os.path.join(ICDIR,'zony.svg')).read()
+  r1=lambda d: re.sub(r'(\d*\.\d)\d+',r'\1',d)
+  out=[]
+  for tag,a in re.findall(r'<(path|polygon)([^>]*)/>',src):
+    c=re.search(r'class="([^"]*)"',a).group(1)
+    geo=re.search(r'\s(d|points)="([^"]*)"',a)
+    out.append(f'<{tag} fill="{colors.get(ZONE_CLS[c],GREY)}" {geo.group(1)}="{geo.group(2)}"/>')
+  return f'<svg viewBox="0 0 124.48 83.84" role="img" aria-label="Карта рекомендованих зон вирощування" style="width:100%;height:auto;display:block" stroke="#fff" stroke-width=".22" stroke-linejoin="round">'+''.join(out)+'</svg>'
 def harvest(h,color): return f'<svg aria-hidden="true" viewBox="0 0 64.47 22.79" style="height:{h}px;width:auto;color:{color};vertical-align:middle"><use href="#mais-harvest"/></svg>'
 SPRITE={}
 def icon(name,h=28,color='currentColor',mr=8,keep=False):
@@ -76,6 +88,9 @@ def zone(n,v,g,rec):
   bg,fc,nc,sub=(G,'#fff',Y,'#cfdcd3') if rec else ('#fff',G,G2,'#555')
   badge=f'<div style="display:inline-block;background:{LI};color:{G};font-size:12px;font-weight:700;border-radius:10px;padding:2px 10px;margin-bottom:6px">рекомендовано</div>' if rec else '<div style="height:24px"></div>'
   return f'<div style="flex:1 1 150px;background:{bg};border:2px solid {G};border-radius:16px 40px 16px 16px;padding:14px;text-align:center">{badge}<div style="{HF};font-size:22px;color:{fc}">{n}</div><div style="margin-top:8px;font-size:13px;color:{sub}">Вегетація</div><div style="{HF};font-size:22px;color:{nc}">{v} днів</div><div style="margin-top:8px;font-size:13px;color:{sub}">Густота перед збиранням</div><div style="{HF};font-size:19px;color:{nc}">{g}</div><div style="font-size:12px;color:{sub}">тис. рослин/га</div></div>'
+ZC={'Полісся':G2,'Лісостеп':LI}
+leg=''.join(f'<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px;color:{T}"><span style="width:18px;height:18px;border-radius:5px;background:{c}"></span>{n}</div>' for n,c in [('Полісся — рекомендовано',G2),('Лісостеп — рекомендовано',LI),('інші зони',GREY)])
+B.append(f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin:8px 0 20px"><div style="flex:1 1 320px;max-width:460px">{zone_map(ZC)}</div><div style="flex:1 1 180px"><div style="{HF};color:{G};font-size:17px;margin-bottom:6px">Де сіяти ДМС Епос</div>{leg}</div></div>')
 B.append(row([zone('Степ',100,'50–55',False),zone('Лісостеп',105,'70–80',True),zone('Полісся',108,'80–90',True)]))
 B.append(combo_symbol()+f'<h3 style="{HF};color:{G};font-size:24px;margin:34px 0 4px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 14px"><span>Урожайність у господарствах</span>{harvest(46,"#006633")}</h3><div style="display:flex;align-items:center;margin-bottom:14px"><span style="width:40px;height:5px;background:{R}"></span><span style="width:120px;height:5px;background:{LI}"></span><span style="width:12px;height:12px;border-radius:50%;background:{Y};margin-left:-2px"></span></div>')
 def yb(n,v,pot=False):
