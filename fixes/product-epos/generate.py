@@ -238,12 +238,6 @@ def trow(i, a, b):
             f'vertical-align:middle">{ic}</span>{a}</th><td style="padding:10px 12px">{b}</td></tr>')
 B.append('<table style="width:100%;border-collapse:collapse"><tbody>' + ''.join(trow(i, a, b) for i, (a, b) in enumerate(rows)) + '</tbody></table>')
 
-# ---------- 9. Інфографіка ----------
-B.append(f'<div style="background:{G};border-radius:24px 80px 24px 24px;padding:14px;margin:28px 0"><img class="size-full wp-image-12882" '
-         f'src="https://mais-seeds.com/wp-content/uploads/2025/12/ДМС-Епос.jpg" alt="Інфографіка гібрида кукурудзи ДМС Епос (ФАО 210): '
-         f'характеристики, стійкість, регіони" width="1162" height="849" loading="lazy" style="display:block;width:100%;height:auto;'
-         f'border:4px solid #fff;border-radius:16px 64px 16px 16px" /></div>')
-
 # ---------- 10. Заклик подзвонити ----------
 cta = (f'<div style="{HF};font-size:26px;line-height:1.15;margin-bottom:8px">Хочете ДМС Епос на свої поля?</div>'
        f'<div style="font-size:15px;color:#e1ebe4;margin-bottom:16px;max-width:480px">Агроном підкаже густоту під ваш регіон, '
