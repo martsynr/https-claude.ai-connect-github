@@ -1,170 +1,170 @@
-# SEO Audit: mais-seeds.com (8 Dec 2026)
+# SEO-аудит: mais-seeds.com (8 грудня 2026)
 
-**Scope:** full site audit. I crawled all 329 URLs in the XML sitemap (Ukrainian, Russian, English and Czech sections) and checked each page's status code, title, meta description, H1s, canonical tag, structured data, image alt text, word count and response time.
-**Limits:** the Ahrefs and Similarweb connectors didn't connect in this session, so this audit has no search volumes, current rankings or backlink data. The network policy also blocked competitor sites, so the competitor section is a qualitative comparison only.
-
----
-
-## Executive summary
-
-mais-seeds.com has real assets. It's a Ukrainian corn breeder and seed producer with its own hybrids (the ДМС line), and it has deep agronomy pages on silage, fertilisers and predecessors (500–1,300 words each). The site also has a working sitemap, Yoast-style schema, and hreflang tags on the homepage. The technical and on-page layers have **critical issues** that likely hold back much of that value:
-
-1. **Every URL returns a 307 redirect to `?v=3079c07e29da`.** This happens on all 313 live pages, with both a browser and a Googlebot user agent. The canonical tag points back to the clean URL, which sends search engines a redirect loop of mixed signals.
-2. **The hybrid catalogue is split three ways and most of the copies are thin.** Most hybrids exist as `/дмс-епос/`, `/dms-epos/` and `/product/dms-epos/`. Two of the three copies have 24–90 words and no H1. That causes keyword cannibalisation and wastes crawl budget.
-3. **Basic on-page hygiene is missing at scale.** 153 of 314 pages have no H1, 101 have no meta description, and 277 have titles over 60 characters. The price page still targets the "2025-2026" season even though the 2026-2027 buying season is under way.
-
-**Overall: needs work, with critical issues.** Fixing items 1–3 is mostly configuration and cleanup work, not new content, and it should unlock the most ranking upside.
+**Обсяг:** повний аудит сайту. Я перевірив усі 329 URL з XML-карти сайту (розділи українською, російською, англійською та чеською). Для кожної сторінки перевірено код відповіді, title, meta description, заголовки H1, canonical, структуровані дані, alt-тексти зображень, кількість слів і час відповіді.
+**Обмеження:** конектори Ahrefs і Similarweb у цій сесії не підключилися, тому в аудиті немає частотності запитів, поточних позицій і даних про посилання. Мережеві правила також заблокували сайти конкурентів, тож порівняння з конкурентами лише якісне.
 
 ---
 
-## Keyword opportunity table
+## Коротко
 
-*Difficulty and opportunity are my estimates from looking at the search results, not tool data. In the Ukrainian market, Corteva/Pioneer, Bayer/DEKALB, Syngenta, Limagrain and RAGT dominate the head terms. "Current ranking" is unknown because no SEO tool was connected.*
+У mais-seeds.com є сильні сторони. Це український селекціонер і виробник насіння кукурудзи з власними гібридами (лінійка ДМС). На сайті є глибокі агрономічні сторінки про силос, добрива та попередники (500–1 300 слів кожна). Карта сайту працює, є schema-розмітка в стилі Yoast і hreflang на головній. Але технічний рівень і базова оптимізація сторінок мають **критичні проблеми**, які, найімовірніше, гасять значну частину цієї цінності:
 
-| Keyword (UA) | Translation | Est. difficulty | Opportunity | Intent | Recommended content type |
-|---|---|---|---|---|---|
-| ціна насіння кукурудзи 2027 | corn seed price 2027 | Moderate | High | Transactional | Update the existing price page (/nasinnia-kukurudzy-tsina/) to the 2026-2027 season |
-| насіння кукурудзи українського виробництва | Ukrainian-made corn seed | Moderate | High | Commercial | Homepage / "why Ukrainian breeding" landing page |
-| гібрид кукурудзи ДМС [назва] | corn hybrid DMS [name] | Easy | High | Navigational/transactional | One consolidated product page per hybrid |
-| ранньостиглі гібриди кукурудзи ФАО 150-199 | early-maturity corn hybrids FAO 150-199 | Moderate | High | Commercial | FAO-group category page (rebuild the 404'd group pages) |
-| середньоранні гібриди кукурудзи ФАО 200-299 | mid-early corn hybrids FAO 200-299 | Moderate | High | Commercial | FAO-group category page |
-| середньостиглі гібриди кукурудзи ФАО 300-399 | mid-season corn hybrids FAO 300-399 | Moderate | High | Commercial | FAO-group category page |
-| посухостійкі гібриди кукурудзи | drought-tolerant corn hybrids | Hard | High | Commercial | Landing page plus filter in the catalogue |
-| гібриди кукурудзи для степу / півдня України | corn hybrids for the steppe / southern Ukraine | Moderate | High | Commercial | Regional landing pages (Steppe, Forest-Steppe, Polissia) |
-| кукурудза на силос гібриди | silage corn hybrids | Moderate | Medium | Commercial | Already strong (1,266 words); add H1, FAQ and product links |
-| купити насіння кукурудзи [область] | buy corn seed [region] | Easy | Medium | Transactional | Dealer/distributor pages per region |
-| густота посіву кукурудзи | corn planting density | Moderate | Medium | Informational | Guide with a density-by-FAO table |
-| норма висіву кукурудзи на гектар | corn seeding rate per hectare | Moderate | Medium | Informational | Calculator plus guide |
-| коли сіяти кукурудзу | when to plant corn | Moderate | Medium | Informational | Seasonal guide with soil-temperature thresholds |
-| кращі попередники для кукурудзи | best predecessor crops for corn | Easy | Medium | Informational | Refresh the existing page (350 words) and add an H1 |
-| добрива для кукурудзи норми | corn fertiliser rates | Moderate | Medium | Informational | Refresh the existing page (508 words) |
-| гербіциди для кукурудзи | herbicides for corn | Hard | Medium | Informational | Crop-protection guide |
-| хвороби кукурудзи фото | corn diseases with photos | Moderate | Medium | Informational | Image-rich disease guide |
-| врожайність гібридів кукурудзи 2026 | corn hybrid yields 2026 | Easy | Medium | Commercial | Annual demo-field results page |
-| порівняння гібридів кукурудзи | corn hybrid comparison | Easy | Medium | Commercial | Hybrid comparison tool / table |
-| що таке ФАО кукурудзи | what corn FAO means | Easy | Low | Informational | Glossary entry that links to the FAO pages |
-| як відрізнити підробку насіння кукурудзи | how to spot counterfeit corn seed | Easy | Low | Informational | Upgrade the "check your seed" page (/pereviryty-nasinnia/) |
-| насіння соняшнику українське | Ukrainian sunflower seed | Hard | Low | Commercial | Fix the sunflower category (currently in Russian) |
-| corn seeds Ukraine / maize hybrids Ukraine (EN) | (already English) | Moderate | Medium | Commercial | Build out /en/ (only 7 pages, and the /en/ homepage title is in Ukrainian) |
-| osivo kukuřice (CS) | corn seed (Czech) | Moderate | Low | Commercial | Grow the /cs/ section if the Czech market is a priority |
+1. **Кожна URL віддає редирект 307 на `?v=3079c07e29da`.** Так поводяться всі 313 робочих сторінок, і з браузерним user-agent, і з user-agent Googlebot. Canonical при цьому вказує на чисту URL, тобто пошуковик отримує петлю із суперечливих сигналів.
+2. **Каталог гібридів розпорошений на три копії, і більшість із них «тонкі».** Більшість гібридів існує як `/дмс-епос/`, `/dms-epos/` і `/product/dms-epos/`. Дві з трьох копій мають 24–90 слів і не мають H1. Це канібалізація ключових слів і марна витрата краулінгового бюджету.
+3. **Масово бракує базової гігієни сторінок.** 153 з 314 сторінок не мають H1, 101 не має meta description, у 277 title довший за 60 символів. Сторінка цін досі під сезон «2025-2026», хоча сезон закупівель 2026-2027 уже триває.
+
+**Загальна оцінка: потребує роботи, є критичні проблеми.** Пункти 1–3 закриваються здебільшого налаштуваннями та прибиранням, а не новим контентом, і саме вони мають дати найбільший приріст позицій.
 
 ---
 
-## On-page issues table
+## Таблиця можливостей за ключовими словами
 
-| Page | Issue | Severity | Recommended fix |
+*Складність і потенціал — мої оцінки за видачею, а не дані інструментів. В українському сегменті головні запити тримають Corteva/Pioneer, Bayer/DEKALB, Syngenta, Limagrain і RAGT. «Поточна позиція» невідома, бо SEO-інструмент не підключився.*
+
+| Ключове слово | Оцінка складності | Потенціал | Інтент | Рекомендований тип контенту |
+|---|---|---|---|---|
+| ціна насіння кукурудзи 2027 | Середня | Високий | Транзакційний | Оновити наявну сторінку цін (/nasinnia-kukurudzy-tsina/) під сезон 2026-2027 |
+| насіння кукурудзи українського виробництва | Середня | Високий | Комерційний | Головна / лендинг «чому українська селекція» |
+| гібрид кукурудзи ДМС [назва] | Низька | Високий | Навігаційний/транзакційний | Одна консолідована сторінка товару на кожен гібрид |
+| ранньостиглі гібриди кукурудзи ФАО 150-199 | Середня | Високий | Комерційний | Категорія за групою ФАО (відновити сторінки груп, що зараз віддають 404) |
+| середньоранні гібриди кукурудзи ФАО 200-299 | Середня | Високий | Комерційний | Категорія за групою ФАО |
+| середньостиглі гібриди кукурудзи ФАО 300-399 | Середня | Високий | Комерційний | Категорія за групою ФАО |
+| посухостійкі гібриди кукурудзи | Висока | Високий | Комерційний | Лендинг + фільтр у каталозі |
+| гібриди кукурудзи для степу / півдня України | Середня | Високий | Комерційний | Регіональні лендинги (Степ, Лісостеп, Полісся) |
+| кукурудза на силос гібриди | Середня | Середній | Комерційний | Сторінка вже сильна (1 266 слів): додати H1, FAQ і посилання на товари |
+| купити насіння кукурудзи [область] | Низька | Середній | Транзакційний | Сторінки дилерів/дистриб'юторів за регіонами |
+| густота посіву кукурудзи | Середня | Середній | Інформаційний | Гайд з таблицею густоти за ФАО |
+| норма висіву кукурудзи на гектар | Середня | Середній | Інформаційний | Калькулятор + гайд |
+| коли сіяти кукурудзу | Середня | Середній | Інформаційний | Сезонний гайд із порогами температури ґрунту |
+| кращі попередники для кукурудзи | Низька | Середній | Інформаційний | Оновити наявну сторінку (350 слів) і додати H1 |
+| добрива для кукурудзи норми | Середня | Середній | Інформаційний | Оновити наявну сторінку (508 слів) |
+| гербіциди для кукурудзи | Висока | Середній | Інформаційний | Гайд із захисту посівів |
+| хвороби кукурудзи фото | Середня | Середній | Інформаційний | Гайд про хвороби з великою кількістю фото |
+| врожайність гібридів кукурудзи 2026 | Низька | Середній | Комерційний | Щорічна сторінка результатів демополів |
+| порівняння гібридів кукурудзи | Низька | Середній | Комерційний | Таблиця / інструмент порівняння гібридів |
+| що таке ФАО кукурудзи | Низька | Низький | Інформаційний | Стаття в глосарії з посиланнями на сторінки ФАО |
+| як відрізнити підробку насіння кукурудзи | Низька | Низький | Інформаційний | Посилити наявну сторінку /pereviryty-nasinnia/ |
+| насіння соняшнику українське | Висока | Низький | Комерційний | Виправити категорію соняшнику (зараз російською) |
+| corn seeds Ukraine / maize hybrids Ukraine (EN) | Середня | Середній | Комерційний | Розширити /en/ (лише 7 сторінок, а title головної /en/ українською) |
+| osivo kukuřice (CS) | Середня | Низький | Комерційний | Розвивати /cs/, якщо чеський ринок у пріоритеті |
+
+---
+
+## Проблеми на сторінках
+
+| Сторінка | Проблема | Критичність | Що зробити |
 |---|---|---|---|
-| All pages | 307 redirect to `?v=3079c07e29da` (header `x-redirect-by: WordPress`) | **Critical** | Find the plugin or theme code that adds `?v=` (a cache-busting, anti-bot or "version" plugin) and disable it for HTML requests. Clean URLs must return 200. Confirm with the Google Search Console (GSC) URL Inspection live test. |
-| Hybrid pages (`/дмс-*`, `/dms-*`, `/product/*`) | 2–3 URLs per hybrid, e.g. `/дмс-епос/`, `/dms-epos/`, `/product/dms-epos/` | **Critical** | Keep `/product/<hybrid>/` as the single page. 301-redirect the other copies to it and remove them from the sitemap. |
-| ~30 legacy hybrid pages (`/dms-lokus/`, `/dms-stiker/` …) | 24–90 words, no H1, no meta description | High | Redirect them to the product page (see above). |
-| 12 sitemap URLs (`/srednerannie-gibridy-…/`, `/srednespelye-…/` …) | 404 errors listed in the sitemap; 3 more are 301 redirects | High | Remove them from the sitemap. 301-redirect each one to the matching product page or FAO category. |
-| Sitemap | Includes `/cart-3/`, `/checkout/`, `/my-account-3/`, `/shop-4/`, `/en/cart-4/`, `/en/cart-5/`, `/en/checkout-5/` and others | High | Exclude WooCommerce system pages from the sitemap, set them to noindex, and delete the duplicate `-2/-3/-4` copies. |
-| 153 pages, including `/katalog-gibrydiv-kukurudzy/` and all `/technologiia-vyroshchuvannia/*` pages | No H1 | High | Add one keyword-led H1 per page. The theme probably styles the title as a `div`. |
-| `/product/dms-efes/`, `/dms-epos/`, `/dms-oniks/` and others (20 pages) | 2 H1s. The second H1 carries a `data-path-to-node` attribute, a sign of text pasted from an AI chat tool. | Medium | Change the description H1s to H2s and strip the pasted markup. |
-| `/product/*` | No `Product`/`Offer` schema; price shows "Дізнайтеся ціну" ("find out the price") or 0 | High | Add Product schema (name, brand, description, image, additionalProperty for FAO). Show a price or `priceSpecification` where possible. |
-| 101 pages | No meta description | High | Write unique 140–160-character descriptions, starting with the hybrids and the catalogue. |
-| 277 pages | Title over 60 characters because of the site-wide suffix "⋆ насіння кукурудзи в Україні. Насіння гібридів кукурудзи…" ("⋆ corn seed in Ukraine. Corn hybrid seed…") | Medium | Change the suffix to "| Маїс" ("| Mais"). Pattern for hybrids: "ДМС Епос (ФАО 210) – насіння кукурудзи | Маїс" ("DMS Epos (FAO 210) – corn seed | Mais"). |
-| `/nasinnia-kukurudzy-tsina/` | 164-character title that still says "сезон 2025-2026" ("2025-2026 season") | High | Update it to 2026-2027 and keep the title under 60 characters. |
-| `/en/` | Title is in Ukrainian; only 7 English pages | Medium | Translate the titles and meta descriptions; expand the EN catalogue. |
-| `/dms-3111/`, `/katalog…/semena-podsolnechnika/` and others | Russian-language content in the Ukrainian section (lang=uk) | Medium | Translate the content or move it to `/ru/`, and fix the hreflang tags. |
-| `/dms-praim-magyar/` | Hungarian page with no language section or hreflang | Low | Move it into a proper `/hu/` locale or noindex it. |
-| Homepage | 3 of 3 content images have empty alt text; 527 of 2,628 images site-wide lack alt text | Medium | Write descriptive alt text, e.g. "демополе гібриду ДМС … " ("demo field of the DMS … hybrid"). Rename Cyrillic file names such as `поле.jpg` ("field.jpg") to Latin. |
-| Homepage | 2 H1s ("Насіння гібридів кукурудзи Маїс" / "ВИРОБНИЦТВО НАСІННЯ") ("Mais corn hybrid seed" / "SEED PRODUCTION"); only 304 words | Medium | Keep one H1. Add 300–500 words on breeding, the FAO range and regions. |
-| Homepage | og:image is a 175×184 GIF logo while `twitter:card` is set to summary_large_image | Low | Use a 1200×630 JPG/WebP social image. |
-| UA pages under `/technologiia-vyroshchuvannia/` | Russian transliterated slugs (`udobreniya-gibridov-kukuruzy`) | Low | Leave them; changing the URLs isn't worth the risk. Fix this only on new pages. |
+| Усі сторінки | Редирект 307 на `?v=3079c07e29da` (заголовок `x-redirect-by: WordPress`) | **Критична** | Знайти плагін або код теми, що додає `?v=` (кеш-бастинг, антибот або «версіонування»), і вимкнути його для HTML-запитів. Чисті URL мають віддавати 200. Перевірити живим тестом URL Inspection у Google Search Console (GSC). |
+| Сторінки гібридів (`/дмс-*`, `/dms-*`, `/product/*`) | 2–3 URL на гібрид, напр. `/дмс-епос/`, `/dms-epos/`, `/product/dms-epos/` | **Критична** | Лишити одну сторінку `/product/<гібрид>/`. Інші копії перенаправити на неї 301 і прибрати з карти сайту. |
+| ~30 старих сторінок гібридів (`/dms-lokus/`, `/dms-stiker/` …) | 24–90 слів, немає H1, немає meta description | Висока | Перенаправити на сторінку товару (див. вище). |
+| 12 URL у карті сайту (`/srednerannie-gibridy-…/`, `/srednespelye-…/` …) | Віддають 404, хоча є в карті сайту; ще 3 віддають 301 | Висока | Прибрати з карти сайту. Кожну перенаправити 301 на відповідну сторінку товару або категорію ФАО. |
+| Карта сайту | Містить `/cart-3/`, `/checkout/`, `/my-account-3/`, `/shop-4/`, `/en/cart-4/`, `/en/cart-5/`, `/en/checkout-5/` тощо | Висока | Виключити службові сторінки WooCommerce з карти сайту, закрити їх noindex і видалити дублікати `-2/-3/-4`. |
+| 153 сторінки, зокрема `/katalog-gibrydiv-kukurudzy/` і всі `/technologiia-vyroshchuvannia/*` | Немає H1 | Висока | Додати один H1 з ключовим словом на кожну сторінку. Найімовірніше, тема оформлює заголовок як `div`. |
+| `/product/dms-efes/`, `/dms-epos/`, `/dms-oniks/` та інші (20 сторінок) | Два H1. Другий має атрибут `data-path-to-node`, тобто текст вставлено з AI-чату. | Середня | Зробити H1 в описах заголовками H2 і прибрати вставлену розмітку. |
+| `/product/*` | Немає schema `Product`/`Offer`; замість ціни «Дізнайтеся ціну» або 0 | Висока | Додати Product schema (name, brand, description, image, additionalProperty для ФАО). Де можливо, показати ціну або `priceSpecification`. |
+| 101 сторінка | Немає meta description | Висока | Написати унікальні описи на 140–160 символів, почавши з гібридів і каталогу. |
+| 277 сторінок | Title довший за 60 символів через наскрізний суфікс «⋆ насіння кукурудзи в Україні. Насіння гібридів кукурудзи…» | Середня | Замінити суфікс на «\| Маїс». Шаблон для гібридів: «ДМС Епос (ФАО 210) – насіння кукурудзи \| Маїс». |
+| `/nasinnia-kukurudzy-tsina/` | Title на 164 символи, досі «сезон 2025-2026» | Висока | Оновити до 2026-2027, title до 60 символів. |
+| `/en/` | Title українською; англійською лише 7 сторінок | Середня | Перекласти title і meta description; розширити англійський каталог. |
+| `/dms-3111/`, `/katalog…/semena-podsolnechnika/` та інші | Російськомовний контент в українському розділі (lang=uk) | Середня | Перекласти або перенести в `/ru/`, виправити hreflang. |
+| `/dms-praim-magyar/` | Угорська сторінка без мовного розділу та hreflang | Низька | Перенести в окрему локаль `/hu/` або закрити noindex. |
+| Головна | У всіх 3 контентних зображень порожній alt; на сайті загалом 527 з 2 628 зображень без alt | Середня | Написати описові alt, напр. «демополе гібриду ДМС …». Перейменувати файли з кирилицею на кшталт `поле.jpg` латиницею. |
+| Головна | Два H1 («Насіння гібридів кукурудзи Маїс» / «ВИРОБНИЦТВО НАСІННЯ»); лише 304 слова | Середня | Лишити один H1. Додати 300–500 слів про селекцію, діапазон ФАО і регіони. |
+| Головна | og:image — GIF-логотип 175×184, хоча `twitter:card` налаштовано як summary_large_image | Низька | Використати зображення 1200×630 у JPG/WebP. |
+| Українські сторінки в `/technologiia-vyroshchuvannia/` | Slug у російській транслітерації (`udobreniya-gibridov-kukuruzy`) | Низька | Не чіпати: ризик зміни URL не вартий того. Правильні slug — лише для нових сторінок. |
 
 ---
 
-## Content gap recommendations
+## Прогалини в контенті
 
-| Topic | Why it matters | Format | Priority | Effort |
+| Тема | Чому це важливо | Формат | Пріоритет | Зусилля |
 |---|---|---|---|---|
-| FAO maturity-group category pages (150–199, 200–299, 300–399, 400+) | Corteva/Pioneer and DEKALB structure their whole catalogues this way. Mais had these pages, but they now return 404. | Category landing pages with a hybrid table | High | Moderate |
-| Hybrid selection by region (Steppe, Forest-Steppe, Polissia) | High commercial intent; uses Mais's network of about 100 demo locations | Landing pages plus map | High | Substantial |
-| Annual demo-field / yield results 2026 | Fresh, link-worthy, own data. Only 3 posts in 2025 and 3 in 2026 (most of the 112 posts are from 2020–21). | Results hub + PDF | High | Moderate |
-| Hybrid comparison / selector | Supports the consideration stage; competitors offer filters | Interactive table / filter | Medium | Substantial |
-| Planting density and seeding-rate guide | Evergreen informational demand that links naturally to the hybrid pages | Guide + calculator | Medium | Moderate |
-| Corn diseases and pests guide | Image-search and People Also Ask potential | Pillar guide | Medium | Substantial |
-| Counterfeit seed / authenticity check | Counterfeit corn seed is a current industry concern in Ukraine (Ukragroconsult 2026); Mais already has `/pereviryty-nasinnia/` | Upgrade the existing page with an FAQ | Medium | Quick win |
-| FAQ: delivery, payment, minimum order, batch certificates | Decision stage; eligible for FAQ schema | FAQ section on the price page | Medium | Quick win |
-| English B2B pages (export, licensing, distribution) | /en/ has only 7 pages; the .com domain suggests export ambitions | Landing pages | Low–Medium | Moderate |
+| Категорії за групами стиглості ФАО (150–199, 200–299, 300–399, 400+) | Corteva/Pioneer і DEKALB будують за цим принципом увесь каталог. У Маїс такі сторінки були, але тепер віддають 404. | Категорії з таблицею гібридів | Високий | Помірні |
+| Підбір гібрида за регіоном (Степ, Лісостеп, Полісся) | Високий комерційний інтент; спирається на мережу Маїс із ~100 демо-локацій | Лендинги + карта | Високий | Значні |
+| Результати демополів / врожайність за 2026 рік | Свіжі власні дані, на які охоче посилаються. У 2025 і 2026 роках вийшло лише по 3 пости (більшість зі 112 постів — 2020–21 рр.). | Хаб результатів + PDF | Високий | Помірні |
+| Порівняння / підбір гібридів | Етап вибору; у конкурентів є фільтри | Інтерактивна таблиця / фільтр | Середній | Значні |
+| Гайд про густоту посіву та норму висіву | Стабільний інформаційний попит, природно веде на сторінки гібридів | Гайд + калькулятор | Середній | Помірні |
+| Хвороби та шкідники кукурудзи | Потенціал у пошуку зображень і в блоці «Люди також питають» | Головний гайд | Середній | Значні |
+| Контрафакт / перевірка справжності насіння | Підроблене насіння кукурудзи — актуальна проблема галузі (Ukragroconsult, 2026); у Маїс уже є `/pereviryty-nasinnia/` | Посилити наявну сторінку + FAQ | Середній | Швидка перемога |
+| FAQ: доставка, оплата, мінімальне замовлення, сертифікати партій | Етап рішення; можна додати FAQ schema | FAQ на сторінці цін | Середній | Швидка перемога |
+| Англомовні B2B-сторінки (експорт, ліцензування, дистрибуція) | В /en/ лише 7 сторінок, а домен .com натякає на експортні амбіції | Лендинги | Низький–середній | Помірні |
 
-**Topic cluster to build:** pillar page "Технологія вирощування кукурудзи" ("Corn growing technology") → spokes: tillage, predecessors, fertilisers, density, sowing dates, crop care, diseases, silage, harvest. The spokes mostly exist already but have no H1s and weak cross-links. Each spoke should link to 2–3 matching hybrids.
+**Тематичний кластер:** головна сторінка «Технологія вирощування кукурудзи» → дочірні: обробіток ґрунту, попередники, добрива, густота, строки сівби, догляд, хвороби, силос, збирання. Більшість дочірніх сторінок уже є, але без H1 і зі слабкою перелінковкою. Кожна має посилатися на 2–3 відповідні гібриди.
 
 ---
 
-## Technical SEO checklist
+## Технічний чекліст
 
-| Check | Status | Details |
+| Перевірка | Статус | Деталі |
 |---|---|---|
-| HTTPS | Pass | HTTP → HTTPS 301 redirect works. |
-| HSTS | Warning | `max-age=300` (5 minutes) is too short; raise it to at least 31536000 once HTTPS is stable. |
-| Status codes / redirects | **Fail** | All 313 live URLs go through a 307 to `?v=…`; the sitemap lists 12 URLs that return 404 and 3 that return 301. |
-| Canonical tags | Warning | Canonicals point to the clean URL, which itself redirects, so the signal conflicts. |
-| robots.txt | Warning | Mostly sensible. The `Host:` line is obsolete. It blocks `/wp-json/`, which is fine, but confirm that no CSS/JS needed for rendering is blocked. |
-| XML sitemap | **Fail** | 329 URLs, including cart/checkout/account pages, 404s and thin duplicate hybrid pages. |
-| Indexation / duplicates | **Fail** | Hybrids are duplicated across 3 URL patterns; there are duplicate cart pages; 32 duplicate titles. |
-| Structured data | Warning | WebSite, Organization, Breadcrumb and Article markup are present. Product/Offer, FAQ and LocalBusiness markup are missing. |
-| hreflang | Warning | Present on the homepage (uk/en/ru/cs) but missing on product pages; some UA pages contain Russian or Hungarian content. |
-| Mobile viewport | Pass | `width=device-width` is set. |
-| Speed (server) | **Fail** | Average HTML response is 3.2 s; 130 of 329 URLs took over 3 s and the slowest took 21 s. The `no-store` cache headers mean no page caching is in effect. |
-| Speed (assets) | Warning | Autoptimize is active (6 CSS files, 5 external scripts). Homepage hero image is about 67 KB (fine). Facebook pixel and Google Ads tags load in the head. |
-| Thin content | **Fail** | 179 of 314 pages have under 300 words, mostly duplicate hybrid pages and system pages. |
-| Content freshness | Warning | 85 of 112 posts are from 2020–21; the price page still references the 2025-2026 season. |
-| Image alt text | Warning | 527 images have no alt text. |
+| HTTPS | Пройдено | Редирект 301 з HTTP на HTTPS працює. |
+| HSTS | Попередження | `max-age=300` (5 хвилин) замало; коли HTTPS стабільний, підняти щонайменше до 31536000. |
+| Коди відповіді / редиректи | **Не пройдено** | Усі 313 робочих URL проходять через 307 на `?v=…`; у карті сайту 12 URL віддають 404 і 3 віддають 301. |
+| Canonical | Попередження | Canonical вказує на чисту URL, яка сама редиректить, тож сигнали суперечать один одному. |
+| robots.txt | Попередження | Загалом розумний. Директива `Host:` застаріла. Блокування `/wp-json/` нормальне, але варто переконатися, що не заблоковано CSS/JS, потрібні для рендерингу. |
+| XML-карта сайту | **Не пройдено** | 329 URL, серед них кошик/оформлення/акаунт, 404 і «тонкі» дублікати гібридів. |
+| Індексація / дублікати | **Не пройдено** | Гібриди продубльовано в трьох шаблонах URL; є дублікати кошика; 32 однакові title. |
+| Структуровані дані | Попередження | Є WebSite, Organization, Breadcrumb і Article. Бракує Product/Offer, FAQ і LocalBusiness. |
+| hreflang | Попередження | Є на головній (uk/en/ru/cs), але немає на сторінках товарів; частина українських сторінок має російський або угорський контент. |
+| Мобільний viewport | Пройдено | Задано `width=device-width`. |
+| Швидкість (сервер) | **Не пройдено** | Середній час відповіді HTML — 3,2 с; 130 з 329 URL відповідали довше за 3 с, найповільніша — 21 с. Заголовки `no-store` означають, що кешування сторінок не працює. |
+| Швидкість (ресурси) | Попередження | Працює Autoptimize (6 CSS-файлів, 5 зовнішніх скриптів). Головне зображення на головній ~67 КБ (нормально). Facebook pixel і теги Google Ads вантажаться в head. |
+| «Тонкий» контент | **Не пройдено** | 179 з 314 сторінок мають менше 300 слів, переважно дублікати гібридів і службові сторінки. |
+| Свіжість контенту | Попередження | 85 зі 112 постів — 2020–21 рр.; сторінка цін досі про сезон 2025-2026. |
+| Alt-тексти | Попередження | 527 зображень без alt. |
 
 ---
 
-## Competitor comparison summary (qualitative)
+## Порівняння з конкурентами (якісне)
 
-*No SEO-tool data was available and the competitor domains were blocked from this environment, so the table below is based on search results only.*
+*Даних SEO-інструментів не було, а домени конкурентів у цьому середовищі заблоковані, тому таблиця спирається лише на пошукову видачу.*
 
-| Dimension | mais-seeds.com | Corteva/Pioneer UA (Competitor A) | Bayer DEKALB UA (Competitor B) | Winner |
+| Показник | mais-seeds.com | Corteva/Pioneer UA (конкурент A) | Bayer DEKALB UA (конкурент B) | Переможець |
 |---|---|---|---|---|
-| Keyword footprint | Brand and hybrid names, plus some agronomy terms | Dominates the head terms "гібриди кукурудзи" ("corn hybrids") and FAO groups | Strong on catalogue and brand terms | A |
-| Content depth | Good agronomy pages; thin product pages | FAO-group and technology-segment pages (monoculture, AQUAmax drought-tolerant line, food grade) | Downloadable catalogue PDFs | A |
-| Publishing frequency | About 3 posts a year since 2024 | Regular season articles ("2026 hybrids") | Annual catalogue | A |
-| Backlink signals | Unknown (needs Ahrefs) | Global domain, high authority | Global domain, high authority | A/B |
-| Technical | Critical redirect and duplication issues | Corporate CMS, clean structure | Corporate CMS | A/B |
-| SERP features | No mais-seeds.com result surfaced in the US-based search tool for a branded query (inconclusive) | Owns multiple results per query | Present | A |
-| **Mais's edge** | Ukrainian breeder, regional demo fields, price transparency, Nova Poshta delivery | — | — | Mais (for differentiation) |
+| Охоплення ключових слів | Бренд і назви гібридів, частина агрономічних запитів | Домінує в головних запитах «гібриди кукурудзи» і групах ФАО | Сильний на запитах про каталог і бренд | A |
+| Глибина контенту | Добрі агрономічні сторінки; «тонкі» сторінки товарів | Сторінки за групами ФАО і технологічними сегментами (монокультура, посухостійка лінія AQUAmax, харчове зерно) | PDF-каталоги для завантаження | A |
+| Частота публікацій | ~3 пости на рік з 2024 | Регулярні сезонні статті («гібриди 2026») | Щорічний каталог | A |
+| Посилальний профіль | Невідомо (потрібен Ahrefs) | Глобальний домен, висока авторитетність | Глобальний домен, висока авторитетність | A/B |
+| Технічний стан | Критичні проблеми з редиректом і дублікатами | Корпоративна CMS, чиста структура | Корпоративна CMS | A/B |
+| Елементи видачі | На брендовий запит mais-seeds.com не з'явився у видачі пошукового інструмента з базою в США (результат не остаточний) | Кілька результатів на запит | Присутній | A |
+| **Перевага Маїс** | Український селекціонер, регіональні демополя, прозорі ціни, доставка Новою Поштою | — | — | Маїс (як диференціація) |
 
-**Takeaway:** Mais can't outspend the multinationals on head terms. It can win long-tail and regional queries ("гібрид для степу ФАО 250", "hybrid for the steppe FAO 250"), searches for its own hybrid names, and price- and "Ukrainian-made"-intent searches, but only once the technical layer is clean.
+**Висновок:** Маїс не перебити мультинаціоналів за бюджетом на головних запитах. Але Маїс може вигравати на довгому хвості та регіональних запитах («гібрид для степу ФАО 250»), на пошуках назв власних гібридів, а також на запитах про ціну та «українське виробництво». Тільки спершу треба навести лад у технічному рівні.
 
 ---
 
-## Prioritized action plan
+## План дій за пріоритетами
 
-### Quick wins (this week)
+### Швидкі перемоги (цього тижня)
 
-| # | Action | Impact | Effort | Dependencies |
+| # | Дія | Вплив | Зусилля | Залежності |
 |---|---|---|---|---|
-| 1 | Find and disable the code behind the `?v=3079c07e29da` 307 redirect. Check with `curl -I` that clean URLs return 200, then run the GSC URL Inspection live test. | High | 1–3 h | Developer or WP admin access |
-| 2 | Remove cart, checkout, my-account, shop-N and the 404 URLs from the sitemap; noindex the WooCommerce system pages. | High | 1 h | Yoast/RankMath settings |
-| 3 | Update the price page to the 2026-2027 season (title under 60 characters, H1, meta description). | High | 1 h | Current prices |
-| 4 | Replace the long site-wide title suffix with "| Маїс" ("| Mais"). | Medium | 15 min | SEO plugin |
-| 5 | Add H1s to the catalogue page and the 8 agronomy pages; turn the duplicate H1s on product pages into H2s. | Medium | 2 h | Theme template |
-| 6 | Raise HSTS max-age; replace the og:image. | Low | 30 min | — |
-| 7 | Write alt text for the homepage and product images. | Low | 1–2 h | — |
+| 1 | Знайти й вимкнути код, що робить редирект 307 на `?v=3079c07e29da`. Перевірити через `curl -I`, що чисті URL віддають 200, потім запустити живий тест URL Inspection у GSC. | Високий | 1–3 год | Доступ розробника або адміністратора WP |
+| 2 | Прибрати з карти сайту кошик, оформлення, my-account, shop-N і URL з 404; закрити службові сторінки WooCommerce noindex. | Високий | 1 год | Налаштування Yoast/RankMath |
+| 3 | Оновити сторінку цін під сезон 2026-2027 (title до 60 символів, H1, meta description). | Високий | 1 год | Актуальні ціни |
+| 4 | Замінити довгий наскрізний суфікс у title на «\| Маїс». | Середній | 15 хв | SEO-плагін |
+| 5 | Додати H1 у каталог і 8 агрономічних сторінок; зайві H1 на сторінках товарів зробити H2. | Середній | 2 год | Шаблон теми |
+| 6 | Підняти max-age для HSTS; замінити og:image. | Низький | 30 хв | — |
+| 7 | Написати alt для зображень головної та сторінок товарів. | Низький | 1–2 год | — |
 
-### Strategic investments (this quarter)
+### Стратегічні інвестиції (цього кварталу)
 
-| # | Action | Impact | Effort | Dependencies |
+| # | Дія | Вплив | Зусилля | Залежності |
 |---|---|---|---|---|
-| 1 | **Consolidate the hybrid catalogue:** one `/product/<hybrid>/` page per hybrid with an FAO, yield and zone table, 300+ unique words, 301 redirects from every legacy URL, and Product schema. | High | Multi-day | Action 1 above; a redirect map |
-| 2 | **Rebuild the FAO maturity-group category pages** at the old URLs (or 301 the old URLs to new ones). | High | 2–3 days | #1 |
-| 3 | **Fix server response time:** enable page caching (the current `no-store` headers prevent it) and review hosting; target HTML response under 800 ms. | High | 1–2 days | Hosting access |
-| 4 | **Regional hybrid-selection pages** that use demo-field data. | High | Multi-day | Agronomy team input |
-| 5 | **Agronomy topic cluster:** refresh the 8 existing guides, add guides on density, sowing dates and diseases, and cross-link them to the hybrid pages. | Medium | Ongoing (2 posts/month) | Content owner |
-| 6 | **Annual results hub** (yields by region, 2026) for link building with agro media (Latifundist, AgroPortal, Superagronom, Kurkul). | Medium | Moderate | Field data |
-| 7 | **Language cleanup:** translate Russian-language pages in the UA section, add hreflang to product pages, expand /en/. | Medium | Multi-day | Translation |
-| 8 | Connect Ahrefs/Semrush and GSC to measure rankings before and after the fixes. | Medium | 1 h | Connector network access |
+| 1 | **Консолідувати каталог гібридів:** одна сторінка `/product/<гібрид>/` на гібрид із таблицею ФАО, врожайності та зон, 300+ унікальних слів, редиректи 301 з усіх старих URL і Product schema. | Високий | Кілька днів | Швидка перемога №1; карта редиректів |
+| 2 | **Відновити категорії за групами стиглості ФАО** на старих URL (або перенаправити старі URL 301 на нові). | Високий | 2–3 дні | №1 |
+| 3 | **Пришвидшити відповідь сервера:** увімкнути кешування сторінок (зараз його блокують заголовки `no-store`) і переглянути хостинг; ціль — відповідь HTML до 800 мс. | Високий | 1–2 дні | Доступ до хостингу |
+| 4 | **Регіональні сторінки підбору гібридів** на основі даних демополів. | Високий | Кілька днів | Дані від агрономів |
+| 5 | **Агрономічний кластер:** оновити 8 наявних гайдів, додати гайди про густоту, строки сівби й хвороби, перелінкувати їх зі сторінками гібридів. | Середній | Постійно (2 пости на місяць) | Відповідальний за контент |
+| 6 | **Щорічний хаб результатів** (врожайність за регіонами, 2026) для нарощування посилань в агромедіа (Latifundist, AgroPortal, Superagronom, Kurkul). | Середній | Помірні | Польові дані |
+| 7 | **Навести лад із мовами:** перекласти російськомовні сторінки в українському розділі, додати hreflang на сторінки товарів, розширити /en/. | Середній | Кілька днів | Переклад |
+| 8 | Підключити Ahrefs/Semrush і GSC, щоб виміряти позиції до і після виправлень. | Середній | 1 год | Мережевий доступ для конекторів |
 
 ---
 
-### Sources
-- [Corteva Ukraine corn hybrids catalogue](https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn.html)
-- [Corteva: 2026 Pioneer corn hybrids article](https://www.corteva.com/ua/press-publications/pioneer-corn-2026-hybrids-agronom-article.html)
-- [Ukragroconsult: Ukraine seed market 2026 (PDF)](https://ukragroconsult.com/wp-content/uploads/2026/04/ukrayina-nasinnya.pdf)
-- [Bayer DEKALB 2026 catalogue (PDF)](https://www.cropscience.bayer.ua/-/media/Bayer%20CropScience/Ukraine/Publications/Manuals/WEBCatalogueCORNSUNFLOWERDEKALB.pdf)
-- Site crawl of mais-seeds.com, 8 Dec 2026
+### Джерела
+- [Каталог гібридів кукурудзи Corteva Україна](https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn.html)
+- [Corteva: стаття про гібриди кукурудзи Pioneer 2026](https://www.corteva.com/ua/press-publications/pioneer-corn-2026-hybrids-agronom-article.html)
+- [Ukragroconsult: ринок насіння України 2026 (PDF)](https://ukragroconsult.com/wp-content/uploads/2026/04/ukrayina-nasinnya.pdf)
+- [Каталог Bayer DEKALB 2026 (PDF)](https://www.cropscience.bayer.ua/-/media/Bayer%20CropScience/Ukraine/Publications/Manuals/WEBCatalogueCORNSUNFLOWERDEKALB.pdf)
+- Сканування mais-seeds.com, 8 грудня 2026
