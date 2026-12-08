@@ -35,10 +35,10 @@ B.append(h3('Кому підходить'))
 def who(i,t,d): return f'<div style="flex:1 1 160px;background:#f3f6ee;border-radius:16px 40px 16px 16px;padding:16px;border-top:5px solid {LI}"><div style="width:44px;height:44px;border-radius:50%;background:{G};text-align:center;line-height:44px;font-size:22px">{i}</div><div style="{HF};color:{G};font-size:17px;margin:10px 0 4px">{t}</div><div style="font-size:14px;color:#444">{d}</div></div>'
 B.append(row([who('🌲','Лісостеп і Полісся','Найкращі результати там, де весна холодна й нестабільна.'),who('❄️','Ранній посів','Сходи не бояться холоду — сійте раніше й зберігайте вологу.'),who('🌾','Менше витрат на сушіння','Тип рослини «сухий лист» швидко віддає вологу.')]))
 B.append(h3('Стійкість'))
-def bar(name,n,lbl):
+def bar(name,n,lbl,ic=''):
   seg=''.join(f'<span style="display:inline-block;width:18%;height:12px;margin-right:2%;border-radius:6px;background:{Y if k<n else "#dfe6d9"}"></span>' for k in range(5))
-  return f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 0;border-bottom:1px solid #e6ece2"><div style="flex:0 0 230px;font-size:15px;color:{T}">{name}</div><div style="flex:1 1 160px;line-height:0">{seg}</div><div style="flex:0 0 100px;font-size:13px;font-weight:700;color:{G2}">{lbl}</div></div>'
-B.append('<div>'+''.join([bar('Холодостійкість',5,'Максимальна'),bar('Вилягання',5,'Максимальна'),bar('Пухирчаста та летюча сажка',5,'Максимальна'),bar('Посуха та спека',4,'Висока'),bar('Кукурудзяний метелик',4,'Висока')])+'</div>')
+  return f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 0;border-bottom:1px solid #e6ece2"><div style="flex:0 0 260px;font-size:15px;color:{T};display:flex;align-items:center"><span style="display:inline-block;width:30px;flex:0 0 30px;line-height:0">{icon(ic,22,G,0) if ic else ''}</span>{name}</div><div style="flex:1 1 160px;line-height:0">{seg}</div><div style="flex:0 0 100px;font-size:13px;font-weight:700;color:{G2}">{lbl}</div></div>'
+B.append('<div>'+''.join([bar('Холодостійкість',5,'Максимальна'),bar('Вилягання',5,'Максимальна'),bar('Пухирчаста та летюча сажка',5,'Максимальна'),bar('Посуха та спека',4,'Висока','speka'),bar('Кукурудзяний метелик',4,'Висока')])+'</div>')
 B.append(h3('Вегетація та густота за зонами'))
 def zone(n,v,g,rec):
   bg,fc,nc,sub=(G,'#fff',Y,'#cfdcd3') if rec else ('#fff',G,G2,'#555')
