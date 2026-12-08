@@ -1,0 +1,10 @@
+source,target,regex,code
+/10738-2/,/,0,301
+/тест/,/,0,301
+/test/,/,0,301
+/dms-sapfir-mais/,/dms-sapfir/,0,301
+/історія-компанії-маїс/,/історія-компанії-маїс-2/,0,301
+/otzyvy-na-semena-kukuruzy-kompanii-mais/,/vidhuky-pro-hibrydy/,0,301
+/technologiia-vyroshchuvannia/vidhuky-pro-mais/,/vidhuky-pro-hibrydy/,0,301
+/спецпропозиція-насіння-кукурудзи-на/,/спецпропозиція/,0,301
+/dohovir-publichnoi-oferty-dohovir-publichnoi-oferty/,/dohovir-publichnoi-oferty-kompanii-mais/,0,301
