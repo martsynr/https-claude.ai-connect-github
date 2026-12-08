@@ -1,5 +1,12 @@
 import sys,re,os
 ICDIR=os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])),'icons')
+def combo_symbol():
+  src=open(os.path.join(ICDIR,'vrozhainist_kukurudza.svg')).read()
+  paths=re.findall(r'<path class="(cls-\d)" d="([^"]+)"/>',src)
+  r1=lambda d: re.sub(r'(\d*\.\d)\d+',r'\1',d)
+  g=r1(''.join(d for c,d in paths if c=='cls-2')); o=r1(''.join(d for c,d in paths if c=='cls-1'))
+  return f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mais-harvest" viewBox="0 0 64.47 22.79"><path fill="currentColor" d="{g}"/><path fill="#f39200" d="{o}"/></symbol></svg>'
+def harvest(h,color): return f'<svg aria-hidden="true" viewBox="0 0 64.47 22.79" style="height:{h}px;width:auto;color:{color};vertical-align:middle"><use href="#mais-harvest"/></svg>'
 def icon(name,h=28,color='currentColor',mr=8):
   f=os.path.join(ICDIR,name+'.svg')
   if not os.path.exists(f): return ''
@@ -38,7 +45,7 @@ def zone(n,v,g,rec):
   badge=f'<div style="display:inline-block;background:{LI};color:{G};font-size:12px;font-weight:700;border-radius:10px;padding:2px 10px;margin-bottom:6px">рекомендовано</div>' if rec else '<div style="height:24px"></div>'
   return f'<div style="flex:1 1 150px;background:{bg};border:2px solid {G};border-radius:16px 40px 16px 16px;padding:14px;text-align:center">{badge}<div style="{HF};font-size:22px;color:{fc}">{n}</div><div style="margin-top:8px;font-size:13px;color:{sub}">Вегетація</div><div style="{HF};font-size:22px;color:{nc}">{v} днів</div><div style="margin-top:8px;font-size:13px;color:{sub}">Густота перед збиранням</div><div style="{HF};font-size:19px;color:{nc}">{g}</div><div style="font-size:12px;color:{sub}">тис. рослин/га</div></div>'
 B.append(row([zone('Степ',100,'50–55',False),zone('Лісостеп',105,'70–80',True),zone('Полісся',108,'80–90',True)]))
-B.append(h3('Урожайність у господарствах','vrozhainist'))
+B.append(combo_symbol()+f'<h3 style="{HF};color:{G};font-size:24px;margin:34px 0 4px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 14px"><span>Урожайність у господарствах</span>{harvest(46,"#006633")}</h3><div style="display:flex;align-items:center;margin-bottom:14px"><span style="width:40px;height:5px;background:{R}"></span><span style="width:120px;height:5px;background:{LI}"></span><span style="width:12px;height:12px;border-radius:50%;background:{Y};margin-left:-2px"></span></div>')
 def yb(n,v,pot=False):
   w=round(float(v.replace(',','.'))/14.1*100)
   c=f'repeating-linear-gradient(45deg,{LI},{LI} 6px,#dbe77a 6px,#dbe77a 12px)' if pot else Y
@@ -50,8 +57,10 @@ B.append('<table style="width:100%;border-collapse:collapse"><tbody>'+''.join(f'
 B.append(f'<div style="background:{G};border-radius:24px 80px 24px 24px;padding:14px;margin:28px 0"><img class="size-full wp-image-12882" src="https://mais-seeds.com/wp-content/uploads/2025/12/ДМС-Епос.jpg" alt="Інфографіка гібрида кукурудзи ДМС Епос (ФАО 210): характеристики, стійкість, регіони" width="1162" height="849" loading="lazy" style="display:block;width:100%;height:auto;border:4px solid #fff;border-radius:16px 64px 16px 16px" /></div>')
 cta=(f'<div style="{HF};font-size:26px;line-height:1.15;margin-bottom:8px">Хочете ДМС Епос на свої поля?</div>'
  f'<div style="font-size:15px;color:#e1ebe4;margin-bottom:16px;max-width:480px">Агроном підкаже густоту під ваш регіон, менеджер назве ціну та умови доставки.</div>'
+ f'<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px"><div>'
  f'<a href="tel:0800302215" style="display:inline-block;background:{Y};color:{G};{HF};font-size:22px;padding:12px 24px;border-radius:30px;text-decoration:none">☎ 0 800 30-22-15</a>'
- f'<div style="font-size:13px;margin-top:8px;color:#e1ebe4">безкоштовно по Україні · <a href="tel:+380672304098" style="color:{LI}">+38 067 230 40 98</a> · <a href="/nasinnia-kukurudzy-tsina/" style="color:{LI}">ціни на насіння</a></div>'+line_bottom())
+ f'<div style="font-size:13px;margin-top:8px;color:#e1ebe4">безкоштовно по Україні · <a href="tel:+380672304098" style="color:{LI}">+38 067 230 40 98</a> · <a href="/nasinnia-kukurudzy-tsina/" style="color:{LI}">ціни на насіння</a></div>'
+ f'</div><div style="line-height:0">{harvest(60,LI)}</div></div>'+line_bottom())
 B.append(panel(cta))
 B.append(h3('Часті запитання'))
 faq=[('Для яких регіонів найкраще підходить ДМС Епос?','Для Лісостепу та Полісся. Завдяки холодостійкості гібрид добре переносить прохолодну весну цих регіонів. У Степу його можна вирощувати за густоти 50–55 тис. рослин/га.'),('За якої температури ґрунту можна сіяти?','Від +8–10 °C. Це дозволяє починати посівну в ранні строки.'),('Яка реальна врожайність гібрида?','Генетичний потенціал — 14,1 т/га. У господарствах за вологості 14% гібрид дав 13,0 т/га у Вінницькій області та 12,37 т/га у Чернігівській.'),('Яку густоту посіву обрати?','Густота перед збиранням: Степ — 50–55 тис., Лісостеп — 70–80 тис., Полісся — 80–90 тис. рослин/га.'),('Наскільки гібрид стійкий до хвороб і вилягання?','Стійкість до пухирчастої та летючої сажки й до вилягання — максимальна, до посухи, спеки та кукурудзяного метелика — висока.')]
