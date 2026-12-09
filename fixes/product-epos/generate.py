@@ -106,7 +106,7 @@ def h3(t, ic=''):
     first, rest = words[0], (words[1] if len(words) > 1 else '')
     u = 'display:inline-block;vertical-align:bottom;padding-bottom:6px;border-bottom:5px solid'
     ic_html = f'<span style="display:inline-block;vertical-align:bottom;margin:0 10px 10px 0;line-height:0">{icon(ic, 28, G, 0)}</span>' if ic else ''
-    tail = (f'<span style="{u} {LI};padding-left:.3em">{rest}</span>' if rest
+    tail = (f'<span style="{u} {LI}">&nbsp;{rest}</span>' if rest
             else f'<span style="{u} {LI};width:50px">&nbsp;</span>')
     return (f'<h3 style="{HF};color:{G};font-size:24px;line-height:1.3;margin:34px 0 18px">{ic_html}'
             f'<span style="{u} {R}">{first}</span>{tail}'
