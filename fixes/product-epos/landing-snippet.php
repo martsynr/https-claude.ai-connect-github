@@ -90,13 +90,18 @@ add_action( 'wp', function () {
 	}, 5 );
 
 	add_action( 'wp_head', function () {
+		$f = esc_url( get_stylesheet_directory_uri() . '/hybrids/fonts/montserrat-800-' );
+		echo '<link rel="preload" href="' . $f . 'cyrillic.woff2" as="font" type="font/woff2" crossorigin>';
 		echo '<style id="mais-landing-css">
+@font-face{font-family:"Mais Montserrat";font-style:normal;font-weight:800;font-display:swap;src:url(' . $f . 'cyrillic-ext.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:"Mais Montserrat";font-style:normal;font-weight:800;font-display:swap;src:url(' . $f . 'cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Mais Montserrat";font-style:normal;font-weight:800;font-display:swap;src:url(' . $f . 'latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 .mais-landing .product-img-case,.mais-landing .product_title,.mais-landing .summary .price,.mais-landing .product_meta{display:none!important}
 .mais-landing .product-summary-case{width:100%!important;float:none!important}
 .mais-landing .summary{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:-12px 0 28px}
 .mais-landing .summary form.cart{margin:0!important}
-.mais-landing .summary .awooc-custom-order{background:#0b3b29!important;color:#fff!important;border:0!important;border-radius:30px!important;padding:14px 28px!important;font:italic 900 20px/1.2 "Arial Black",Arial,sans-serif!important;text-transform:none!important}
-.mais-landing .mais-call{display:inline-block;background:#f2c200;color:#0b3b29!important;border-radius:30px;padding:12px 26px;font:italic 900 20px/1.2 "Arial Black",Arial,sans-serif;text-decoration:none!important}
+.mais-landing .summary .awooc-custom-order{background:#0b3b29!important;color:#fff!important;border:0!important;border-radius:30px!important;padding:14px 28px!important;font:800 20px/1.2 "Mais Montserrat",Montserrat,Arial,sans-serif!important;text-transform:none!important}
+.mais-landing .mais-call{display:inline-block;background:#f2c200;color:#0b3b29!important;border-radius:30px;padding:12px 26px;font:800 20px/1.2 "Mais Montserrat",Montserrat,Arial,sans-serif;text-decoration:none!important}
 .mais-landing .mais-call-note{font-size:13px;color:#555}
 </style>';
 	} );

@@ -15,6 +15,10 @@ Mirohost → Файловий менеджер →
 `/var/www/maisseeds/mais-seeds.com/wp-content/themes/virtue_premium-child/hybrids/`
 (папку `hybrids` створити, якщо її немає) → завантажити `epos-hero.html` і `epos.html`.
 
+   Шрифт: усередині `hybrids/` створити папку `fonts` і завантажити туди 3 файли з `fonts/`:
+   `montserrat-800-latin.woff2`, `montserrat-800-cyrillic.woff2`, `montserrat-800-cyrillic-ext.woff2`
+   (разом ≈42 КБ; браузер вантажить лише потрібні; ліцензія SIL OFL — `fonts/OFL.txt`).
+
 ## Крок 3. Товар ДМС Епос
 - «Опис товару»: видалити все → `[mais_hybrid slug="epos"]`
 - «Короткий опис товару»: порожній

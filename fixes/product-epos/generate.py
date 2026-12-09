@@ -8,7 +8,7 @@ ICDIR = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'icons')
 # ---------- Кольори та шрифт бренду ----------
 G = '#0b3b29'; G2 = '#14513a'; LI = '#c4d40f'; Y = '#f2c200'; R = '#e30613'; T = '#1d2b22'
 GREY = '#d6d9d4'
-HF = "font-family:'Arial Black','Montserrat',Arial,sans-serif;font-weight:900;font-style:italic"
+HF = "font-family:'Mais Montserrat',Montserrat,Arial,sans-serif;font-weight:800;font-style:normal"
 
 # ---------- Іконки: усі зберігаються один раз (SVG-спрайт) ----------
 SPRITE = {}
