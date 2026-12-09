@@ -1,5 +1,5 @@
 # Генератор опису товару у фірмовому стилі «Маїс».
-# Запуск: python3 generate.py description.html  (іконки беруться з ./icons/)
+# Запуск: python3 generate.py epos.html  -> epos-hero.html (банер) + epos.html (опис); іконки з ./icons/
 import sys, re, os
 
 OUT = sys.argv[1]
@@ -274,4 +274,7 @@ B.append('<p>Дивіться також: <a href="/product-category/serednorann
 # ---------- Спрайт з усіма іконками — на початок ----------
 sprite = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
           + ''.join(f'<symbol id="mi-{k}" viewBox="{vb}">{inner}</symbol>' for k, (vb, inner) in SPRITE.items()) + '</svg>')
-open(OUT, 'w').write('\n\n'.join([sprite] + B) + '\n')
+# Банер (B[0]) — окремий файл <slug>-hero.html, з H1 і спрайтом іконок; решта — опис.
+hero_html = B[0].replace('<h2 style', '<h1 style', 1).replace('ДМС Епос</h2>', 'ДМС Епос</h1>', 1)
+open(OUT.replace('.html', '-hero.html'), 'w').write(sprite + hero_html + '\n')
+open(OUT, 'w').write('\n\n'.join(B[1:]) + '\n')
