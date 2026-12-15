@@ -1,6 +1,30 @@
-// Офлайн-кеш: застосунок працює в полі без інтернету
-const CACHE = "agro-v2";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "privacy.html"];
+// Офлайн-кеш і пуш-сповіщення
+const CACHE = "agro-v3";
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "privacy.html",
+  "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js"];
+
+// Натискання на сповіщення: відкрити застосунок (або розділ із посилання), а не корінь github.io.
+// Обробник стоїть до Firebase, щоб спрацювати першим.
+self.addEventListener("notificationclick", e => {
+  const m = e.notification.data && e.notification.data.FCM_MSG;
+  if (!m || e.action) return;
+  e.stopImmediatePropagation(); e.notification.close();
+  const scope = self.registration.scope;
+  let link = (m.fcmOptions && m.fcmOptions.link) || (m.notification && m.notification.click_action) || (m.data && m.data.link) || "";
+  if (/^#/.test(link)) link = scope + link;
+  else if (/^(catalog|fields|demo|log)$/.test(link)) link = scope + "#" + link;
+  if (!link || !link.startsWith("http") || new URL(link).origin === self.location.origin && !link.startsWith(scope)) link = scope;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
+    const w = ws.find(x => x.url.startsWith(scope));
+    if (w) return w.focus().then(w2 => (w2 || w).navigate ? (w2 || w).navigate(link) : null).catch(() => clients.openWindow(link));
+    return clients.openWindow(link);
+  }));
+});
+
+importScripts("vendor/firebase-app-compat.js", "vendor/firebase-messaging-compat.js");
+firebase.initializeApp({apiKey:"AIzaSyAZ5jJwvA40SX68q9ZytcBTJAHpB8EZ4RI",authDomain:"mais-2a69b.firebaseapp.com",projectId:"mais-2a69b",storageBucket:"mais-2a69b.firebasestorage.app",messagingSenderId:"906195211407",appId:"1:906195211407:web:a1aaddf120722e24eb4cfa"});
+firebase.messaging();
+
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

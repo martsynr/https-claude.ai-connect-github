@@ -424,6 +424,7 @@ function catalog(){
   list.sort(ui.sort==="demo"?(a,b)=>(b.demo.idx??-1)-(a.demo.idx??-1):ui.sort==="pot"?(a,b)=>(b.pot||0)-(a.pot||0):ui.sort==="dry"?(a,b)=>(b.res[0]||0)-(a.res[0]||0)||a.fao-b.fao:(a,b)=>a.fao-b.fao);
   app.innerHTML=`
   ${recBlock()}
+  ${pushBlock(true)}
   <div class="bar"><input class="search" id="q" type="search" placeholder="Пошук гібрида" value="${esc(ui.q)}" aria-label="Пошук гібрида"></div>
   <div class="chips" role="group" aria-label="Група стиглості">${GRPS.map(([k,n])=>`<button class="chip" data-grp="${k}" aria-pressed="${ui.grp===k}">${n}</button>`).join("")}</div>
   <div class="lbl">Моя зона — для густоти посіву</div>
@@ -485,7 +486,7 @@ function hybrid(h){
 
 // ---------- Поля ----------
 function fields(){
-  app.innerHTML=`${acctBlock()}
+  app.innerHTML=`${acctBlock()}${pushBlock()}
   <div class="acts" style="margin:0 0 12px"><button class="btn alt" data-newfield>+ Додати поле</button></div>
   <div class="list">${S.fields.map(f=>{
     const ops=S.ops.filter(o=>o.field===f.id).sort((a,b)=>b.date.localeCompare(a.date));
@@ -551,7 +552,7 @@ function demo(){
 // ---------- Щоденник ----------
 function log(){
   const list=S.ops.filter(o=>ui.logType==="all"||o.type===ui.logType);
-  app.innerHTML=`${acctBlock()}
+  app.innerHTML=`${acctBlock()}${pushBlock()}
   <div class="chips" role="group" aria-label="Тип робіт"><button class="chip" data-lt="all" aria-pressed="${ui.logType==="all"}">Усі</button>${Object.entries(OPS).map(([k,t])=>`<button class="chip" data-lt="${k}" aria-pressed="${ui.logType===k}">${t.n}</button>`).join("")}</div>
   ${grouped(list,true)}
   <div class="acts"><button class="btn alt" data-csv>Скопіювати щоденник (CSV)</button></div>`;
@@ -635,7 +636,9 @@ app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
   let b;
   if(b=g("data-hh")){e.preventDefault();e.stopPropagation();if(tab()==="catalog"){ui.hyb=b.dataset.hh;route()}else{ui.pend=b.dataset.hh;location.hash="#catalog"}scrollTo(0,0);return}
-  if(g("data-signin"))signIn();
+  if(g("data-pushon"))pushOn();
+  else if(g("data-pushoff"))pushOff();
+  else if(g("data-signin"))signIn();
   else if(g("data-signout")){FB.auth.signOut();toast("Ви вийшли. Записи лишилися на цьому телефоні")}
   else if(g("data-locate"))locate();
   else if(g("data-recall")){ui.recAll=!ui.recAll;catalog()}
@@ -669,7 +672,9 @@ async function fbInit(){
     for(const n of ["app","auth","firestore"])await loadJs("vendor/firebase-"+n+"-compat.js");
     firebase.initializeApp(FB_CONFIG);
     FB={auth:firebase.auth(),db:firebase.firestore()};
-    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(onAcctTab())route();if(u)cloudPull()});
+    if(tab()==="catalog"&&!ui.hyb&&!dlg.open)route();
+    if(PUSH)msgInit().then(m=>swReg().then(reg=>m.getToken({serviceWorkerRegistration:reg}))).then(t=>{if(t){try{localStorage.setItem("agro-push-t",t)}catch(e){}if(USER)pushSaveToken(t)}}).catch(()=>{});
+    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(onAcctTab())route();if(u){cloudPull();if(PUSH)try{pushSaveToken(localStorage.getItem("agro-push-t"))}catch(e){}}});
     addEventListener("online",()=>USER&&cloudPush());
     document.addEventListener("visibilitychange",()=>{if(USER&&document.visibilityState==="visible"&&Date.now()-lastPull>60000)cloudPull()});
   }catch(e){FB=null}
@@ -725,6 +730,51 @@ function acctBlock(){
   return `<div class="card acct row" style="cursor:default"><span class="ava" aria-hidden="true">${esc(nm.trim()[0].toUpperCase())}</span>
     <span style="flex:1;min-width:0"><b>${esc(nm)}</b><span class="sub" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(USER.email||"")}</span><span class="sub" id="syncst" style="display:block">${esc(SYNCTXT[SYNC]||"")}</span></span>
     <button class="btn alt sm" data-signout>Вийти</button></div>`;
+}
+
+// ---------- Пуш-сповіщення (Firebase Cloud Messaging) ----------
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const PUSH_OK=FB_ON&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+let PUSH=false,MSG=null;try{PUSH=localStorage.getItem("agro-push")==="1"&&PUSH_OK&&Notification.permission==="granted"}catch(e){}
+async function msgInit(){
+  if(MSG)return MSG;
+  if(!window.firebase||!firebase.messaging)await loadJs("vendor/firebase-messaging-compat.js");
+  MSG=firebase.messaging();
+  MSG.onMessage(p=>{const n=p.notification||{};toast((n.title?n.title+": ":"")+(n.body||""))});
+  return MSG;
+}
+async function swReg(){return (await navigator.serviceWorker.getRegistration())||navigator.serviceWorker.register("sw.js")}
+async function pushOn(){
+  let perm;
+  try{perm=await Notification.requestPermission()}catch(e){perm="default"}
+  if(perm!=="granted"){toast(perm==="denied"?"Сповіщення заблоковано в налаштуваннях браузера":"Сповіщення не увімкнено");return rerenderPush()}
+  try{
+    const m=await msgInit(),reg=await swReg();
+    const token=await m.getToken({serviceWorkerRegistration:reg});
+    if(!token)throw new Error("no token");
+    PUSH=true;try{localStorage.setItem("agro-push","1");localStorage.setItem("agro-push-t",token)}catch(e){}
+    pushSaveToken(token);toast("Сповіщення увімкнено");
+  }catch(e){console.warn("push",e);toast("Не вдалося увімкнути сповіщення"+(navigator.onLine?"":" — немає інтернету"))}
+  rerenderPush();
+}
+async function pushOff(){
+  try{const m=await msgInit();await m.deleteToken()}catch(e){}
+  PUSH=false;try{localStorage.removeItem("agro-push")}catch(e){}
+  if(USER){try{const t=localStorage.getItem("agro-push-t");if(t)await FB.db.doc("users/"+USER.uid).set({push:firebase.firestore.FieldValue.arrayRemove(t)},{merge:true})}catch(e){}}
+  toast("Сповіщення вимкнено");rerenderPush();
+}
+function pushSaveToken(t){
+  if(!USER||!t)return;
+  FB.db.doc("users/"+USER.uid).set({push:firebase.firestore.FieldValue.arrayUnion(t)},{merge:true}).catch(()=>{});
+}
+function rerenderPush(){if(["catalog","fields","log"].includes(tab())&&!ui.field&&!ui.hyb&&!dlg.open)route()}
+function pushBlock(compact){
+  if(!FB)return "";
+  if(IOS&&!STANDALONE)return compact?"":`<div class="card acct" style="cursor:default"><b>🔔 Сповіщення на iPhone</b><span class="sub">Щоб отримувати новини й нагадування, додайте застосунок на головний екран: «Поділитися» → «На екран „Додому“», і відкрийте його звідти.</span></div>`;
+  if(!PUSH_OK)return "";
+  if(Notification.permission==="denied")return compact?"":`<div class="card acct" style="cursor:default"><b>🔕 Сповіщення заблоковано</b><span class="sub">Дозвольте сповіщення для цього сайту в налаштуваннях браузера.</span></div>`;
+  if(PUSH)return compact?"":`<div class="card acct row" style="cursor:default"><span style="flex:1"><b>🔔 Сповіщення увімкнено</b><span class="sub" style="display:block">Новини, нагадування про строки робіт і результати полігонів.</span></span><button class="btn alt sm" data-pushoff>Вимкнути</button></div>`;
+  return `<div class="card acct" style="cursor:default"><b>🔔 Новини і поради агронома</b><span class="sub">Нагадування про строки сівби, нові гібриди й свіжі результати демо-полігонів.</span><button class="btn" data-pushon>Увімкнути сповіщення</button></div>`;
 }
 
 function copyCSV(){
