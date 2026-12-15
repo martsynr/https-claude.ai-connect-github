@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     match /orders/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['hybrid','fao','qty','area','name','phone','obl','place','comment','status','uid','src','created'])
+      allow create: if request.resource.data.keys().hasOnly(['hybrid','fao','qty','area','name','phone','obl','place','comment','status','uid','src','created','photos'])
         && str(request.resource.data.hybrid, 2, 60)
         && request.resource.data.fao is int
         && numOrNull(request.resource.data.qty)
@@ -33,6 +33,7 @@ service cloud.firestore {
         && str(request.resource.data.obl, 0, 40)
         && str(request.resource.data.place, 0, 80)
         && str(request.resource.data.comment, 0, 500)
+        && (!('photos' in request.resource.data) || (request.resource.data.photos is int && request.resource.data.photos >= 1 && request.resource.data.photos <= 3))
         && request.resource.data.status == 'new'
         && request.resource.data.src == 'app'
         && request.resource.data.created == request.time
@@ -43,6 +44,22 @@ service cloud.firestore {
         && request.resource.data.status in ['new','work','done','cancel']
         && (!('note' in request.resource.data) || str(request.resource.data.note, 0, 500));
       allow delete: if false;
+    }
+
+    // Фото до заявки: стиснений JPEG (data URL) до ~800 КБ, лише до щойно створеної заявки з фото.
+    match /photos/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['order','n','img','uid','created'])
+        && request.resource.data.order is string && request.resource.data.order.size() > 0 && request.resource.data.order.size() <= 40
+        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 2
+        && request.resource.data.img is string && request.resource.data.img.size() <= 800000
+        && request.resource.data.img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && request.resource.data.created == request.time
+        && (request.resource.data.uid == null || (request.auth != null && request.resource.data.uid == request.auth.uid))
+        && exists(/databases/$(database)/documents/orders/$(request.resource.data.order))
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.order)).data.get('photos', 0) > request.resource.data.n
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.order)).data.created > request.time - duration.value(30, 'm');
+      allow read: if isManager();
+      allow update, delete: if false;
     }
   }
 }

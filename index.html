@@ -296,6 +296,13 @@ nav.tabs a{position:relative}nav.tabs a[data-badge]:not([data-badge=""])::after{
 .msg.soc a{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .note a{color:var(--leaf)}
 body[data-t=home] #ttl{font-size:32px;line-height:1.05}body[data-t=home] #sub{font:700 18px/1.2 Montserrat,sans-serif;color:var(--lime);margin-top:2px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pics.busy{opacity:.6;pointer-events:none}
+.pic{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--panel)}.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.picadd{aspect-ratio:1;border:2px dashed var(--line);border-radius:12px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0!important;color:var(--leaf);font:700 12px Montserrat,sans-serif;cursor:pointer;text-align:center}
+.picadd input{display:none!important}.picadd span{font-size:28px;line-height:1}.picadd:active{transform:scale(.97)}
+.phb{background:var(--card);color:var(--ink);border:1.5px solid var(--deep)}
+.phv{display:grid;gap:8px;max-height:65vh;overflow:auto}.phv img{width:100%;border-radius:10px;display:block}
 </style>
 </head>
 <body>
@@ -812,7 +819,7 @@ function field(f){
     <div class="kpi"><b>${esc((ops.filter(o=>o.type==="sow").pop()||{}).hybrid||"—")}</b><span>гібрид</span></div>
     <div class="kpi"><b>${harv.length?esc(harv[harv.length-1].yield):"—"}</b><span>т/га урожай</span></div>
   </div>
-  <div class="acts" style="margin-bottom:6px"><button class="btn alt" data-editfield="${esc(f.id)}">Змінити поле</button></div>
+  <div class="acts" style="margin-bottom:6px"><button class="btn alt" data-editfield="${esc(f.id)}">Змінити поле</button><button class="btn alt" data-fphoto="${esc(f.id)}">📷 Фото агроному</button></div>
   ${satField(f)}
   ${(()=>{const ob=oblBy(f.obl)?f.obl:OBL.find(x=>(f.place||"").startsWith(x[0]))?.[0];
     if(!ob)return `<p class="note">Вкажіть область поля, щоб бачити погоду сезону.</p>`;
@@ -1341,36 +1348,65 @@ let ME={};try{ME=JSON.parse(localStorage.getItem("agro-me")||"{}")}catch(e){}
 let MYORD=[];try{MYORD=JSON.parse(localStorage.getItem("agro-myord")||"[]")}catch(e){}
 const normPhone=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("380"))d=d.slice(3);else if(d.startsWith("80"))d=d.slice(2);else if(d.startsWith("0"))d=d.slice(1);return d.length===9?"+380"+d:""};
 const fmtPhone=p=>p&&p.length===13?`+380 ${p.slice(4,6)} ${p.slice(6,9)} ${p.slice(9,11)} ${p.slice(11)}`:p||"";
-function orderGo(hid,qty){ui.ord={h:hid,qty:qty||"",sent:false,err:""};location.hash="#order"}
+function orderGo(hid,qty,x){ui.ord={h:hid,qty:qty||"",sent:false,err:"",pics:[],...(x||{})};location.hash="#order"}
+// ---------- Фото: стиснення на телефоні ----------
+const PIC_MAX=3,PIC_LIM=700000;
+async function shrinkPic(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("img"));i.src=url});
+    let max=1280,q=.72;
+    for(let k=0;k<8;k++){
+      const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));
+      const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      const d=c.toDataURL("image/jpeg",q);if(d.length<=PIC_LIM&&d.startsWith("data:image/jpeg;base64,"))return d;
+      max=Math.round(max*.82);q=Math.max(.45,q-.06);
+    }
+    throw new Error("big");
+  }finally{URL.revokeObjectURL(url)}
+}
+function picsHTML(o){return o.pics.map((d,i)=>`<span class="pic"><img src="${d}" alt="Фото ${i+1}"><button type="button" data-picdel="${i}" aria-label="Видалити фото">×</button></span>`).join("")+(o.pics.length<PIC_MAX?`<label class="picadd"><input type="file" accept="image/*" multiple hidden id="picin"><span>＋</span>Додати фото</label>`:"")}
+function picsBind(){const o=ui.ord,w=$("#pics");if(!w)return;w.innerHTML=picsHTML(o);const i=$("#picin");if(i)i.onchange=async()=>{
+  const fs=[...i.files].slice(0,PIC_MAX-o.pics.length);w.classList.add("busy");
+  for(const f of fs){try{o.pics.push(await shrinkPic(f))}catch(e){toast("Не вдалося відкрити фото "+(f.name||""))}}
+  w.classList.remove("busy");picsBind()};
+  w.querySelectorAll("[data-picdel]").forEach(b=>b.onclick=()=>{o.pics.splice(+b.dataset.picdel,1);picsBind()})}
 function order(){
-  const o=ui.ord||(ui.ord={h:(ui.hyb||CALC.h||""),qty:"",sent:false,err:""});
-  if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>Заявку надіслано</h2>
-    <p>Менеджер Компанії Маїс передзвонить вам на <b>${esc(fmtPhone(o.phone))}</b>, щоб уточнити кількість, ціну і доставку.</p>
+  const o=ui.ord||(ui.ord={h:(ui.hyb||CALC.h||""),qty:"",sent:false,err:"",pics:[]});o.pics=o.pics||[];o.v=o.v||{};
+  if(o.photo){$("#ttl").textContent="Фото агроному";$("#sub").textContent="Поле, качан чи листя — агроном подивиться і передзвонить"}
+  if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>${o.photo?"Фото надіслано":"Заявку надіслано"}</h2>
+    <p>${o.photo?"Агроном Компанії Маїс подивиться фото і передзвонить вам":"Менеджер Компанії Маїс передзвонить вам"} на <b>${esc(fmtPhone(o.phone))}</b>${o.photo?".":", щоб уточнити кількість, ціну і доставку."}</p>${o.picErr?`<p class="err">${esc(o.picErr)}</p>`:""}
     <p class="sub">Пн–Пт, 8:00–17:00. Терміново — гаряча лінія <a href="tel:0800302215">${HOTLINE}</a> (безкоштовно).</p>
     <div class="acts"><a class="btn" href="#catalog">До каталогу</a><a class="btn alt" href="#home">На головну</a></div></div>`;return}
   const hs=[...H].sort((a,b)=>a.fao-b.fao),h=byId(o.h);
   const obl=ME.obl||(LOC&&LOC.obl)||"",place=ME.place||(LOC&&[LOC.place,LOC.raion].filter(Boolean).join(", "))||"";
+  const V=o.v,val=(k,d)=>V[k]!=null?V[k]:d;
+  const PHC=`<div class="card"><h3 class="sect" style="margin-top:0">Фото поля чи качана</h3><div class="pics" id="pics"></div><p class="hint">До ${PIC_MAX} фото. Знімайте при денному світлі: загальний план поля і зблизька — качан, листя, ушкодження.</p></div>`;
   const qty=o.qty||(CALC.h===o.h&&CALC.dens?Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0))||"":"");
   app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button>
   <form id="ordf" class="calc" novalidate>
-  <div class="card"><h3 class="sect" style="margin-top:0">Що замовити</h3>
-    <label>Гібрид<select name="h"><option value="">Консультація — гібрид ще не обрано</option>${hs.map(x=>`<option value="${x.id}" ${x.id===o.h?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
-    <div class="g2"><label>Кількість, п. о.<input name="qty" inputmode="numeric" placeholder="необов'язково" value="${esc(String(qty))}"></label><label>Площа, га<input name="area" inputmode="decimal" placeholder="необов'язково" value="${esc(String(CALC.h===o.h&&CALC.area||""))}"></label></div>
-    <p class="hint" id="ordh">${h&&PRICE[short(h.name)]?`Орієнтовна ціна: ${PRICE[short(h.name)].toLocaleString("uk-UA")} ₴ за посівну одиницю (80 тис. насінин). Остаточну ціну, знижку на обсяг і доставку назве менеджер.`:"Ціну, знижку на обсяг і доставку назве менеджер."}</p>
+  ${o.photo?PHC:""}
+  <div class="card"><h3 class="sect" style="margin-top:0">${o.photo?"Гібрид на полі":"Що замовити"}</h3>
+    <label>Гібрид<select name="h"><option value="">${o.photo?"Не знаю / інший":"Консультація — гібрид ще не обрано"}</option>${hs.map(x=>`<option value="${x.id}" ${x.id===o.h?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
+    <div class="g2"><label ${o.photo?'style="display:none"':""}>Кількість, п. о.<input name="qty" inputmode="numeric" placeholder="необов'язково" value="${esc(String(val("qty",qty)))}"></label><label>Площа, га<input name="area" inputmode="decimal" placeholder="необов'язково" value="${esc(String(val("area",o.area||(CALC.h===o.h&&CALC.area)||"")))}"></label></div>
+    ${o.photo?"":`<p class="hint" id="ordh">${h&&PRICE[short(h.name)]?`Орієнтовна ціна: ${PRICE[short(h.name)].toLocaleString("uk-UA")} ₴ за посівну одиницю (80 тис. насінин). Остаточну ціну, знижку на обсяг і доставку назве менеджер.`:"Ціну, знижку на обсяг і доставку назве менеджер."}</p>`}
   </div>
   <div class="card"><h3 class="sect" style="margin-top:0">Куди передзвонити</h3>
-    <label>Ім'я або назва господарства<input name="name" autocomplete="name" maxlength="80" value="${esc(ME.name||(USER&&USER.displayName)||"")}" required></label>
-    <label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" value="${esc(fmtPhone(ME.phone||""))}" required></label>
+    <label>Ім'я або назва господарства<input name="name" autocomplete="name" maxlength="80" value="${esc(val("name",ME.name||(USER&&USER.displayName)||""))}" required></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" value="${esc(val("phone",fmtPhone(ME.phone||"")))}" required></label>
     <div class="g2"><label>Область<select name="obl"><option value="">—</option>${OBL.map(x=>`<option ${x[0]===obl?"selected":""}>${x[0]}</option>`).join("")}</select></label><label>Населений пункт<input name="place" maxlength="80" value="${esc(place)}"></label></div>
-    <label>Коментар<textarea name="comment" rows="3" maxlength="500" placeholder="Зручний час для дзвінка, інші гібриди, питання"></textarea></label>
+    <label>Коментар<textarea name="comment" rows="3" maxlength="500" placeholder="${o.photo?"Що турбує: плями на листі, шкідники, нерівні сходи, вилягання…":"Зручний час для дзвінка, інші гібриди, питання"}">${esc(val("comment",o.comment||""))}</textarea></label>
     <label class="chk"><input type="checkbox" name="ok" ${ME.phone?"checked":""}><span>Погоджуюсь на обробку моїх даних для зворотного дзвінка (<a href="privacy.html" target="_blank" rel="noopener">політика конфіденційності</a>)</span></label>
   </div>
+  ${o.photo?"":PHC}
   ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:""}
-  <button class="btn big" type="submit" id="ordbtn">Замовити дзвінок менеджера</button>
-  <p class="note" style="text-align:center">Онлайн-оплати немає: менеджер зателефонує, підтвердить замовлення і виставить рахунок.<br>Гаряча лінія: <a href="tel:0800302215">${HOTLINE}</a></p>
+  <button class="btn big" type="submit" id="ordbtn">${o.photo?"Надіслати агроному":"Замовити дзвінок менеджера"}</button>
+  ${o.photo?"":`<p class="note" style="text-align:center">Онлайн-оплати немає: менеджер зателефонує, підтвердить замовлення і виставить рахунок.<br>Гаряча лінія: <a href="tel:0800302215">${HOTLINE}</a></p>`}
   </form>`;
   const F=$("#ordf");
-  F.elements.h.onchange=()=>{o.h=F.elements.h.value;o.qty="";order()};
+  F.elements.h.onchange=()=>{for(const k of ["name","phone","comment","area"])o.v[k]=F.elements[k].value;o.h=F.elements.h.value;o.qty="";delete o.v.qty;order()};
+  picsBind();
   F.onsubmit=e=>{e.preventDefault();orderSend(F)};
 }
 async function orderSend(F){
@@ -1386,11 +1422,16 @@ async function orderSend(F){
     status:"new",uid:USER?USER.uid:null,src:"app",created:firebase.firestore.FieldValue.serverTimestamp()};
   const b=$("#ordbtn");b.disabled=true;b.textContent="Надсилаю…";try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
   try{
-    await Promise.race([FB.db.collection("orders").add(d),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
+    const tmo=(ms)=>new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),ms));
+    if(o.pics.length){d.photos=o.pics.length;b.textContent="Надсилаю заявку…"}
+    const ref=await Promise.race([FB.db.collection("orders").add(d),tmo(15000)]);o.picErr="";
+    for(let i=0;i<o.pics.length;i++){b.textContent=`Надсилаю фото ${i+1} з ${o.pics.length}…`;
+      try{await Promise.race([FB.db.collection("photos").add({order:ref.id,n:i,img:o.pics[i],uid:d.uid,created:firebase.firestore.FieldValue.serverTimestamp()}),tmo(60000)])}
+      catch(x){o.picErr="Заявка надійшла, але частину фото не вдалося надіслати. Агроном може попросити їх у месенджері."}}
     ME={name,phone,obl:d.obl,place:d.place};MYORD.unshift({t:Date.now(),h:d.hybrid,q:d.qty});MYORD=MYORD.slice(0,20);
     try{localStorage.setItem("agro-me",JSON.stringify(ME));localStorage.setItem("agro-myord",JSON.stringify(MYORD))}catch(x){}
     o.sent=true;o.phone=phone;o.err="";order();scrollTo(0,0);
-  }catch(x){b.disabled=false;b.textContent="Замовити дзвінок менеджера";err("Не вдалося надіслати заявку ("+(x.code||x.message)+"). Спробуйте ще раз або зателефонуйте на гарячу лінію "+HOTLINE+".")}
+  }catch(x){b.disabled=false;b.textContent=o.photo?"Надіслати агроному":"Замовити дзвінок менеджера";err("Не вдалося надіслати заявку ("+(x.code||x.message)+"). Спробуйте ще раз або зателефонуйте на гарячу лінію "+HOTLINE+".")}
 }
 function myOrders(){
   if(!MYORD.length)return "";
@@ -1421,20 +1462,28 @@ function orders(){
     <p class="sub" style="margin:0">${esc([o.place,o.obl&&o.obl+" обл."].filter(Boolean).join(", "))}${d?` · ${d.toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</p>
     ${o.comment?`<p class="ocm">${esc(o.comment)}</p>`:""}
     ${o.note?`<p class="sub" style="margin:4px 0 0">📝 ${esc(o.note)}${o.mgr?` — ${esc(o.mgr)}`:""}</p>`:""}
-    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button></div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
+    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm" data-ophoto="${o.id}">📷 Фото (${o.photos})</button>`:""}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
   <div class="acts"><button class="btn alt" data-oxls>Вивантажити в Excel</button></div>`;
 }
 async function orderSet(id,patch){
   try{await FB.db.doc("orders/"+id).update({...patch,mgr:USER.displayName||USER.email||"",updated:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){toast("Не вдалося зберегти: "+(e.code||e.message))}
 }
+async function orderPhotos(id){
+  frm.onsubmit=null;frm.onclick=null;frm.onchange=null;
+  frm.innerHTML=`<h3>Фото до заявки</h3><p class="note">Завантажую…</p><div class="acts"><button class="btn" value="x">Закрити</button></div>`;dlg.showModal();
+  try{const q=await FB.db.collection("photos").where("order","==",id).get();const ps=q.docs.map(d=>d.data()).sort((a,b)=>a.n-b.n);
+    frm.innerHTML=`<h3>Фото до заявки</h3><div class="phv">${ps.map((p,i)=>`<a href="${p.img}" download="foto-${id}-${i+1}.jpg"><img src="${p.img}" alt="Фото ${i+1}"></a>`).join("")||`<p class="note">Фото ще не надійшли.</p>`}</div><p class="note">Натисніть на фото, щоб зберегти.</p><div class="acts"><button class="btn" value="x">Закрити</button></div>`}
+  catch(e){frm.innerHTML=`<h3>Фото до заявки</h3><p class="err">Не вдалося завантажити: ${esc(e.code||e.message)}</p><div class="acts"><button class="btn" value="x">Закрити</button></div>`}
+}
 function ordersXLS(){
-  const rows=[["Дата","Статус","Гібрид","ФАО","Кількість, п.о.","Площа, га","Ім'я","Телефон","Область","Населений пункт","Коментар","Нотатка менеджера","Менеджер"]];
-  for(const o of ORDERS||[]){const d=odate(o);rows.push([d?d.toLocaleString("uk-UA"):"",ORD_ST[o.status]||o.status,o.hybrid,o.fao,o.qty??"",o.area??"",o.name,o.phone,o.obl,o.place,o.comment,o.note||"",o.mgr||""])}
+  const rows=[["Дата","Статус","Гібрид","ФАО","Кількість, п.о.","Площа, га","Фото","Ім'я","Телефон","Область","Населений пункт","Коментар","Нотатка менеджера","Менеджер"]];
+  for(const o of ORDERS||[]){const d=odate(o);rows.push([d?d.toLocaleString("uk-UA"):"",ORD_ST[o.status]||o.status,o.hybrid,o.fao,o.qty??"",o.area??"",o.photos||"",o.name,o.phone,o.obl,o.place,o.comment,o.note||"",o.mgr||""])}
   const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(";")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="zayavky-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();
 }
 
 // ---------- Корисне ----------
+const PHICO=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
 const UICO={
  cal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg>`,
  map:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>`};
@@ -1447,6 +1496,7 @@ function useful(){
   <div class="hmore">
     ${it("#kb",UICO.cal,"Календар робіт за фазами","Що робити від підготовки поля до збирання",'data-kbid="cal"')}
     ${it("#demo",HICO.crop,"Врожай","Результати врожайності гібридів")}
+    ${it("#order",PHICO,"Фото агроному","Надішліть фото поля чи качана — агроном передзвонить",'data-photo=""')}
     ${it("#log",HICO.log,"Щоденник агронома","Посів, удобрення, захист, збирання")}
     ${it("#catalog",UICO.map,"Гібриди для мого регіону","Підбір за місцезнаходженням і погода району")}
   </div>`;
@@ -1461,6 +1511,7 @@ function contact(){
   const ML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>`;
   app.innerHTML=`<a class="hotl" href="tel:${C.hot}"><span class="hi">${PH}</span><span><small>Гаряча лінія · безкоштовно</small><b>${C.hotT}</b><small>Пн–Пт, 8:00–17:00</small></span></a>
   <button class="btn big" data-order="">Замовити дзвінок менеджера</button>
+  <button class="btn big alt phb" data-photo="">📷 Надіслати фото агроному</button>
   <h3 class="sect">Месенджери</h3>
   <div class="msg">
     <a href="viber://chat?number=%2B380672304098" class="vb">Viber</a>
@@ -1521,6 +1572,10 @@ app.addEventListener("click",e=>{
   else if(g("data-kbback")){ui.kb=null;kb();scrollTo(0,0)}
   else if(b=g("data-order")){try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}orderGo(b.dataset.order==="calc"?CALC.h:b.dataset.order,b.dataset.order==="calc"?(()=>{const n=Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0));return n>0?n:""})():"");}
   else if(b=g("data-ost")){ui.ost=b.dataset.ost;orders()}
+  else if(b=g("data-photo")){e.preventDefault();orderGo("","",{photo:true})}
+  else if(b=g("data-fphoto")){const f=fieldOf(b.dataset.fphoto);if(f){const sw=S.ops.filter(o=>o.field===f.id&&o.type==="sow"&&o.hybrid).sort((a,b)=>b.date.localeCompare(a.date))[0];const hh=sw&&H.find(x=>x.name===sw.hybrid);
+    orderGo(hh?hh.id:"","",{photo:true,area:f.area||"",comment:`Поле «${f.name}»${f.area?", "+f.area+" га":""}${f.place?", "+f.place:""}${sw?`. Посів ${sw.date}: ${sw.hybrid}${sw.density?", "+sw.density+" тис./га":""}`:""}.`.replace(/\.\./g,".").slice(0,500)})}}
+  else if(b=g("data-ophoto"))orderPhotos(b.dataset.ophoto);
   else if(b=g("data-oset"))orderSet(b.dataset.oset,{status:b.dataset.v});
   else if(b=g("data-onote")){const o=(ORDERS||[]).find(x=>x.id===b.dataset.onote),v=prompt("Нотатка до заявки",o&&o.note||"");if(v!=null)orderSet(b.dataset.onote,{note:v.trim().slice(0,500)})}
   else if(g("data-oxls"))ordersXLS();
