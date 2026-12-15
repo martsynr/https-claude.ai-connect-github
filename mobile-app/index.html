@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Гібриди і щоденник агронома</title>
-<meta name="claude:search" content="Мобільний застосунок для фермера: каталог гібридів кукурудзи з ФАО, потенціалом урожайності, стійкістю, густотою посіву і результатами випробувань, а також польовий щоденник, куди записують посів, удобрення, обробки і збирання по кожному полю. Зелено-жовтий інтерфейс з нижнім меню, як у звичайного застосунку на телефоні.">
+<meta name="claude:search" content="Мобільний застосунок для фермера: каталог гібридів кукурудзи з ФАО, потенціалом урожайності, стійкістю, густотою посіву і результатами випробувань, а також польовий щоденник, куди записують посів, удобрення, обробки і збирання по кожному полю, плюс результати демо-полігонів 2025–2026: урожайність, вологість і рейтинг гібридів. Зелено-жовтий інтерфейс з нижнім меню, як у звичайного застосунку на телефоні.">
 <meta name="theme-color" content="#173a1e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -41,7 +41,7 @@ main{max-width:760px;margin:0 auto;padding:14px 16px}
 .pot{text-align:end}.pot b{font-size:22px;font-weight:800;color:var(--leaf)}.pot small{display:block;font-size:12px;color:var(--mut)}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-inline-start:6px;vertical-align:2px;background:var(--red);color:#fff}
 .tag.n{background:var(--leaf)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs a{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;font-size:12px;color:var(--mut);text-decoration:none;min-height:56px}
 nav.tabs a svg{width:24px;height:24px}
 nav.tabs a[aria-current=page]{color:var(--leaf);font-weight:700}
@@ -89,6 +89,13 @@ textarea{height:80px;padding:10px 12px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 .cmp{display:flex;gap:8px;align-items:center}
 :focus-visible{outline:3px solid var(--corn);outline-offset:2px}
+.dm{font-size:13px;color:var(--leaf);font-weight:500;display:block;margin-top:2px}
+.dsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.site{display:grid;gap:6px}.site h3{margin:0;font-size:17px}.site .sub{font-size:13px;color:var(--mut)}
+.row.d .track i{background:var(--leaf)}.row.d.o .track i{background:light-dark(#b9c2b5,#4a5a4c)}.row.d.me{font-weight:700}.row.d.me .track i{background:var(--corn)}
+.row.d{grid-template-columns:7.5em minmax(0,1fr) 5.2em}.row.d b{font-weight:500;text-align:end;font-size:13px}
+.place{display:inline-block;min-width:28px;text-align:center;border-radius:8px;padding:1px 6px;background:var(--corn2);font-weight:700;font-size:13px}
+.place.g{background:var(--leaf);color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -105,6 +112,7 @@ textarea{height:80px;padding:10px 12px}
 <nav class="tabs" aria-label="Розділи">
   <a href="#catalog" data-t="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="11" rx="4.5" ry="8"/><path d="M9 7h6M8.5 11h7M9 15h6M12 19v3"/></svg>Каталог</a>
   <a href="#fields" data-t="fields"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20l4-14h10l4 14z"/><path d="M9 6l-2 14M15 6l2 14M5 13h14"/></svg>Мої поля</a>
+  <a href="#demo" data-t="demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Полігони</a>
   <a href="#log" data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Щоденник</a>
 </nav>
 
@@ -151,6 +159,28 @@ const ZONES=["Степ","Лісостеп","Полісся"];
 const H=RAW.map((r,i)=>({id:"h"+i,name:r[0],fao:r[1],grp:r[2],pot:r[3],rows:r[4],grain:r[5],leaf:r[6],res:r[7],cold:r[8][0],start:r[8][1],dry:r[8][2],dens:r[9],veg:r[10],
   trials:r[11].split(";").map(s=>{const m=s.trim().match(/^(.+?)\s+([\d.]+)$/);return m?{p:m[1],y:+m[2]}:null}).filter(Boolean),tag:r[12]}));
 const byId=id=>H.find(h=>h.id===id);
+
+// ---------- Демо-полігони 2025–2026 (з таблиць «Демо-полігони»: врожайність т/га, вологість %) ----------
+const DEMO=[{"yr":2025,"o":"Вінницька","p":"Костянтинове","r":{"Епос":[10.3,23.8],"Гільдія":[11.4,24.2],"Ефес":[10.9,26.2],"Домен":[12.1,24.3],"Онікс":[10.8,26.4],"Сапфір":[11.2,26.9],"Орлан":[11.1,26.2],"Хаммер":[11.4,28.0],"4011":[9.4,30.4],"Куш":[8.5,30.8]}},{"yr":2025,"o":"Вінницька","p":"Клекотина","r":{"Епос":[11.1,25.6],"Таллер":[12.0,26.3],"Сапфір":[11.9,27.4],"Гонор":[11.9,27.6]}},{"yr":2025,"o":"Вінницька","p":"Вінниця","r":{"Епос":[11.82,22.7],"Тюдор":[15.6,24.5],"Онікс":[14.41,23.9],"Таллер":[12.99,23.9],"Крок":[13.48,23.9],"Форсаж":[16.5,24.2],"Орлан":[13.3,24.4],"Гонор":[12.89,24.3],"Хаммер":[14.49,25.2],"Трістан":[13.46,24.2]}},{"yr":2025,"o":"Вінницька","p":"Томашпіль","r":{"Епос":[5.53,32.4],"Тюдор":[6.58,35.6],"Таллер":[6.46,35.8],"Крок":[4.85,35.7],"Гонор":[4.12,35.6]}},{"yr":2025,"o":"Вінницька","p":"Хоменки","r":{"Епос":[7.7,18.0],"Таллер":[8.6,18.2],"Крок":[8.3,18.1],"Орлан":[8.3,18.4],"Гонор":[8.5,18.9]}},{"yr":2025,"o":"Вінницька","p":"Ольгопіль","r":{"Епос":[5.8,18.0],"Тюдор":[7.1,20.4],"Онікс":[7.3,18.3],"Крок":[6.3,17.9],"Гонор":[6.4,16.7]}},{"yr":2025,"o":"Вінницька","p":"Доленяни","r":{"Крок":[11.8,23.8],"Гонор":[11.1,25.0]}},{"yr":2025,"o":"Вінницька","p":"Марківка","r":{"Крок":[9.2,23.0],"Гонор":[9.5,24.0]}},{"yr":2025,"o":"Вінницька","p":"Гибалівка","r":{"Таллер":[8.5,24.0],"Гонор":[8.9,30.0]}},{"yr":2025,"o":"Вінницька","p":"Морозівка","r":{"Гільдія":[9.2,24.0],"Тюдор":[10.5,24.5],"Онікс":[10.1,25.0],"Сапфір":[9.5,25.0],"Орлан":[10.3,25.0]}},{"yr":2025,"o":"Вінницька","p":"Клекотина (2)","r":{"Гонор":[9.5,24.0],"Трістан":[8.5,20]}},{"yr":2025,"o":"Вінницька","p":"Біляни","r":{"Крок":[8.3,18.2]}},{"yr":2025,"o":"Волинська","p":"Баїв","r":{"Юніті":[7.11,29.3],"Епос":[7.0,31.2],"Гільдія":[8.0,31.1],"Домен":[8.04,33.0],"Сапфір":[8.73,25.6],"Крок":[8.51,27.1]}},{"yr":2025,"o":"Волинська","p":"Селець","r":{"Юніті":[7.75,31.9],"Епос":[7.86,32.4],"Гільдія":[8.05,33.4],"Ефес":[7.97,33.0],"Тюдор":[7.98,33.1],"Домен":[8.32,31.9],"Онікс":[8.03,32.0],"Таллер":[8.19,32.5],"Сапфір":[7.63,32.6],"Крок":[8.06,33.1]}},{"yr":2025,"o":"Волинська","p":"Ратне","r":{"Епос":[11.08,27.1],"Ефес":[11.14,28.7],"Тюдор":[11.0,27.8],"Домен":[11.69,25.9],"Онікс":[10.8,27.1]}},{"yr":2025,"o":"Волинська","p":"Кроватка","r":{"Домен":[8.52,24.5],"Крок":[6.27,26.1]}},{"yr":2025,"o":"Волинська","p":"Буяни","r":{"Юніті":[8.4,33.2],"Епос":[9.59,35.7],"Гільдія":[9.57,36.4],"Ефес":[9.5,38.3],"Тюдор":[9.3,40.0],"Домен":[9.9,36.5]}},{"yr":2025,"o":"Волинська","p":"Городище","r":{"Домен":[10.44,37.4],"Крок":[9.62,34.2],"Прайм":[9.32,35.1]}},{"yr":2025,"o":"Дніпропетровська","p":"Новоіванівське","r":{"Епос":[3.6,17.0],"Гільдія":[3.6,17.0],"Ефес":[3.57,16.8],"Тюдор":[3.58,16.5],"Домен":[3.59,17.0],"Онікс":[3.47,17.0],"Таллер":[3.4,16.8],"Сапфір":[3.3,16.7],"Крок":[3.58,18.0],"Форсаж":[3.7,16.0],"Орлан":[3.55,17.2],"Гонор":[3.55,16.3],"Хаммер":[1.5,15.8]}},{"yr":2025,"o":"Дніпропетровська","p":"Петриківка","r":{"Трістан":[3.3,19]}},{"yr":2025,"o":"Київська","p":"Півці","r":{"Тюдор":[9.9,25.0],"Домен":[9.4,21.0],"Онікс":[10.0,20.0],"Таллер":[9.1,24.0],"Сапфір":[9.3,23.5],"Крок":[9.9,22.0],"Форсаж":[10.0,22.0],"Орлан":[9.6,22.0],"Гонор":[9.8,21.0]}},{"yr":2025,"o":"Кіровоградська","p":"Іванківці","r":{"Епос":[9.9,19.0],"Ефес":[10.4,19.7],"Домен":[10.8,19.5],"Онікс":[10.9,19.6],"Таллер":[10.2,19.4],"Сапфір":[10.1,20.7],"Крок":[10.1,18.9],"Форсаж":[11.1,19.4],"Орлан":[11.6,19.5],"Гонор":[9.9,19.0],"Хаммер":[10.9,19.8]}},{"yr":2025,"o":"Кіровоградська","p":"Новоукраїнка","r":{"Епос":[5.0,15.6],"Ефес":[5.9,17.0],"Тюдор":[5.6,17.6],"Домен":[5.5,15.2],"Онікс":[5.8,15.5],"Таллер":[5.8,18.0],"Сапфір":[4.7,16.5],"Крок":[5.2,19.0],"Форсаж":[5.4,17.7],"Орлан":[4.9,18.0]}},{"yr":2025,"o":"Кіровоградська","p":"Павлівка","r":{"Форсаж":[6.2,20.3]}},{"yr":2025,"o":"Кіровоградська","p":"Світловодськ","r":{"Сапфір":[5.8,null],"Форсаж":[4.5,null]}},{"yr":2025,"o":"Львівська","p":"Первятичі","r":{"Домен":[15.22,30.4],"Крок":[14.89,33.2],"Форсаж":[15.1,32.8]}},{"yr":2025,"o":"Полтавська","p":"Оржиця","r":{"Епос":[10.6,17.8],"Гільдія":[10.93,19.7],"Ефес":[8.88,19.6],"Тюдор":[9.64,16.5],"Домен":[8.8,18.6],"Онікс":[10.4,21.0],"Таллер":[11.0,19.0],"Сапфір":[10.66,20.2],"Крок":[10.53,20.4],"Форсаж":[11.53,19.0],"Орлан":[10.33,24.0],"Гонор":[8.53,19.5],"Хаммер":[9.33,20.2],"Куш":[9.6,24.0]}},{"yr":2025,"o":"Полтавська","p":"Дрижина Гребля","r":{"Сапфір":[3.8,18.2],"Орлан":[3.6,19.8],"Трістан":[3.7,17]}},{"yr":2025,"o":"Полтавська","p":"Кременчук","r":{"Тюдор":[8.5,20.0],"Форсаж":[8.3,20.0],"Орлан":[6.8,20.0],"Гонор":[7.0,20.0],"Хаммер":[8.9,20.0]}},{"yr":2025,"o":"Полтавська","p":"Кременчуцький р-н","r":{"Тюдор":[1.7,17.0],"Онікс":[1.8,17.0],"Сапфір":[1.7,17.0]}},{"yr":2025,"o":"Полтавська","p":"Дамаска","r":{"Онікс":[3.78,20.0],"Таллер":[3.8,21.0],"Сапфір":[4.2,19.5],"Крок":[4.2,20.6],"Форсаж":[4.2,24.0],"Орлан":[3.5,20.7],"Гонор":[3.8,21.0],"Хаммер":[3.6,24.0]}},{"yr":2025,"o":"Полтавська","p":"Нові Санжари","r":{"Тюдор":[3.0,13.8],"Онікс":[3.3,14.5],"Сапфір":[3.0,14.0],"Крок":[2.2,16.0],"Прайм":[3.05,14.3],"Трістан":[3.47,15.2]}},{"yr":2025,"o":"Полтавська","p":"Карлівка","r":{"Сапфір":[3.9,14.0]}},{"yr":2025,"o":"Полтавська","p":"Кобелячок","r":{"Гільдія":[6.6,17.4],"Тюдор":[7.3,16.8],"Онікс":[7.3,16.0],"Таллер":[6.2,16.6],"Сапфір":[6.5,17.3],"Крок":[6.3,18.5],"Форсаж":[7.3,17.3],"Орлан":[6.5,18.0]}},{"yr":2025,"o":"Полтавська","p":"Котельва","r":{"Гільдія":[7.4,19.7],"Ефес":[7.3,21.0],"Тюдор":[8.4,22.6],"Сапфір":[7.5,20.4],"Крок":[4.5,20.8],"Форсаж":[6.7,22.3],"Орлан":[6.8,22.1],"Гонор":[7.1,22.7],"Хаммер":[7.9,22.9],"Куш":[5.7,24.3]}},{"yr":2025,"o":"Полтавська","p":"Котельва (2)","r":{"Гільдія":[5.4,19.8],"Ефес":[5.0,22.0],"Тюдор":[6.1,21.9],"Онікс":[5.3,22.0],"Таллер":[6.1,22.4],"Сапфір":[5.8,20.8],"Крок":[4.0,22.0],"Форсаж":[5.9,22.1],"Орлан":[5.8,22.3],"Гонор":[6.0,22.4],"Хаммер":[5.7,23.0],"Куш":[5.6,24.8]}},{"yr":2025,"o":"Полтавська","p":"Денисівка","r":{"Епос":[5.4,17.6],"Гільдія":[6.2,17.7],"Ефес":[5.0,17.3],"Тюдор":[6.8,18.1],"Домен":[4.7,17.3],"Онікс":[5.8,18.2],"Таллер":[5.1,18.0],"Сапфір":[5.5,18.8],"Крок":[5.8,19.5],"Форсаж":[6.0,18.1],"Орлан":[5.3,19.2]}},{"yr":2025,"o":"Полтавська","p":"Бутенки","r":{"Епос":[3.0,15.3],"Гільдія":[3.2,15.9],"Ефес":[3.4,15.7],"Тюдор":[3.6,15.9],"Домен":[3.7,15.2],"Таллер":[2.9,15.6],"Сапфір":[3.9,18.9],"Крок":[3.5,15.2],"Форсаж":[3.6,15.1],"Орлан":[3.3,14.5],"Гонор":[3.8,21.0],"Хаммер":[3.2,21.6],"Куш":[3.6,23.6]}},{"yr":2025,"o":"Полтавська","p":"Григоро-Бригадирівка","r":{"Гільдія":[6.2,17.3],"Тюдор":[7.6,17.8],"Домен":[7.0,17.2],"Онікс":[6.9,18.0],"Таллер":[7.7,17.8],"Сапфір":[7.8,18.1],"Крок":[6.1,19.0],"Форсаж":[7.6,18.8],"Орлан":[7.0,18.2],"Гонор":[7.4,19.0],"Хаммер":[6.9,19.7]}},{"yr":2025,"o":"Полтавська","p":"Жуки","r":{"Гільдія":[6.2,15.4],"Тюдор":[6.7,15.8],"Домен":[3.9,15.7],"Онікс":[3.8,16.2],"Таллер":[3.6,16.4],"Сапфір":[4.0,17.1],"Крок":[4.2,16.6],"Форсаж":[4.5,16.3],"Орлан":[3.5,17.2],"Гонор":[3.9,17.9],"Хаммер":[4.2,18.6]}},{"yr":2025,"o":"Полтавська","p":"Полтава","r":{"Епос":[3.4,18.6],"Гільдія":[3.8,17.0],"Ефес":[3.0,18.3],"Тюдор":[4.4,18.5],"Домен":[3.3,18.4],"Онікс":[3.0,19.4],"Таллер":[3.3,19.0],"Сапфір":[4.3,19.6],"Крок":[3.6,19.4],"Форсаж":[3.3,20.1],"Орлан":[2.8,21.0]}},{"yr":2025,"o":"Рівненська","p":"Млинів","r":{"Юніті":[10.11,28.4],"Домен":[11.09,26.4],"Таллер":[11.45,26.6],"Сапфір":[10.0,26.4],"Крок":[9.64,26.2],"Прайм":[10.74,26.9]}},{"yr":2025,"o":"Сумська","p":"Охтирка","r":{"Домен":[3.3,18.4],"Сапфір":[4.3,17.2],"Орлан":[4.0,19.0],"Трістан":[4.4,17.3]}},{"yr":2025,"o":"Сумська","p":"Ромни (р-н)","r":{"Гільдія":[6.4,23.0],"Тюдор":[7.4,22.6],"Онікс":[6.8,24.0],"Таллер":[7.6,23.0],"Сапфір":[7.8,22.0],"Крок":[7.4,22.0],"Форсаж":[7.2,21.6],"Орлан":[6.9,21.8]}},{"yr":2025,"o":"Тернопільська","p":"Скорики","r":{"Таллер":[10.2,31.0],"Сапфір":[9.8,30.0],"Крок":[10.0,31.0],"Форсаж":[11.5,33.0],"Орлан":[10.0,31.0],"Гонор":[5.8,32.0]}},{"yr":2025,"o":"Харківська","p":"Михайлівка","r":{"Гільдія":[3.6,16.2],"Ефес":[3.3,16.8],"Тюдор":[4.8,17.0],"Домен":[4.0,17.1],"Онікс":[3.6,18.2],"Таллер":[4.4,17.4],"Сапфір":[4.5,17.6],"Крок":[4.4,18.3],"Форсаж":[4.9,18.6],"Орлан":[4.7,19.0],"Гонор":[5.1,19.2],"Хаммер":[4.2,19.6]}},{"yr":2025,"o":"Харківська","p":"Базаліївка","r":{"Гільдія":[3.0,21.0],"Ефес":[3.8,21.5],"Тюдор":[2.7,22.7],"Домен":[2.5,21.5],"Таллер":[3.3,22.6],"Сапфір":[4.6,21.4],"Крок":[2.8,20.5],"Форсаж":[2.8,24.4],"Орлан":[3.0,23.7],"Гонор":[3.3,23.6],"Хаммер":[3.8,24.0]}},{"yr":2025,"o":"Харківська","p":"Сніжків","r":{"Епос":[3.6,19.0],"Гільдія":[3.8,19.2],"Ефес":[3.8,19.3],"Тюдор":[4.2,19.8],"Домен":[3.6,19.8],"Онікс":[3.9,20.4],"Таллер":[4.4,19.9],"Сапфір":[4.6,19.8],"Крок":[3.9,20.1],"Форсаж":[4.0,21.0],"Орлан":[3.6,21.3],"Гонор":[4.3,22.0],"Хаммер":[3.6,22.2]}},{"yr":2025,"o":"Харківська","p":"Пархомівка","r":{"Сапфір":[7.8,17.0],"Орлан":[8.2,19.0],"Гонор":[8.8,19.4]}},{"yr":2025,"o":"Черкаська","p":"Умань","r":{"Епос":[8.2,18.0],"Гільдія":[8.1,18.0],"Ефес":[8.5,18.2],"Тюдор":[8.6,18.3],"Онікс":[8.5,19.0],"Таллер":[8.7,18.6],"Сапфір":[8.6,18.5],"Форсаж":[9.2,19.0],"Орлан":[8.7,19.3],"Гонор":[9.1,19.4],"Хаммер":[9.3,21.0]}},{"yr":2025,"o":"Чернівецька","p":"Мамалига","r":{"Онікс":[8.0,18.0],"Сапфір":[11.0,20.0],"Форсаж":[12.0,22.0]}},{"yr":2026,"o":"Вінницька","p":"Клекотина","d":"78","s":"27.04","pr":"оз. пшениця","r":{"Трафік":[8.5,19.5],"Домен":[8.0,19.4],"Онікс":[10.2,19.0],"Форсаж":[9.2,20.5],"Хаммер":[9.0,25.5]}},{"yr":2026,"o":"Вінницька","p":"Хоменки","d":"65","s":"25.04","pr":"ріпак","r":{"Траян":[9.91,23.8],"Тюдор":[10.54,26.9],"Таллер":[10.23,25.7],"Форсаж":[11.0,27.5],"Хаммер":[10.4,32.0]}},{"yr":2026,"o":"Вінницька","p":"Гибалівка","d":"72","s":"03.05","pr":"соняшник","r":{"Траян":[11.0,18.0],"Трафік":[10.8,18.2],"Домен":[9.1,18.1],"Тюдор":[9.5,20.0],"Форсаж":[10.0,23.0],"Хаммер":[10.6,26.0]}},{"yr":2026,"o":"Вінницька","p":"Ольгопіль","d":"60","s":"15.04","pr":"оз. пшениця","r":{"Трафік":[5.94,15.7],"Домен":[5.5,15.5],"Тріод":[5.92,21.1],"Форсаж":[6.15,16.1],"Хаммер":[6.23,18.6]}},{"yr":2026,"o":"Вінницька","p":"Мітлинці","d":"72","s":"02.05","pr":"соняшник","r":{"Форсаж":[8.7,15.2],"Трістан":[7.7,14.8]}},{"yr":2026,"o":"Волинська","p":"Несвіч","d":"","s":"","pr":"","r":{"Траян":[5.55,26.0],"Трафік":[4.95,28.0],"Домен":[6.18,27.0],"Тюдор":[5.45,32.0],"Онікс":[5.68,28.8],"Таллер":[5.99,28.7]}},{"yr":2026,"o":"Полтавська","p":"Кременчук","d":"","s":"","pr":"","r":{"Траян":[7.14,16.1],"Трафік":[7.0,15.7],"Тюдор":[6.24,16.5],"Онікс":[6.62,16.1],"Таллер":[5.99,16.5],"Сапфір":[6.68,16.2],"Крок":[7.17,16.2],"Форсаж":[6.527,16.4],"Орлан":[6.052,17.2],"Гонор":[5.888,15.6],"Хаммер":[6.578,17.5]}},{"yr":2026,"o":"Рівненська","p":"Здовбиця","d":"88","s":"26.04","pr":"соняшник","r":{"Траян":[3.56,23.4],"Трафік":[4.8,27.8],"Тюдор":[5.84,25.2],"Онікс":[7.86,21.1],"Таллер":[5.52,22.2]}},{"yr":2026,"o":"Тернопільська","p":"Настасів","d":"","s":"","pr":"","r":{"Епос":[7.7,null],"Гільдія":[8.1,null],"Траян":[8.14,null],"Трафік":[8.12,null],"Домен":[7.86,null],"Тюдор":[8.52,null],"Онікс":[8.27,null],"Таллер":[8.12,null],"Сапфір":[7.85,null],"Крок":[7.98,null],"Форсаж":[8.73,null],"Орлан":[7.36,null],"Гонор":[7.54,null],"Хаммер":[7.75,null]}}];
+const short=n=>n.replace(/^ДМС?\s+/,"");
+for(const h of H)h.short=short(h.name);
+const inCat=s=>H.find(h=>h.short===s);
+// для кожного полігону: середня врожайність і місце кожного гібрида
+for(const d of DEMO){
+  const e=Object.entries(d.r).filter(([,v])=>v[0]>0).sort((a,b)=>b[1][0]-a[1][0]);
+  d.n=e.length;d.avg=e.reduce((s,[,v])=>s+v[0],0)/(e.length||1);
+  d.rank={};e.forEach(([k],i)=>d.rank[k]=i+1);
+}
+function demoOf(h){
+  const list=DEMO.filter(d=>d.r[h.short]).map(d=>({d,y:d.r[h.short][0],m:d.r[h.short][1],rk:d.rank[h.short]}));
+  const cmp=list.filter(x=>x.d.n>=3);
+  const idx=cmp.length?cmp.reduce((s,x)=>s+x.y/x.d.avg,0)/cmp.length*100:null;
+  const ms=list.filter(x=>x.m);
+  return {list,n:list.length,avg:list.length?list.reduce((s,x)=>s+x.y,0)/list.length:null,
+    moist:ms.length?ms.reduce((s,x)=>s+x.m,0)/ms.length:null,idx,ncmp:cmp.length,top3:cmp.filter(x=>x.rk<=3).length};
+}
+for(const h of H)h.demo=demoOf(h);
+const fmtIdx=v=>v==null?"—":(v>=100?"+":"")+(v-100).toFixed(0)+"%";
 const byName=n=>H.find(h=>h.name===n);
 
 // ---------- Типи робіт у щоденнику ----------
@@ -219,18 +249,19 @@ const GRPS=[["all","Усі"],["ранньостиглий","Ранні"],["се�
 // ---------- Каталог ----------
 function catalog(){
   let list=H.filter(h=>(ui.grp==="all"||h.grp===ui.grp)&&h.name.toLowerCase().includes(ui.q.toLowerCase()));
-  list.sort(ui.sort==="pot"?(a,b)=>b.pot-a.pot:ui.sort==="dry"?(a,b)=>(b.res[0]||0)-(a.res[0]||0)||a.fao-b.fao:(a,b)=>a.fao-b.fao);
+  list.sort(ui.sort==="demo"?(a,b)=>(b.demo.idx??-1)-(a.demo.idx??-1):ui.sort==="pot"?(a,b)=>b.pot-a.pot:ui.sort==="dry"?(a,b)=>(b.res[0]||0)-(a.res[0]||0)||a.fao-b.fao:(a,b)=>a.fao-b.fao);
   app.innerHTML=`
   <div class="bar"><input class="search" id="q" type="search" placeholder="Пошук гібрида" value="${esc(ui.q)}" aria-label="Пошук гібрида"></div>
   <div class="chips" role="group" aria-label="Група стиглості">${GRPS.map(([k,n])=>`<button class="chip" data-grp="${k}" aria-pressed="${ui.grp===k}">${n}</button>`).join("")}</div>
   <div class="lbl">Моя зона — для густоти посіву</div>
   <div class="chips" role="group" aria-label="Зона">${ZONES.map((z,i)=>`<button class="chip sm" data-zone="${i}" aria-pressed="${ui.zone===i}">${z}</button>`).join("")}
    <span style="flex:none;width:8px"></span>
-   ${[["fao","За ФАО"],["pot","За потенціалом"],["dry","Посухостійкі"]].map(([k,n])=>`<button class="chip sm" data-sort="${k}" aria-pressed="${ui.sort===k}">${n}</button>`).join("")}</div>
+   ${[["fao","За ФАО"],["pot","За потенціалом"],["demo","Кращі на полігонах"],["dry","Посухостійкі"]].map(([k,n])=>`<button class="chip sm" data-sort="${k}" aria-pressed="${ui.sort===k}">${n}</button>`).join("")}</div>
   <div class="list">${list.map(h=>`<button class="card hy" data-h="${h.id}">
     <span class="fao"><b>${h.fao}</b><small>ФАО</small></span>
     <span><h3>${esc(h.name)}${h.tag?`<span class="tag ${h.tag.startsWith("Нов")?"n":""}">${esc(h.tag)}</span>`:""}</h3>
-    <span class="sub">${esc(h.grp)} · ${esc(ZONES[ui.zone])}: ${esc(h.dens[ui.zone]||"—")} тис./га</span></span>
+    <span class="sub">${esc(h.grp)} · ${esc(ZONES[ui.zone])}: ${esc(h.dens[ui.zone]||"—")} тис./га</span>
+    ${h.demo.n?`<span class="dm">Полігони: ${h.demo.n}, ${fmtIdx(h.demo.idx)} до середнього</span>`:""}</span>
     <span class="pot"><b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small></span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>
   <p class="note">Дані з каталогу гібридів 2025. Перед використанням звірте з офіційним каталогом.</p>`;
   const q=$("#q");q.oninput=()=>{ui.q=q.value;const p=q.selectionStart;catalog();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
@@ -257,6 +288,16 @@ function hybrid(h){
     <span>Холодостійкість: ${LET[h.cold]||"—"}</span><span>Стартовий ріст: ${LET[h.start]||"—"}</span><span>Вологовіддача: ${LET[h.dry]||"—"}</span></div>
   <h4>Урожайність у випробуваннях, т/га</h4>
   <div class="res">${[...h.trials].sort((a,b)=>b.y-a.y).map(t=>`<div class="row t"><span>${esc(t.p)}</span><span class="track"><i style="width:${t.y/maxT*100}%"></i></span><b>${t.y}</b></div>`).join("")}</div>
+  <h4>Демо-полігони 2025–2026</h4>
+  ${h.demo.n?`<div class="dsum">
+    <div class="kpi"><b>${fmtIdx(h.demo.idx)}</b><span>до середнього на полігоні</span></div>
+    <div class="kpi"><b>${h.demo.top3} з ${h.demo.ncmp}</b><span>разів у трійці кращих</span></div>
+    <div class="kpi"><b>${h.demo.moist?h.demo.moist.toFixed(1)+"%":"—"}</b><span>сер. вологість зерна</span></div></div>
+    <div class="list">${[...h.demo.list].sort((a,b)=>b.d.yr-a.d.yr||b.y-a.y).map(x=>`<button class="card fl" data-site="${DEMO.indexOf(x.d)}">
+      <span><h3 style="font-size:16px">${esc(x.d.p)}</h3><span class="sub">${x.d.yr} · ${esc(x.d.o)} обл.${x.m?" · волога "+x.m+"%":""}</span></span>
+      <span class="pot"><b style="font-size:20px">${x.y}</b><small>т/га ${x.d.n>=3?`<span class="place ${x.rk===1?"g":""}">${x.rk}/${x.d.n}</span>`:""}</small></span></button>`).join("")}</div>
+    <p class="note">Місце — серед усіх гібридів на тому ж полігоні. «До середнього» — наскільки врожай вищий чи нижчий за середній по полігону (лише полігони з 3+ гібридами).</p>`
+  :`<p class="note">Цього гібрида не було на демо-полігонах 2025–2026.</p>`}
   <h4>Мої поля з цим гібридом</h4>
   ${mine.length?`<div class="list">${mine.map(o=>opHTML(o,true)).join("")}</div>`:`<p class="note">Ще не сіяли. Додайте посів у щоденник.</p>`}
   <div class="acts"><button class="btn" data-sowh="${h.id}">Записати посів цього гібрида</button></div>`;
@@ -289,6 +330,36 @@ function field(f){
   </div>
   <div class="acts" style="margin-bottom:6px"><button class="btn alt" data-editfield="${esc(f.id)}">Змінити поле</button></div>
   ${grouped(ops,false)}`;
+}
+
+// ---------- Полігони ----------
+ui.dyr="all";ui.dob="all";ui.site=null;
+function siteHTML(d,full){
+  const e=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0]);
+  const mx=Math.max(...e.map(([,v])=>v[0]));
+  const meta=[d.yr,d.o+" обл.",d.d&&"густота "+d.d+" тис./га",d.s&&"посів "+d.s,d.pr&&"попередник: "+d.pr].filter(Boolean).join(" · ");
+  return `<h3>${esc(d.p)}</h3><span class="sub">${esc(meta)}</span>
+  ${e.map(([k,[y,m]])=>{const c=inCat(k);return `<div class="row d ${c?"":"o"} ${ui.hyb&&byId(ui.hyb)?.short===k?"me":""}"><span>${esc(k)}</span><span class="track"><i style="width:${y/mx*100}%"></i></span><b>${y}${m?" · "+m+"%":""}</b></div>`}).join("")}
+  <span class="sub">Середнє: ${d.avg.toFixed(2)} т/га. Сірим — гібриди, яких немає в каталозі 2025.</span>`;
+}
+function demo(){
+  if(ui.site!=null){const d=DEMO[ui.site];app.innerHTML=`<button class="back" data-back>← Полігони</button><div class="card site" style="cursor:default">${siteHTML(d)}</div>`;return}
+  const obls=[...new Set(DEMO.map(d=>d.o))].sort();
+  const list=DEMO.filter(d=>(ui.dyr==="all"||d.yr===+ui.dyr)&&(ui.dob==="all"||d.o===ui.dob)).sort((a,b)=>b.yr-a.yr||a.o.localeCompare(b.o));
+  // зведення: індекс гібридів у вибірці
+  const agg={};for(const d of list)if(d.n>=3)for(const [k,[y]] of Object.entries(d.r)){(agg[k]=agg[k]||[]).push(y/d.avg*100)}
+  const top=Object.entries(agg).filter(([,a])=>a.length>=3).map(([k,a])=>[k,a.reduce((s,v)=>s+v,0)/a.length,a.length]).sort((a,b)=>b[1]-a[1]);
+  app.innerHTML=`
+  <div class="chips" role="group" aria-label="Рік">${[["all","Усі роки"],["2026","2026"],["2025","2025"]].map(([k,n])=>`<button class="chip" data-dyr="${k}" aria-pressed="${String(ui.dyr)===k}">${n}</button>`).join("")}</div>
+  <div class="bar"><select class="search" id="dob" aria-label="Область"><option value="all">Усі області</option>${obls.map(o=>`<option ${o===ui.dob?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
+  ${top.length?`<div class="card site" style="cursor:default"><h3>Рейтинг гібридів</h3><span class="sub">Урожай відносно середнього на полігоні, ${list.length} полігонів у вибірці (гібриди, що були на 3+ полігонах)</span>
+   ${top.map(([k,v,n])=>`<div class="row d ${inCat(k)?"":"o"}"><span>${esc(k)}</span><span class="track"><i style="width:${Math.max(0,Math.min(100,(v-80)/40*100))}%"></i></span><b>${fmtIdx(v)} · ${n}</b></div>`).join("")}
+   <span class="sub">Шкала від −20% до +20%. Число після відсотка — кількість полігонів.</span></div>`:""}
+  <h4>Полігони (${list.length})</h4>
+  <div class="list">${list.map(d=>{const b=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0])[0];return `<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} гібр. · сер. ${d.avg.toFixed(1)} т/га</span></span>
+   <span class="pot"><b style="font-size:16px">${esc(b[0])}</b><small>кращий, ${b[1][0]} т/га</small></span></button>`}).join("")}</div>
+  <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>`;
+  const s=$("#dob");s.onchange=()=>{ui.dob=s.value;demo()};
 }
 
 // ---------- Щоденник ----------
@@ -359,18 +430,19 @@ function fieldForm(f){
 }
 
 // ---------- Маршрути ----------
-const TITLES={catalog:["Каталог гібридів","27 гібридів кукурудзи з каталогу 2025: ФАО, потенціал, стійкість, густота"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"]};
+const TITLES={catalog:["Каталог гібридів","27 гібридів кукурудзи з каталогу 2025: ФАО, потенціал, стійкість, густота"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Демо-полігони","Урожайність і вологість гібридів на полях 2025–2026 років"]};
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"catalog"}
 function route(){
   const t=tab();
   document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.t===t?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   $("#ttl").textContent=TITLES[t][0];$("#sub").textContent=TITLES[t][1];
-  fab.hidden=t==="catalog"&&!ui.hyb;
+  fab.hidden=(t==="catalog"&&!ui.hyb)||t==="demo";
   if(t==="catalog")ui.hyb?hybrid(byId(ui.hyb)):catalog();
   else if(t==="fields"){const f=ui.field&&fieldOf(ui.field);f?field(f):(ui.field=null,fields())}
+  else if(t==="demo")demo();
   else log();
 }
-addEventListener("hashchange",()=>{ui.hyb=null;ui.field=null;route();scrollTo(0,0)});
+addEventListener("hashchange",()=>{ui.hyb=null;ui.field=null;ui.site=null;route();scrollTo(0,0)});
 
 app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
@@ -379,7 +451,9 @@ app.addEventListener("click",e=>{
   else if(b=g("data-zone")){ui.zone=+b.dataset.zone;try{localStorage.setItem("agro-zone",ui.zone)}catch(x){}catalog()}
   else if(b=g("data-sort")){ui.sort=b.dataset.sort;catalog()}
   else if(b=g("data-h")){ui.hyb=b.dataset.h;route();scrollTo(0,0)}
-  else if(g("data-back")){ui.hyb=null;ui.field=null;route()}
+  else if(g("data-back")){if(ui.site!=null&&tab()==="demo"){ui.site=null}else{ui.hyb=null;ui.field=null}route()}
+  else if(b=g("data-site")){if(tab()==="demo"){ui.site=+b.dataset.site;demo();scrollTo(0,0)}else{const d=DEMO[+b.dataset.site];b.outerHTML=`<div class="card site" style="cursor:default">${siteHTML(d)}</div>`}}
+  else if(b=g("data-dyr")){ui.dyr=b.dataset.dyr;demo()}
   else if(b=g("data-sowh")){opForm(null,{type:"sow",hybrid:byId(b.dataset.sowh).name})}
   else if(b=g("data-op")){const o=S.ops.find(x=>x.id===b.dataset.op);if(o)opForm(o)}
   else if(b=g("data-f")){ui.field=b.dataset.f;route();scrollTo(0,0)}
