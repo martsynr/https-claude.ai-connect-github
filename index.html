@@ -140,6 +140,16 @@ textarea{height:80px;padding:10px 12px}
 .satpt{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(0,0,0,.55)}
 .satcap{display:block;margin-top:4px}
 .satleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:4px}.satleg i{flex:0 0 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,#a6805c,#d6c496,#b5d68c,#5fa651,#185224)}
+.satc h4{margin:0}.satc .fl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.satimg.fld{position:relative;overflow:hidden;border-radius:12px;max-width:none;margin-top:10px;background:var(--line)}.satimg.fld img{display:block;width:100%;height:100%}.satimg.fld svg{position:absolute;inset:0;width:100%;height:100%}
+.satimg.fld polygon{fill:none;stroke:#f3b81c;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-width:2.5px}
+.pxl{image-rendering:pixelated}
+.mapov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg)}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+#lmap{flex:1;min-height:0;background:#1b2a1e}
+.mapfoot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px}
+.mapfoot .acts{display:flex;gap:6px;flex-wrap:wrap}
+.mvx{width:20px;height:20px;border-radius:50%;background:#f3b81c;border:3px solid #fff;box-shadow:0 0 0 1px #0008}
 .ndvi{display:block;width:100%;height:auto;margin:6px 0 2px;overflow:visible}
 .ndvi text{font-size:10px;fill:var(--mut)}.ndvi .g{stroke:var(--line);stroke-width:1}.ndvi .b{stroke:var(--mut);stroke-width:1}
 .ndvi .l{fill:none;stroke:light-dark(#2f7a35,#79bb66);stroke-width:2;stroke-linejoin:round}.ndvi circle{fill:light-dark(#2f7a35,#79bb66);stroke:var(--card);stroke-width:1.5}
@@ -603,6 +613,7 @@ function field(f){
     <div class="kpi"><b>${harv.length?esc(harv[harv.length-1].yield):"—"}</b><span>т/га урожай</span></div>
   </div>
   <div class="acts" style="margin-bottom:6px"><button class="btn alt" data-editfield="${esc(f.id)}">Змінити поле</button></div>
+  ${satField(f)}
   ${(()=>{const ob=oblBy(f.obl)?f.obl:OBL.find(x=>(f.place||"").startsWith(x[0]))?.[0];
     if(!ob)return `<p class="note">Вкажіть область поля, щоб бачити погоду сезону.</p>`;
     const sw=ops.filter(x=>x.type==="sow").map(x=>x.date.slice(0,4)).sort().pop()||String(new Date().getFullYear());
@@ -635,22 +646,25 @@ function satSwap(b){ // перемикаємо лише цей блок, без 
   if(b.dataset.satk)ui.satK=b.dataset.satk;else ui.satI=+b.dataset.sati;
   const t=document.createElement("div");const [p,yr]=box.dataset.satkey.split("|");t.innerHTML=satHTML({p,yr});box.replaceWith(t.querySelector(".sat"));
 }
-function ndviHTML(d){
-  const a=NDVI[d.p+"|"+d.yr];if(!a||a.length<4)return "";
+function ndviChart(a,yr,sub){
   const W=320,H=120,x0=60,x1=300,X=t=>((t-x0)/(x1-x0)*W),Y=v=>H-Math.max(0,Math.min(1,v))*H;
   // згладжування: медіана з 3 сусідніх знімків
   const sm=a.map((p,i)=>{const w=a.slice(Math.max(0,i-1),i+2).map(q=>q[1]).sort((m,n)=>m-n);return [p[0],w[Math.floor(w.length/2)]]});
-  const su=sm.filter(p=>p[0]>=152&&p[0]<=273),pk=(su.length?su:sm).reduce((m,p)=>p[1]>m[1]?p:m,(su.length?su:sm)[0]),ds=t=>{const z=new Date(d.yr,0,t);return z.getDate()+" "+["січ","лют","бер","квіт","трав","черв","лип","серп","вер","жовт","лист","груд"][z.getMonth()]};
+  const su=sm.filter(p=>p[0]>=152&&p[0]<=273),pk=(su.length?su:sm).reduce((m,p)=>p[1]>m[1]?p:m,(su.length?su:sm)[0]),ds=t=>{const z=new Date(yr,0,t);return z.getDate()+" "+["січ","лют","бер","квіт","трав","черв","лип","серп","вер","жовт","лист","груд"][z.getMonth()]};
   const mons=[[60,"бер"],[91,"квіт"],[121,"трав"],[152,"черв"],[182,"лип"],[213,"серп"],[244,"вер"],[274,"жовт"]];
-  return `<h4 style="margin:12px 0 2px">Супутниковий індекс NDVI</h4>
-  <span class="sub">Sentinel-2, 10 м, у точці поля · ${a.length} безхмарних знімків · максимум у червні–вересні ${pk[1].toFixed(2)} (${ds(pk[0])})</span>
-  <svg class="ndvi" viewBox="-28 -6 ${W+34} ${H+24}" role="img" aria-label="NDVI за сезон ${d.yr}, пік ${pk[1].toFixed(2)}">
+  return `<span class="sub">${sub} · ${su.length?"максимум у червні–вересні":"максимум"} ${pk[1].toFixed(2)} (${ds(pk[0])})</span>
+  <svg class="ndvi" viewBox="-28 -6 ${W+34} ${H+24}" role="img" aria-label="NDVI за сезон ${yr}, максимум ${pk[1].toFixed(2)}">
     ${[0.2,0.4,0.6,0.8].map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="-6" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join("")}
     <line x1="0" x2="${W}" y1="${H}" y2="${H}" class="b"/>
     ${mons.map(([t,m])=>`<text x="${X(t)}" y="${H+16}">${m}</text>`).join("")}
     <polyline points="${sm.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}" class="l"/>
     ${a.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3"><title>${ds(p[0])}: ${p[1].toFixed(2)}</title></circle>`).join("")}
-  </svg>
+  </svg>`;
+}
+function ndviHTML(d){
+  const a=NDVI[d.p+"|"+d.yr];if(!a||a.length<4)return "";
+  return `<h4 style="margin:12px 0 2px">Супутниковий індекс NDVI</h4>
+  ${ndviChart(a,d.yr,`Sentinel-2, 10 м, у точці поля · ${a.length} безхмарних знімків`)}
   <p class="note">NDVI показує, наскільки густа й зелена рослинність: голий ґрунт ~0,1–0,2, добрий посів кукурудзи в липні — 0,7–0,85. Точки — окремі знімки, лінія — згладжена крива.</p>`;
 }
 function siteHTML(d,full){
@@ -828,6 +842,188 @@ function fieldForm(f){
   dlg.showModal();
 }
 
+// ---------- Поле на супутниковій мапі і NDVI поля (Sentinel-2 прямо з телефона) ----------
+const NET=!/claude\.ai$|claudeusercontent/.test(location.hostname);
+const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
+const loadCSS=href=>{if(!document.querySelector(`link[href="${href}"]`))document.head.insertAdjacentHTML("beforeend",`<link rel="stylesheet" href="${href}">`)};
+const geoOf=f=>f&&f.geo?f.geo.split(";").map(p=>p.split(",").map(Number)):null;
+function geoArea(g){ // площа в га: локальна проєкція в метри + формула Гаусса
+  const la=g.reduce((s,p)=>s+p[0],0)/g.length,kx=111320*Math.cos(la*Math.PI/180),ky=110540;let s=0;
+  for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length];s+=a[1]*kx*b[0]*ky-b[1]*kx*a[0]*ky}
+  return Math.abs(s)/2/1e4;
+}
+function pip(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+// UTM (WGS84, північна півкуля) і квадрат MGRS — за ним шукаємо плитку Sentinel-2
+function utm(lat,lon,zone){
+  const a=6378137,f=1/298.257223563,k0=.9996,e2=f*(2-f),ep=e2/(1-e2),r=Math.PI/180,p=lat*r,l=lon*r,l0=((zone-1)*6-177)*r;
+  const s=Math.sin(p),c=Math.cos(p),N=a/Math.sqrt(1-e2*s*s),T=Math.tan(p)**2,C=ep*c*c,A=c*(l-l0);
+  const M=a*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-35*e2**3/3072*Math.sin(6*p));
+  return [k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep)*A**5/120)+5e5,
+          k0*(M+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720))];
+}
+function mgrsTile(lat,lon){
+  const z=Math.floor((lon+180)/6)+1,[e,n]=utm(lat,lon,z);
+  return {z,b:"CDEFGHJKLMNPQRSTUVWX"[Math.floor((lat+80)/8)],sq:["STUVWXYZ","ABCDEFGH","JKLMNPQR"][z%3][Math.floor(e/1e5)-1]+"ABCDEFGHJKLMNPQRSTUV"[(Math.floor(n/1e5)+(z%2?0:5))%20]};
+}
+
+// Редактор обрису: супутникова мапа, торкання — кути поля
+async function mapEdit(f){
+  const ov=document.createElement("div");ov.className="mapov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Обрис поля на мапі");
+  ov.innerHTML=`<div class="mapbar"><b>${esc(f.name)}: межі поля</b><button class="btn alt sm" data-mx>Закрити</button></div>
+  <div id="lmap"><p class="note" style="padding:16px">Завантажую мапу…</p></div>
+  <div class="mapfoot"><span id="marea">Торкайтеся кутів поля по черзі. Точки можна перетягувати.</span>
+  <div class="acts"><button class="btn alt sm" data-mundo>↶ Назад</button><button class="btn alt sm" data-mclr>Очистити</button><button class="btn alt sm" data-mgps>Де я</button><button class="btn sm" data-msave disabled>Зберегти</button></div></div>`;
+  document.body.append(ov);document.body.style.overflow="hidden";
+  const close=()=>{try{m&&m.remove()}catch(e){}ov.remove();document.body.style.overflow=""};
+  let m=null;ov.addEventListener("click",e=>{if(e.target.closest("[data-mx]"))close()});
+  try{loadCSS("vendor/leaflet-1.9.4.css");if(!window.L)await loadJS("vendor/leaflet-1.9.4.js")}
+  catch(e){$("#lmap").innerHTML=`<p class="note" style="padding:16px">Мапа не завантажилась. Перевірте інтернет.</p>`;return}
+  $("#lmap").innerHTML="";
+  m=L.map("lmap",{attributionControl:true});
+  const esri="https://server.arcgisonline.com/ArcGIS/rest/services/";
+  L.tileLayer(esri+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18,attribution:"Знімки © Esri, Maxar, Earthstar Geographics"}).addTo(m);
+  L.tileLayer(esri+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18}).addTo(m);
+  let pts=geoOf(f)||[];
+  const poly=L.polygon([],{color:"#f3b81c",weight:3,fillOpacity:.12}).addTo(m),mk=L.layerGroup().addTo(m),sv=ov.querySelector("[data-msave]"),ar=$("#marea");
+  const upd=()=>{poly.setLatLngs(pts);const ha=pts.length>2?geoArea(pts):0;sv.disabled=pts.length<3;
+    ar.textContent=pts.length<3?`Точок: ${pts.length}. Потрібно щонайменше 3 кути поля.`:`Площа за обрисом: ${ha.toFixed(1)} га · точок: ${pts.length}`};
+  const draw=()=>{mk.clearLayers();pts.forEach((p,i)=>{L.marker(p,{draggable:true,keyboard:false,icon:L.divIcon({className:"mvx",iconSize:[20,20]})}).on("drag",e=>{const q=e.target.getLatLng();pts[i]=[q.lat,q.lng];upd()}).addTo(mk)});upd()};
+  m.on("click",e=>{pts.push([e.latlng.lat,e.latlng.lng]);draw()});
+  const ob=oblBy(f.obl)||OBL.find(x=>(f.place||"").startsWith(x[0]));
+  if(pts.length)m.fitBounds(pts,{padding:[30,30]});
+  else if(LOC&&LOC.lat)m.setView([LOC.lat,LOC.lon],LOC.place?14:11);
+  else if(ob)m.setView([ob[1],ob[2]],10);else m.setView([48.6,31.3],6);
+  draw();
+  ov.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.mundo!=null){pts.pop();draw()}
+    else if(b.dataset.mclr!=null){pts=[];draw()}
+    else if(b.dataset.mgps!=null){if(!navigator.geolocation)return toast("Пристрій не дає визначити місце");ar.textContent="Визначаю місце…";
+      navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];m.setView(c,16);L.circleMarker(c,{radius:7,color:"#fff",weight:2,fillColor:"#1b64be",fillOpacity:1}).addTo(m);upd()},()=>{upd();toast("Не вдалося визначити місце")},{enableHighAccuracy:true,timeout:15000})}
+    else if(b.dataset.msave!=null){
+      const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),dy=(Math.max(...la)-Math.min(...la))*111,dx=(Math.max(...lo)-Math.min(...lo))*111*Math.cos(la[0]*Math.PI/180);
+      if(dx>8||dy>8)return toast("Поле завелике: обрис має вміщатися у 8×8 км");
+      const ha=geoArea(pts);f.geo=pts.map(p=>p[0].toFixed(6)+","+p[1].toFixed(6)).join(";");
+      if(!(+f.area>0))f.area=ha.toFixed(1);f.t=Date.now();save();close();route();toast(`Обрис збережено: ${ha.toFixed(1)} га`)}
+  });
+}
+
+// Знімки Sentinel-2 L2A з відкритого архіву AWS: читаємо лише шматок довкола поля
+const S2="https://sentinel-cogs.s3.us-west-2.amazonaws.com/";
+let SATRUN=null;
+const satYr=()=>{const n=new Date();return n.getMonth()>=3?n.getFullYear():n.getFullYear()-1};
+const satKey=(f,yr)=>"agro-sat-"+f.id+"-"+yr;
+function satGet(f,yr){try{const c=JSON.parse(localStorage.getItem(satKey(f,yr)));return c&&c.g===f.geo?c:null}catch(e){return null}}
+function satPut(f,yr,c){for(let k=0;k<3;k++){try{localStorage.setItem(satKey(f,yr),JSON.stringify(c));return}catch(e){ // місця мало — спершу викидаємо фото, потім старші NDVI-картинки
+  if(k===0)c.s.forEach(s=>delete s.ph);else c.s.slice(0,-4).forEach(s=>delete s.im)}}}
+const doyOf=d=>Math.round((Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8))-Date.UTC(+d.slice(0,4),0,0))/864e5);
+const ndviRGB=v=>{const st=[[0,166,128,92],[.2,214,196,150],[.4,181,214,140],[.6,95,166,81],[.8,24,82,36]];v=Math.max(0,Math.min(.8,v));
+  for(let i=1;i<st.length;i++)if(v<=st[i][0]){const a=st[i-1],b=st[i],t=(v-a[0])/(b[0]-a[0]);return [1,2,3].map(k=>a[k]+(b[k]-a[k])*t)}return st[4].slice(1)};
+async function pool(arr,n,fn){let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<arr.length)await fn(arr[i++])}))}
+async function s2list(t,yr){
+  const out={};
+  await pool([4,5,6,7,8,9,10],4,async mo=>{
+    const x=await (await fetch(`${S2}?list-type=2&prefix=sentinel-s2-l2a-cogs/${t.z}/${t.b}/${t.sq}/${yr}/${mo}/&delimiter=/`)).text();
+    for(const [,p] of x.matchAll(/<Prefix>([^<]*_L2A\/)<\/Prefix>/g)){const r=p.match(/_(\d{8})_(\d+)_L2A/);if(!out[r[1]]||+r[2]>out[r[1]].n)out[r[1]]={d:r[1],n:+r[2],p}}
+  });
+  return Object.values(out).sort((a,b)=>a.d.localeCompare(b.d));
+}
+async function s2win(path,bx,mg,opt){ // вікно навколо поля; mg — запас у пікселях
+  const im=await (await GeoTIFF.fromUrl(S2+path,{allowFullFile:false})).getImage(),[ox,oy]=im.getOrigin(),res=im.getResolution()[0];
+  const c0=Math.floor((bx[0]-ox)/res)-mg,c1=Math.ceil((bx[2]-ox)/res)+mg,r0=Math.floor((oy-bx[3])/res)-mg,r1=Math.ceil((oy-bx[1])/res)+mg;
+  return {a:await im.readRasters({window:[c0,r0,c1,r1],fillValue:0,...opt}),w:c1-c0,h:r1-r0,c0,r0,ox,oy,res};
+}
+function satGeom(f){
+  const g=geoOf(f),t=mgrsTile(Math.min(...g.map(p=>p[0])),Math.min(...g.map(p=>p[1]))); // за південно-західним кутом поле точно влазить у плитку
+  const P=g.map(p=>utm(p[0],p[1],t.z)),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  return {t,P,bx:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+}
+async function satRun(f,yr){
+  if(SATRUN)return;const run={k:f.id+"|"+yr,stop:false,msg:"Готую…"};SATRUN=run;ui.nsi=null;route();
+  const st=m=>{run.msg=m;const el=document.getElementById("satst");if(el)el.textContent=m},chk=()=>{if(run.stop)throw new Error("stop")};
+  let c=null;
+  try{
+    if(!window.GeoTIFF)await loadJS("vendor/geotiff-2.1.3.min.js");
+    const {t,P,bx}=satGeom(f);
+    st("Шукаю знімки сезону…");
+    const today=new Date().toISOString().slice(0,10).replace(/-/g,"");
+    const sc=(await s2list(t,yr)).filter(s=>s.d<=today);chk();
+    st(`Знайдено ${sc.length} знімків. Перевіряю хмарність…`);
+    await pool(sc,6,async s=>{try{const j=await (await fetch(S2+s.p+s.p.split("/").slice(-2,-1)[0]+".json")).json();s.cc=j.properties["eo:cloud_cover"]}catch(e){s.cc=100}});chk();
+    // по одному найчистішому знімку на кожні 2 тижні — так менше трафіку
+    const bins={};for(const s of sc){if(s.cc>60)continue;(bins[Math.floor((doyOf(s.d)-91)/14)]??=[]).push(s)}
+    const keys=Object.keys(bins).sort((a,b)=>a-b);
+    c={g:f.geo,yr,t:Date.now(),tile:t.z+t.b+t.sq,s:[],done:false};
+    let k=0;
+    for(const b of keys){k++;
+      for(const s of bins[b].sort((x,y)=>x.cc-y.cc).slice(0,3)){chk();
+        st(`Знімок ${k} з ${keys.length}: ${+s.d.slice(6)}.${s.d.slice(4,6)} — перевіряю хмари над полем…`);
+        const L2=await s2win(s.p+"SCL.tif",bx,0);let n=0,ok=0;
+        for(let j=0;j<L2.h;j++)for(let i=0;i<L2.w;i++){const x=L2.ox+(L2.c0+i+.5)*L2.res,y=L2.oy-(L2.r0+j+.5)*L2.res;if(pip(x,y,P)){n++;const v=L2.a[0][j*L2.w+i];if(v===4||v===5)ok++}}
+        if(!n){const v=L2.a[0];n=v.length;ok=v.filter(q=>q===4||q===5).length}
+        if(ok/n<.9)continue;chk();
+        st(`Знімок ${k} з ${keys.length}: ${+s.d.slice(6)}.${s.d.slice(4,6)} — рахую NDVI…`);
+        const [R,N]=await Promise.all([s2win(s.p+"B04.tif",bx,20),s2win(s.p+"B08.tif",bx,20)]);
+        const w=R.w,h=R.h,cv=document.createElement("canvas");cv.width=w;cv.height=h;
+        const cx=cv.getContext("2d"),id=cx.createImageData(w,h),vals=[];
+        if(!c.w){c.w=w;c.h=h;c.pp=P.map(([x,y])=>(((x-R.ox)/R.res-R.c0).toFixed(1)+","+((R.oy-y)/R.res-R.r0).toFixed(1))).join(" ")}
+        for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=j*w+i,r=R.a[0][q],nn=N.a[0][q];
+          const v=r+nn>0?(nn-r)/(nn+r):NaN,inn=pip(R.ox+(R.c0+i+.5)*R.res,R.oy-(R.r0+j+.5)*R.res,P);
+          if(inn&&!isNaN(v))vals.push(v);
+          const [cr,cg,cb]=isNaN(v)?[60,60,60]:ndviRGB(v),dim=inn?1:.45;id.data.set([cr*dim+40*(1-dim),cg*dim+40*(1-dim),cb*dim+40*(1-dim),255],q*4)}
+        cx.putImageData(id,0,0);if(!vals.length)continue;vals.sort((a,b)=>a-b);
+        const qn=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
+        c.s.push({d:s.d,p:s.p,m:+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(3),lo:+qn(.1).toFixed(2),hi:+qn(.9).toFixed(2),im:cv.toDataURL("image/png")});
+        satPut(f,yr,c);break;
+      }
+    }
+    c.done=true;satPut(f,yr,c);
+  }catch(e){
+    if(e.message!=="stop")toast(navigator.onLine===false?"Немає інтернету — знімки не завантажились":"Не вдалося завантажити знімки. Спробуйте пізніше");
+    if(c&&c.s.length)satPut(f,yr,c);
+  }
+  SATRUN=null;route();
+}
+async function satPhoto(f,yr,i){ // справжні кольори (TCI) для обраної дати — завантажуємо лише на вимогу
+  const c=satGet(f,yr),s=c&&c.s[i];if(!s||s.ph||ui.phl)return;ui.phl=1;
+  try{if(!window.GeoTIFF)await loadJS("vendor/geotiff-2.1.3.min.js");
+    const {bx}=satGeom(f),T=await s2win(s.p+"TCI.tif",bx,20,{interleave:true});
+    const cv=document.createElement("canvas");cv.width=T.w;cv.height=T.h;const cx=cv.getContext("2d"),id=cx.createImageData(T.w,T.h);
+    for(let q=0;q<T.w*T.h;q++)id.data.set([0,1,2].map(k=>Math.min(255,255*Math.pow(T.a[q*3+k]/255,.8)*1.15)).concat(255),q*4);
+    cx.putImageData(id,0,0);s.ph=cv.toDataURL("image/jpeg",.85);satPut(f,yr,c);
+  }catch(e){toast("Фото не завантажилось");ui.satK2="ndvi"}
+  ui.phl=0;route();
+}
+function satField(f){
+  if(!NET)return `<p class="note">Супутникова мапа працює у встановленому застосунку.</p>`;
+  const g=geoOf(f);
+  if(!g)return `<div class="card satc"><h4>Поле на супутниковій мапі</h4>
+    <p class="note">Окресліть межі поля на знімку — застосунок порахує площу і покаже, як розвивалися рослини (NDVI) за сезон.</p>
+    <button class="btn" data-geo>Окреслити поле на мапі</button></div>`;
+  const cur=satYr(),yr=+(ui.nyr||cur),c=satGet(f,yr),run=SATRUN&&SATRUN.k===f.id+"|"+yr;
+  const yrs=[cur-3,cur-2,cur-1,cur].map(y=>`<button class="chip sm" data-nyr="${y}" aria-pressed="${y===yr}">${y}</button>`).join("");
+  const dt=d=>+d.slice(6)+" "+["січ","лют","бер","квіт","трав","черв","лип","серп","вер","жовт","лист","груд"][+d.slice(4,6)-1];
+  let body;
+  if(run)body=`<p class="note" aria-live="polite"><span id="satst">${esc(SATRUN.msg)}</span></p><button class="btn alt sm" data-satstop>Зупинити</button>`;
+  else if(!c||!c.s.length)body=`${c&&c.done?`<p class="note">За сезон ${yr} безхмарних знімків над полем не знайшлося.</p>`:""}
+    <button class="btn" data-satrun>Завантажити знімки сезону ${yr}</button>
+    <p class="note">Безкоштовні знімки Sentinel-2 (Європейське космічне агентство), 10 м на піксель. Перше завантаження — до 30 МБ і 1–3 хвилини, краще через Wi-Fi. Потім усе зберігається на телефоні.</p>`;
+  else{
+    const i=Math.min(ui.nsi??c.s.length-1,c.s.length-1),s=c.s[i],ph=ui.satK2==="ph";
+    if(ph&&!s.ph)setTimeout(()=>satPhoto(f,yr,i));
+    body=`<div class="satimg fld" style="aspect-ratio:${c.w}/${c.h}"><img alt="Поле ${dt(s.d)}: ${ph?"фото":"NDVI"}" src="${ph&&s.ph?s.ph:s.im}" class="${ph&&s.ph?"":"pxl"}"><svg viewBox="0 0 ${c.w} ${c.h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="${c.pp}"/></svg></div>
+    <div class="chips" role="group" aria-label="Вигляд" style="margin-top:6px"><button class="chip sm" data-satk2="ndvi" aria-pressed="${!ph}">NDVI</button><button class="chip sm" data-satk2="ph" aria-pressed="${ph}">Фото${ph&&!s.ph?" …":""}</button></div>
+    <div class="chips" role="group" aria-label="Дата знімка">${c.s.map((x,j)=>`<button class="chip sm" data-nsi="${j}" aria-pressed="${j===i}">${dt(x.d)}</button>`).join("")}</div>
+    <span class="sub satcap">${dt(s.d)} ${yr}: середній NDVI поля <b>${s.m.toFixed(2)}</b>; слабші 10% ділянок — до ${s.lo.toFixed(2)}, сильніші 10% — від ${s.hi.toFixed(2)}</span>
+    ${ph?"":`<div class="satleg"><span>ґрунт</span><i></i><span>густа зелень</span></div>`}
+    ${ndviChart(c.s.map(x=>[doyOf(x.d),x.m]),yr,`Середній NDVI поля · ${c.s.length} безхмарних знімків`)}
+    <p class="note">Велика різниця між слабшими й сильнішими ділянками — ознака неоднорідного поля (вологи, ґрунту, густоти). Плитка ${esc(c.tile)}.</p>
+    ${!c.done||(yr===cur&&Date.now()-c.t>3*864e5&&new Date().getMonth()<10)?`<button class="btn alt sm" data-satrun>Оновити знімки</button>`:""}`;
+  }
+  return `<div class="card satc"><div class="fl"><h4>Поле з космосу</h4><span class="note">${geoArea(g).toFixed(1)} га за обрисом</span></div>
+  <div class="chips" role="group" aria-label="Сезон" style="margin-top:8px">${yrs}</div>${body}
+  <div class="acts" style="margin-top:8px"><button class="btn alt sm" data-geo>Змінити обрис</button></div></div>`;
+}
+
 // ---------- Маршрути ----------
 const TITLES={catalog:["Каталог гібридів","35 гібридів кукурудзи: каталог 2025 і новинки з демо-полігонів"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Демо-полігони","Урожайність і вологість гібридів на полях 2025–2026 років"]};
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"catalog"}
@@ -875,6 +1071,12 @@ app.addEventListener("click",e=>{
   else if(b=g("data-op")){const o=S.ops.find(x=>x.id===b.dataset.op);if(o)opForm(o)}
   else if(b=g("data-f")){ui.field=b.dataset.f;route();scrollTo(0,0)}
   else if(g("data-newfield"))fieldForm();
+  else if(g("data-geo"))mapEdit(fieldOf(ui.field));
+  else if(g("data-satrun"))satRun(fieldOf(ui.field),+(ui.nyr||satYr()));
+  else if(g("data-satstop")){if(SATRUN)SATRUN.stop=true}
+  else if(b=g("data-nyr")){ui.nyr=b.dataset.nyr;ui.nsi=null;route()}
+  else if(b=g("data-nsi")){ui.nsi=+b.dataset.nsi;route()}
+  else if(b=g("data-satk2")){ui.satK2=b.dataset.satk2;route()}
   else if(b=g("data-editfield"))fieldForm(fieldOf(b.dataset.editfield));
   else if(b=g("data-lt")){ui.logType=b.dataset.lt;log()}
   else if(g("data-csv"))copyCSV();
