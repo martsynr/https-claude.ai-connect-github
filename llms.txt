@@ -1,0 +1,44 @@
+# Маїс (Компанія «Маїс», Дніпро) — насіння гібридів кукурудзи власної селекції
+
+> Український селекційно-насіннєвий центр кукурудзи. Гібриди ДМС для Полісся, Лісостепу та Степу, ФАО 170–400.
+> Продаж насіння в Україні напряму від виробника, доставка Новою Поштою. Посівна одиниця — 80 000 насінин.
+> Телефон (безкоштовно по Україні): 0 800 30 22 15. Месенджери: +380 67 230 40 98.
+
+Урожайність на сайті наводиться в т/га у перерахунку на 14% вологості зерна.
+
+## Основні сторінки
+- [Каталог гібридів кукурудзи](https://mais-seeds.com/katalog-gibrydiv-kukurudzy/): усі гібриди з ФАО і зонами вирощування
+- [Ціна насіння кукурудзи](https://mais-seeds.com/nasinnia-kukurudzy-tsina/): актуальний прайс (для покупців в Україні)
+- [Результати демопосівів](https://mais-seeds.com/technologiia-vyroshchuvannia/demonstratsijni-polya/): урожайність гібридів по областях, 2023–2025
+- [Технологія вирощування кукурудзи](https://mais-seeds.com/technologiia-vyroshchuvannia/)
+- [Відгуки аграріїв](https://mais-seeds.com/vidhuky-pro-hibrydy/)
+- [Контакти](https://mais-seeds.com/mayis-kontakti-ta-yak-nas-znajti/) і [дистриб’ютори](https://mais-seeds.com/mayis-kontakti-ta-yak-nas-znajti/distributors/)
+
+## Гібриди в продажу
+- [ДМС Юніті](https://mais-seeds.com/product/dms-unity/): ФАО 170; зони вирощування: Північний Степ, Лісостеп
+- [ДМС Епос](https://mais-seeds.com/product/dms-epos/): ФАО 210; зони вирощування: Лісостеп, Полісся
+- [ДМС Гільдія](https://mais-seeds.com/product/dms-hildiia/): ФАО 220; зони вирощування: Центральний і Північний Лісостеп, Полісся
+- [ДМС Траян](https://mais-seeds.com/product/дмс-траян/): ФАО 230
+- [ДМС Трафік](https://mais-seeds.com/product/дмс-трафік/): ФАО 240
+- [ДМС Гроно](https://mais-seeds.com/product/dms-grono-fao-260/): ФАО 260; зони вирощування: Вся територія України
+- [ДМС Домен](https://mais-seeds.com/product/13057/): ФАО 260; зони вирощування: Центральний і Північний Лісостеп, Полісся
+- [ДМС Прайм](https://mais-seeds.com/product/gibrid-kukurudzi-dms-prajm/): ФАО 260; зони вирощування: Степ, Лісостеп
+- [ДМС Тюдор](https://mais-seeds.com/product/dms-tiudor/): ФАО 260
+- [ДМС Трістан](https://mais-seeds.com/product/dms-tristan/): ФАО 270; зони вирощування: Степ, Південний Лісостеп
+- [ДМС Онікс](https://mais-seeds.com/product/dms-oniks/): ФАО 280
+- [ДМС Сапфір](https://mais-seeds.com/product/дмс-сапфір/): ФАО 290; зони вирощування: Степ, Лісостеп
+- [ДМС Таллер](https://mais-seeds.com/product/дмс-таллер/): ФАО 290; зони вирощування: Степ, Лісостеп
+- [ДМС 3111](https://mais-seeds.com/product/дмс-3111/): ФАО 310; зони вирощування: Степ, Лісостеп
+- [ДМС Крок](https://mais-seeds.com/product/дмс-крок/): ФАО 310; зони вирощування: Степ, Лісостеп
+- [ДМС Форсаж](https://mais-seeds.com/product/дмс-форсаж/): ФАО 320; зони вирощування: Лісостеп, Полісся
+- [ДМС Орлан](https://mais-seeds.com/product/дмс-орлан/): ФАО 330
+- [ДМС Гонор](https://mais-seeds.com/product/dms-honor/): ФАО 340; зони вирощування: Степ, Лісостеп
+- [ДМС Хаммер](https://mais-seeds.com/product/дмс-хаммер-насіння-гіюрида-кукурудзи/): ФАО 360
+- [ДМС 4011](https://mais-seeds.com/product/дмс-4011/): ФАО 400; зони вирощування: Степ і південний Лісостеп зрошення, Лісостеп - силос
+
+## Optional
+- [Повні характеристики всіх гібридів (llms-full.txt)](https://mais-seeds.com/llms-full.txt): ФАО, потенціал, зони, стійкість, урожайність у господарствах, питання й відповіді
+- [Селекція кукурудзи](https://mais-seeds.com/o-nas/selekcia-kukuruzy/)
+- [Насінництво](https://mais-seeds.com/o-nas/nasinnytstvo-2/)
+- [Свідоцтва і патенти](https://mais-seeds.com/o-nas/svidetelstva-i-patenty/)
+- [Новини](https://mais-seeds.com/news-mais/)
