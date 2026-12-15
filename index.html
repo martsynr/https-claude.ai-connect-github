@@ -250,6 +250,20 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .kba em.cat{display:table;font-style:normal;font:700 11px Montserrat,sans-serif;color:#fff;border-radius:99px;padding:2px 9px;margin:0 0 4px;background:#6b4f2a}
 .kba em.k2{background:#2f7d4f}.kba em.k3{background:#8a6d00}.kba em.k4{background:#b0432b}.kba em.k5{background:#2e6aa3}.kba em.k6{background:#6b6f6a}
 .kba .src{font-size:13px;color:var(--mut);margin:16px 0 0}.kba .src a{color:var(--leaf)}
+.ordb{margin-top:14px;width:100%;background:var(--corn);color:var(--deep);font-size:16px}
+.btn.big{width:100%;height:52px;font-size:16px;margin:4px 0 10px}
+.calc textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px system-ui,sans-serif;resize:vertical}
+.calc .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;line-height:1.35}.calc .chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--deep)}.calc .chk a{color:var(--leaf)}
+.err{background:light-dark(#fdeae5,#3a1a14);color:light-dark(#8f2a14,#ffb4a3);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
+.okc{text-align:center;padding:24px 18px}.okc h2{font:800 22px Montserrat,sans-serif;margin:8px 0}.okc a{color:var(--leaf)}.okc .btn{color:inherit}.okc .btn:not(.alt){color:#fff}
+.okb{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--deep);color:var(--corn);display:grid;place-items:center;font:800 32px Montserrat,sans-serif}
+.ord{border-left:4px solid var(--line)}.ord.st-new{border-left-color:var(--corn)}.ord.st-work{border-left-color:#2e6aa3}.ord.st-done{border-left-color:#2f7d4f;opacity:.85}.ord.st-cancel{opacity:.6}
+.ord a{color:var(--leaf);font-weight:700}.ord a.btn{color:#fff;text-decoration:none;background:var(--deep)}.ord .btn{color:#fff}.ord .btn.alt{color:var(--ink)}
+.stb{font:700 11px Montserrat,sans-serif;padding:3px 9px;border-radius:99px;background:var(--panel);white-space:nowrap}.st-new .stb{background:var(--corn);color:var(--deep)}
+.ocm{background:var(--panel);border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:14px;white-space:pre-wrap}
+.mgrl{display:flex;align-items:center;text-decoration:none;color:inherit;margin-bottom:12px}
+.uidn{font-size:11px;text-align:center}.uidn span{user-select:all;font-family:ui-monospace,monospace}
+nav.tabs a{position:relative}nav.tabs a[data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
 </style>
 </head>
 <body>
@@ -706,6 +720,7 @@ function hybrid(h){
     <div class="htiles"><div class="ht y"><b>${h.fao}</b><span>ФАО</span></div>
     ${h.pot?`<div class="ht"><b>${dec(h.pot.toFixed(1))}<small> т/га</small></b><span>потенціал урожайності</span></div>`:""}
     ${avg?`<div class="ht"><b>${dec(avg.toFixed(1))}<small> т/га</small></b><span>сер. ${fm.length?"у господарствах":"у випробуваннях"}</span></div>`:h.demo.avg?`<div class="ht"><b>${dec(h.demo.avg.toFixed(1))}<small> т/га</small></b><span>сер. на полігонах</span></div>`:""}</div>
+    <button class="btn ordb" data-order="${h.id}">Замовити</button>
   </section>
   ${h.extra?`
   ${h.use?`<h3 class="sect">Напрям використання по зонах</h3><div class="ztiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">${["Південь","Центр","Захід","Північ"].map((z,i)=>`<div class="zt"><h5>${z}</h5><b>${esc(h.use[i]||"—")}</b></div>`).join("")}</div>`:""}
@@ -1232,6 +1247,7 @@ function calc(){
     <p class="hint">Добрива, засоби захисту, пальне, техніка, оренда, сушіння — без насіння.</p>
     <div class="res3" id="cr2"></div>
   </div>
+  <button class="btn big" type="button" data-order="calc">Замовити цей гібрид</button>
   <p class="note">Посівна одиниця — 80 тис. насінин. Ціни на насіння — mais-seeds.com станом на 1 грудня 2025; густота і надбавка — за рекомендаціями «Технологія вирощування» (Крок 7). Розрахунок орієнтовний.</p>
   </form>`;
   const F=$("#calc");
@@ -1271,6 +1287,8 @@ function kb(){
 // ---------- Профіль ----------
 function profile(){
   app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default"><b>Обліковий запис</b><span class="sub">Вхід через Google доступний у застосунку на сайті.</span></div>`}
+  ${MGR?`<a class="card row mgrl" href="#orders"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Заявки клієнтів</b><span class="sub" style="display:block">${ORDERS?ORDERS.filter(o=>o.status==="new").length+" нових · "+ORDERS.length+" усього":"Завантажую…"}</span></span><span class="go">›</span></a>`:""}
+  ${myOrders()}
   ${pushBlock()}
   <div class="card"><h4>Місцезнаходження</h4><p class="sub" style="margin:4px 0 10px">${LOC&&LOC.obl?`${esc([LOC.place,LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · зона «${esc(ZONES[ui.zone])}»`:"Не вказано — рекомендації гібридів показуються для зони Лісостеп."}</p>
     <button class="btn alt sm" data-locate>${LOC?"Оновити за GPS":"Визначити за GPS"}</button></div>
@@ -1279,13 +1297,116 @@ function profile(){
   <div class="list plinks">
     <a class="card row" href="https://mais-seeds.com/" target="_blank" rel="noopener"><span style="flex:1"><b>Сайт Компанії Маїс</b><span class="sub" style="display:block">mais-seeds.com</span></span><span class="go">›</span></a>
     <a class="card row" href="privacy.html" target="_blank" rel="noopener"><span style="flex:1"><b>Політика конфіденційності</b></span><span class="go">›</span></a>
-  </div>`;
+  </div>
+  ${USER?`<p class="note uidn">ID користувача: <span>${esc(USER.uid)}</span></p>`:""}`;
+}
+
+// ---------- Замовлення: заявка на дзвінок менеджера ----------
+const HOTLINE="0 800 30-22-15";
+const ORD_ST={new:"Нова",work:"В роботі",done:"Виконана",cancel:"Скасована"};
+let MGR=false,ORDERS=null,ORD_UNSUB=null;
+let ME={};try{ME=JSON.parse(localStorage.getItem("agro-me")||"{}")}catch(e){}
+let MYORD=[];try{MYORD=JSON.parse(localStorage.getItem("agro-myord")||"[]")}catch(e){}
+const normPhone=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("380"))d=d.slice(3);else if(d.startsWith("80"))d=d.slice(2);else if(d.startsWith("0"))d=d.slice(1);return d.length===9?"+380"+d:""};
+const fmtPhone=p=>p&&p.length===13?`+380 ${p.slice(4,6)} ${p.slice(6,9)} ${p.slice(9,11)} ${p.slice(11)}`:p||"";
+function orderGo(hid,qty){ui.ord={h:hid,qty:qty||"",sent:false,err:""};location.hash="#order"}
+function order(){
+  const o=ui.ord||(ui.ord={h:(ui.hyb||CALC.h||""),qty:"",sent:false,err:""});
+  if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>Заявку надіслано</h2>
+    <p>Менеджер Компанії Маїс передзвонить вам на <b>${esc(fmtPhone(o.phone))}</b>, щоб уточнити кількість, ціну і доставку.</p>
+    <p class="sub">Пн–Пт, 8:00–17:00. Терміново — гаряча лінія <a href="tel:0800302215">${HOTLINE}</a> (безкоштовно).</p>
+    <div class="acts"><a class="btn" href="#catalog">До каталогу</a><a class="btn alt" href="#home">На головну</a></div></div>`;return}
+  const hs=[...H].sort((a,b)=>a.fao-b.fao),h=byId(o.h);
+  const obl=ME.obl||(LOC&&LOC.obl)||"",place=ME.place||(LOC&&[LOC.place,LOC.raion].filter(Boolean).join(", "))||"";
+  const qty=o.qty||(CALC.h===o.h&&CALC.dens?Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0))||"":"");
+  app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button>
+  <form id="ordf" class="calc" novalidate>
+  <div class="card"><h3 class="sect" style="margin-top:0">Що замовити</h3>
+    <label>Гібрид<select name="h"><option value="">— оберіть гібрид —</option>${hs.map(x=>`<option value="${x.id}" ${x.id===o.h?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
+    <div class="g2"><label>Кількість, п. о.<input name="qty" inputmode="numeric" placeholder="необов'язково" value="${esc(String(qty))}"></label><label>Площа, га<input name="area" inputmode="decimal" placeholder="необов'язково" value="${esc(String(CALC.h===o.h&&CALC.area||""))}"></label></div>
+    <p class="hint" id="ordh">${h&&PRICE[short(h.name)]?`Орієнтовна ціна: ${PRICE[short(h.name)].toLocaleString("uk-UA")} ₴ за посівну одиницю (80 тис. насінин). Остаточну ціну, знижку на обсяг і доставку назве менеджер.`:"Ціну, знижку на обсяг і доставку назве менеджер."}</p>
+  </div>
+  <div class="card"><h3 class="sect" style="margin-top:0">Куди передзвонити</h3>
+    <label>Ім'я або назва господарства<input name="name" autocomplete="name" maxlength="80" value="${esc(ME.name||(USER&&USER.displayName)||"")}" required></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" value="${esc(fmtPhone(ME.phone||""))}" required></label>
+    <div class="g2"><label>Область<select name="obl"><option value="">—</option>${OBL.map(x=>`<option ${x[0]===obl?"selected":""}>${x[0]}</option>`).join("")}</select></label><label>Населений пункт<input name="place" maxlength="80" value="${esc(place)}"></label></div>
+    <label>Коментар<textarea name="comment" rows="3" maxlength="500" placeholder="Зручний час для дзвінка, інші гібриди, питання"></textarea></label>
+    <label class="chk"><input type="checkbox" name="ok" ${ME.phone?"checked":""}><span>Погоджуюсь на обробку моїх даних для зворотного дзвінка (<a href="privacy.html" target="_blank" rel="noopener">політика конфіденційності</a>)</span></label>
+  </div>
+  ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:""}
+  <button class="btn big" type="submit" id="ordbtn">Замовити дзвінок менеджера</button>
+  <p class="note" style="text-align:center">Онлайн-оплати немає: менеджер зателефонує, підтвердить замовлення і виставить рахунок.<br>Гаряча лінія: <a href="tel:0800302215">${HOTLINE}</a></p>
+  </form>`;
+  const F=$("#ordf");
+  F.elements.h.onchange=()=>{o.h=F.elements.h.value;o.qty="";order()};
+  F.onsubmit=e=>{e.preventDefault();orderSend(F)};
+}
+async function orderSend(F){
+  const o=ui.ord,h=byId(F.elements.h.value),phone=normPhone(F.elements.phone.value),name=F.elements.name.value.trim();
+  const err=m=>{o.err=m;let p=$("#ordf .err");if(!p){p=document.createElement("p");p.className="err";p.setAttribute("role","alert");$("#ordbtn").before(p)}p.textContent=m;p.scrollIntoView({block:"center"})};
+  if(!h)return err("Оберіть гібрид.");
+  if(name.length<2)return err("Вкажіть ім'я або назву господарства.");
+  if(!phone)return err("Перевірте номер телефону: потрібен український номер, наприклад 067 123 45 67.");
+  if(!F.elements.ok.checked)return err("Підтвердьте згоду на обробку даних для зворотного дзвінка.");
+  if(!FB)return err(FB_ON?"Немає з'єднання з сервером. Спробуйте ще раз за хвилину або зателефонуйте на гарячу лінію "+HOTLINE+".":"У цій версії заявки не надсилаються. Відкрийте застосунок за посиланням martsynr.github.io або зателефонуйте на гарячу лінію "+HOTLINE+".");
+  if(!navigator.onLine)return err("Немає інтернету. Заявку буде можна надіслати, щойно з'явиться зв'язок.");
+  const qn=parseInt(F.elements.qty.value,10),an=parseFloat(String(F.elements.area.value).replace(",","."));
+  const d={hybrid:h.name,fao:h.fao,qty:qn>0&&qn<1e6?qn:null,area:an>0&&an<1e6?an:null,name,phone,obl:F.elements.obl.value,place:F.elements.place.value.trim().slice(0,80),comment:F.elements.comment.value.trim().slice(0,500),
+    status:"new",uid:USER?USER.uid:null,src:"app",created:firebase.firestore.FieldValue.serverTimestamp()};
+  const b=$("#ordbtn");b.disabled=true;b.textContent="Надсилаю…";
+  try{
+    await Promise.race([FB.db.collection("orders").add(d),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
+    ME={name,phone,obl:d.obl,place:d.place};MYORD.unshift({t:Date.now(),h:h.name,q:d.qty});MYORD=MYORD.slice(0,20);
+    try{localStorage.setItem("agro-me",JSON.stringify(ME));localStorage.setItem("agro-myord",JSON.stringify(MYORD))}catch(x){}
+    o.sent=true;o.phone=phone;o.err="";order();scrollTo(0,0);
+  }catch(x){b.disabled=false;b.textContent="Замовити дзвінок менеджера";err("Не вдалося надіслати заявку ("+(x.code||x.message)+"). Спробуйте ще раз або зателефонуйте на гарячу лінію "+HOTLINE+".")}
+}
+function myOrders(){
+  if(!MYORD.length)return "";
+  return `<div class="card"><h4>Мої заявки</h4>${MYORD.slice(0,5).map(x=>`<p class="sub" style="margin:6px 0 0">${new Date(x.t).toLocaleDateString("uk-UA")} · <b>${esc(x.h)}</b>${x.q?` · ${x.q} п. о.`:""}</p>`).join("")}</div>`;
+}
+
+// ---------- Заявки для менеджера ----------
+async function mgrCheck(){
+  MGR=false;if(ORD_UNSUB){ORD_UNSUB();ORD_UNSUB=null;ORDERS=null}
+  if(!USER||!FB)return;
+  try{const d=await FB.db.doc("managers/"+USER.uid).get();MGR=d.exists}catch(e){MGR=false}
+  if(MGR){ORD_UNSUB=FB.db.collection("orders").orderBy("created","desc").limit(300).onSnapshot(s=>{
+      ORDERS=s.docs.map(x=>({id:x.id,...x.data()}));mgrBadge();if(tab()==="orders")orders()},e=>{ORDERS=[];ui.ordErr=e.code||e.message;if(tab()==="orders")orders()})}
+  mgrBadge();if(tab()==="profile")profile();
+}
+function mgrBadge(){const n=ORDERS?ORDERS.filter(o=>o.status==="new").length:0,a=document.querySelector('nav.tabs a[data-t=profile]');if(a)a.dataset.badge=n?String(n):"";}
+const odate=o=>o.created&&o.created.toDate?o.created.toDate():null;
+function orders(){
+  if(!MGR){app.innerHTML=`<div class="card"><b>Немає доступу</b><p class="sub">Розділ доступний менеджерам компанії. Увійдіть у Профілі тим обліковим записом, якому надано доступ.</p></div>`;return}
+  if(!ORDERS){app.innerHTML=`<p class="note">Завантажую заявки…</p>`;return}
+  const f=ui.ost||"new",cnt=k=>ORDERS.filter(o=>o.status===k).length;
+  const list=ORDERS.filter(o=>f==="all"||o.status===f);
+  app.innerHTML=`<div class="chips" role="group" aria-label="Статус">${[...Object.keys(ORD_ST),"all"].map(k=>`<button class="chip" data-ost="${k}" aria-pressed="${f===k}">${k==="all"?"Усі "+ORDERS.length:{new:"Нові",work:"В роботі",done:"Виконані",cancel:"Скасовані"}[k]+" "+cnt(k)}</button>`).join("")}</div>
+  ${ui.ordErr?`<p class="err">Помилка доступу: ${esc(ui.ordErr)}</p>`:""}
+  <div class="list">${list.map(o=>{const d=odate(o);return `<div class="card ord st-${esc(o.status)}">
+    <div class="fl"><b>${esc(o.hybrid)}${o.qty?` · ${o.qty} п. о.`:""}${o.area?` · ${o.area} га`:""}</b><span class="stb">${ORD_ST[o.status]||esc(o.status)}</span></div>
+    <p style="margin:6px 0 2px">${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(fmtPhone(o.phone))}</a></p>
+    <p class="sub" style="margin:0">${esc([o.place,o.obl&&o.obl+" обл."].filter(Boolean).join(", "))}${d?` · ${d.toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</p>
+    ${o.comment?`<p class="ocm">${esc(o.comment)}</p>`:""}
+    ${o.note?`<p class="sub" style="margin:4px 0 0">📝 ${esc(o.note)}${o.mgr?` — ${esc(o.mgr)}`:""}</p>`:""}
+    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button></div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
+  <div class="acts"><button class="btn alt" data-oxls>Вивантажити в Excel</button></div>`;
+}
+async function orderSet(id,patch){
+  try{await FB.db.doc("orders/"+id).update({...patch,mgr:USER.displayName||USER.email||"",updated:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){toast("Не вдалося зберегти: "+(e.code||e.message))}
+}
+function ordersXLS(){
+  const rows=[["Дата","Статус","Гібрид","ФАО","Кількість, п.о.","Площа, га","Ім'я","Телефон","Область","Населений пункт","Коментар","Нотатка менеджера","Менеджер"]];
+  for(const o of ORDERS||[]){const d=odate(o);rows.push([d?d.toLocaleString("uk-UA"):"",ORD_ST[o.status]||o.status,o.hybrid,o.fao,o.qty??"",o.area??"",o.name,o.phone,o.obl,o.place,o.comment,o.note||"",o.mgr||""])}
+  const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(";")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="zayavky-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();
 }
 
 // ---------- Маршрути ----------
-const TITLES={home:["Компанія Маїс","Насіння кукурудзи та поради агронома"],calc:["Калькулятор","Норма висіву та економіка гібрида"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com, каталог 2025 і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Урожайність і вологість гібридів на полях 2025–2026 років"]};
+const TITLES={home:["Компанія Маїс","Насіння кукурудзи та поради агронома"],calc:["Калькулятор","Норма висіву та економіка гібрида"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com, каталог 2025 і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Урожайність і вологість гібридів на полях 2025–2026 років"]};
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"home"}
-const NAVOF={fields:"home",log:"home",demo:"catalog"};
+const NAVOF={fields:"home",log:"home",demo:"catalog",order:"catalog",orders:"profile"};
 function route(){
   const t=tab();
   const nt=NAVOF[t]||t;document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.t===nt?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
@@ -1298,9 +1419,11 @@ function route(){
   else if(t==="home")home();
   else if(t==="calc")calc();
   else if(t==="kb")kb();
+  else if(t==="order")order();
+  else if(t==="orders")orders();
   else profile();
 }
-addEventListener("hashchange",()=>{ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=null;route();scrollTo(0,0)});
+addEventListener("hashchange",()=>{ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=null;if(tab()!=="order")ui.ord=null;route();scrollTo(0,0)});
 
 app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
@@ -1313,6 +1436,11 @@ app.addEventListener("click",e=>{
   else if(g("data-locate"))locate();
   else if(b=g("data-kbid")){ui.kb=b.dataset.kbid;kb();scrollTo(0,0)}
   else if(g("data-kbback")){ui.kb=null;kb();scrollTo(0,0)}
+  else if(b=g("data-order"))orderGo(b.dataset.order==="calc"?CALC.h:b.dataset.order,b.dataset.order==="calc"?(()=>{const n=Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0));return n>0?n:""})():"");
+  else if(b=g("data-ost")){ui.ost=b.dataset.ost;orders()}
+  else if(b=g("data-oset"))orderSet(b.dataset.oset,{status:b.dataset.v});
+  else if(b=g("data-onote")){const o=(ORDERS||[]).find(x=>x.id===b.dataset.onote),v=prompt("Нотатка до заявки",o&&o.note||"");if(v!=null)orderSet(b.dataset.onote,{note:v.trim().slice(0,500)})}
+  else if(g("data-oxls"))ordersXLS();
   else if(g("data-recall")){ui.recAll=!ui.recAll;catalog()}
   else if(b=g("data-satk")||g("data-sati"))satSwap(b);
   else if(b=g("data-wxyr")){ui.wxYr=b.dataset.wxyr;catalog()}
@@ -1354,7 +1482,7 @@ fab.onclick=()=>opForm(null,ui.hyb?{type:"sow",hybrid:byId(ui.hyb).name}:{});
 const FB_CONFIG={apiKey:"AIzaSyAZ5jJwvA40SX68q9ZytcBTJAHpB8EZ4RI",authDomain:"mais-2a69b.firebaseapp.com",projectId:"mais-2a69b",storageBucket:"mais-2a69b.firebasestorage.app",messagingSenderId:"906195211407",appId:"1:906195211407:web:a1aaddf120722e24eb4cfa"};
 const FB_ON=!!FB_CONFIG&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude\.ai$|claudeusercontent/.test(location.hostname);
 const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
-const onAcctTab=()=>["fields","log"].includes(tab())&&!ui.field;
+const onAcctTab=()=>["profile","order"].includes(tab());
 async function fbInit(){
   if(!FB_ON)return;
   try{
@@ -1363,7 +1491,7 @@ async function fbInit(){
     FB={auth:firebase.auth(),db:firebase.firestore()};
     if(tab()==="catalog"&&!ui.hyb&&!dlg.open)route();
     if(PUSH)msgInit().then(m=>swReg().then(reg=>m.getToken({serviceWorkerRegistration:reg}))).then(t=>{if(t){try{localStorage.setItem("agro-push-t",t)}catch(e){}if(USER)pushSaveToken(t)}}).catch(()=>{});
-    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(onAcctTab())route();if(u){cloudPull();if(PUSH)try{pushSaveToken(localStorage.getItem("agro-push-t"))}catch(e){}}});
+    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(onAcctTab()&&!(tab()==="order"&&ui.ord&&ui.ord.sent))route();mgrCheck();if(u){cloudPull();if(PUSH)try{pushSaveToken(localStorage.getItem("agro-push-t"))}catch(e){}}});
     addEventListener("online",()=>USER&&cloudPush());
     document.addEventListener("visibilitychange",()=>{if(USER&&document.visibilityState==="visible"&&Date.now()-lastPull>60000)cloudPull()});
   }catch(e){FB=null}
