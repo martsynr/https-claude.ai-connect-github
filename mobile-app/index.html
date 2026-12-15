@@ -119,6 +119,8 @@ textarea{height:80px;padding:10px 12px}
 .umap path.on{fill:light-dark(#dde3cf,#2e4532)}
 .umap circle{stroke:var(--card);stroke-width:1.5}.umap circle.sel{stroke:var(--ink);stroke-width:2}
 .umap{cursor:pointer}
+.umap .brd path{fill:none;stroke:light-dark(#ffffffb0,#0f1a11b0)}
+.umap.heat circle{stroke-width:1}
 .sq0{--c:light-dark(#86c06e,#3d7f40)}.sq1{--c:light-dark(#5fa651,#55a052)}.sq2{--c:light-dark(#3f8a3c,#79bb66)}.sq3{--c:light-dark(#2a6e2f,#a3d38c)}.sq4{--c:light-dark(#185224,#cdeab8)}
 .dv0{--c:light-dark(#c4302b,#ec8f86)}.dv1{--c:light-dark(#ec8f86,#9a3b35)}.dv2{--c:light-dark(#a3a39c,#6b6b66)}.dv3{--c:light-dark(#84b9f3,#2c5f9e)}.dv4{--c:light-dark(#1b64be,#84b9f3)}
 .umap circle[class*=sq],.umap circle[class*=dv]{fill:var(--c)}
@@ -563,6 +565,7 @@ function demo(){
   <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>`;
   const s=$("#dob");s.onchange=()=>{ui.dob=s.value;ui.msel=null;demo()};
   const mh=$("#mh");if(mh)mh.onchange=()=>{ui.mh=mh.value;ui.msel=null;demo()};
+  drawHeat();
 }
 
 
@@ -571,6 +574,23 @@ function plotXY(d){
   let c=PLL[d.p],ap=c&&c[2];
   if(!c){const o=oblBy(d.o);if(!o)return null;c=[o[1],o[2]];ap=1}
   return {x:(c[1]-UAMAP.lon0)*UAMAP.k*UAMAP.s,y:(UAMAP.lat1-c[0])*UAMAP.s,ap};
+}
+
+// Теплова карта: зважування за відстанню (IDW) між полігонами, смуги в кольорах легенди
+let HEAT=null;
+function drawHeat(){
+  const img=document.getElementById("heatimg");if(!HEAT||!img)return;
+  const svg=img.ownerSVGElement,vb=svg.viewBox.baseVal,cols=[...document.querySelectorAll(".mleg i")].map(i=>getComputedStyle(i).backgroundColor.match(/\d+/g).map(Number));
+  const W=200,H=Math.round(W*vb.height/vb.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const cx=cv.getContext("2d"),im=cx.createImageData(W,H),P=HEAT.pts,KM=3.08; // 1 од. карти ≈ 3 км
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const x=vb.x+(i+.5)/W*vb.width,y=vb.y+(j+.5)/H*vb.height;let sw=0,sv=0,dmin=1e9;
+    for(const q of P){const d2=(q.x-x)**2+(q.y-y)**2;if(d2<dmin)dmin=d2;const w=1/(d2+4);sw+=w;sv+=w*q.v}
+    const dk=Math.sqrt(dmin)*KM;if(dk>100)continue;
+    const v=sv/sw;let k=0;while(k<4&&v>=HEAT.bins[k])k++;
+    const o=(j*W+i)*4,c=cols[k];im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=Math.round(235*Math.min(1,(100-dk)/40));
+  }
+  cx.putImageData(im,0,0);img.setAttribute("href",cv.toDataURL());
 }
 function mapBlock(list){
   const hy=ui.mh||"",rel=!!hy&&ui.mm==="rel";
@@ -588,13 +608,15 @@ function mapBlock(list){
   if(ui.dob!=="all"&&pts.length){const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y),R=UAMAP.w/UAMAP.h;
     let x0=Math.min(...xs)-25,x1=Math.max(...xs)+25,y0=Math.min(...ys)-25,y1=Math.max(...ys)+25,w=Math.max(x1-x0,110),h=Math.max(y1-y0,w/R);w=Math.max(w,h*R);
     const cx=(x0+x1)/2,cy=(y0+y1)/2;vb=[cx-w/2,cy-h/2,w,h]}
-  const rr=(5*Math.max(.55,vb[2]/UAMAP.w)).toFixed(2);
+  const rr=(5*Math.max(.55,vb[2]/UAMAP.w)*(ui.mv==="heat"?.6:1)).toFixed(2);
   const fmt=v=>rel?(v>=0?"+":"−")+Math.abs(v).toFixed(0)+"%":v.toFixed(1)+" т/га";
   const cnt={};for(const d of list)for(const k in d.r)cnt[k]=(cnt[k]||0)+1;
   const hys=Object.entries(cnt).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const LBL=rel?["≤ −10%","−10…−3%","±3%","+3…+10%","≥ +10%"]:["до 4","4–6","6–8","8–10","10+ т/га"];
   const sel=pts.find(q=>q.i===ui.msel);
   const what=!hy?"Середній урожай гібридів на полігоні":rel?`${esc(hy)}: відхилення від середнього на полігоні`:`Урожай ${esc(hy)}, т/га`;
+  const heat=ui.mv==="heat";
+  HEAT=heat?{pts:pts.map(q=>({x:q.p.x,y:q.p.y,v:q.v})),bins,vb:null}:null;
   let info="";
   if(sel){const d=sel.d,b=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0])[0];
     info=`<div class="minfo"><span><b>${esc(d.p)}</b> · ${d.yr} · ${esc(d.o)} обл.${sel.p.ap?" (≈ на карті)":""}<br>${hy?`${esc(hy)}: <b>${d.r[hy][0]} т/га</b>${d.n>=3?` (${pct(d.r[hy][0]/d.avg*100-100)} до середнього)`:""}`:`Середній: <b>${d.avg.toFixed(1)} т/га</b>`} · кращий ${esc(b[0])} ${b[1][0]}</span>
@@ -603,11 +625,15 @@ function mapBlock(list){
     <div class="bar" style="margin:8px 0 0"><select class="search" id="mh" aria-label="Гібрид на карті"><option value="">Усі гібриди — середній урожай</option>${hys.map(([k,n])=>`<option value="${esc(k)}" ${k===hy?"selected":""}>${esc(k)} (${n})</option>`).join("")}</select></div>
     ${hy?`<div class="chips" role="group" aria-label="Показник" style="margin-top:8px"><button class="chip sm" data-mm="abs" aria-pressed="${!rel}">Урожай, т/га</button><button class="chip sm" data-mm="rel" aria-pressed="${rel}">± до середнього</button></div>`:""}
     <span class="sub" style="display:block;margin-top:6px">${what} · ${pts.length} ${pts.length===1?"полігон":pts.length<5&&pts.length>0?"полігони":"полігонів"}</span>
-    <svg class="umap" data-umap viewBox="${vb.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="Карта України з полігонами: ${esc(what)}">
+    <div class="chips" role="group" aria-label="Вигляд карти" style="margin-top:8px"><button class="chip sm" data-mv="dots" aria-pressed="${!heat}">Точки</button><button class="chip sm" data-mv="heat" aria-pressed="${heat}">Теплова карта</button></div>
+    <svg class="umap${heat?" heat":""}" data-umap viewBox="${vb.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="Карта України з полігонами: ${esc(what)}">
+      ${heat?`<defs><clipPath id="uaclip">${UAMAP.p.map(([,d])=>`<path d="${d}"/>`).join("")}</clipPath></defs>`:""}
       ${UAMAP.p.map(([n,d])=>`<path d="${d}" class="${n===ui.dob?"on":""}"><title>${esc(n)}</title></path>`).join("")}
+      ${heat?`<image id="heatimg" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" preserveAspectRatio="none" clip-path="url(#uaclip)"/><g class="brd">${UAMAP.p.map(([,d])=>`<path d="${d}"/>`).join("")}</g>`:""}
       ${pts.sort((a,b)=>(a.i===ui.msel)-(b.i===ui.msel)).map(q=>`<circle data-mdot="${q.i}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${rr}" class="${rel?"dv":"sq"}${cls(q.v)}${q.i===ui.msel?" sel":""}"><title>${esc(q.d.p)}, ${q.d.yr}: ${fmt(q.v)}</title></circle>`).join("")}
     </svg>
     <div class="mleg">${LBL.map((l,k)=>`<span><i class="${rel?"dv":"sq"}${k}"></i>${l}</span>`).join("")}</div>
+    ${heat?`<p class="note" style="margin:0 0 8px">Між полігонами — оцінка за найближчими результатами (інтерполяція), а не вимір. Зафарбовано лише в межах ~100 км від полігонів.</p>`:""}
     ${info||`<span class="sub">Торкніться точки, щоб побачити деталі.</span>`}
   </div>`;
 }
@@ -718,6 +744,7 @@ app.addEventListener("click",e=>{
     for(const c of b.querySelectorAll("[data-mdot]")){const dd=Math.hypot(c.cx.baseVal.value-pt.x,c.cy.baseVal.value-pt.y)/c.r.baseVal.value*5;if(dd<bd){bd=dd;best=+c.dataset.mdot}}
     if(best!=null){ui.msel=ui.msel===best?null:best;demo()}}
   else if(b=g("data-mm")){ui.mm=b.dataset.mm;demo()}
+  else if(b=g("data-mv")){ui.mv=b.dataset.mv;demo()}
   else if(b=g("data-hmap")){ui.mh=b.dataset.hmap;ui.mm="abs";ui.msel=null;ui.dyr="all";ui.dob="all";ui.hyb=null;location.hash="#demo";scrollTo(0,0)}
   else if(b=g("data-sowh")){opForm(null,{type:"sow",hybrid:byId(b.dataset.sowh).name})}
   else if(b=g("data-op")){const o=S.ops.find(x=>x.id===b.dataset.op);if(o)opForm(o)}
