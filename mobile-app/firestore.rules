@@ -1,12 +1,48 @@
 rules_version = '2';
-// Кожен користувач бачить і змінює лише власні дані: профіль users/{uid} і щоденник users/{uid}/diary/main.
+// Користувач бачить і змінює лише власні дані: профіль users/{uid} і щоденник users/{uid}/diary/main.
+// Заявки orders/{id}: будь-хто може лише СТВОРИТИ заявку з перевіреними полями;
+// читати й змінювати статус можуть тільки менеджери (документ managers/{uid}, створюється вручну в консолі).
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isManager() {
+      return request.auth != null && exists(/databases/$(database)/documents/managers/$(request.auth.uid));
+    }
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    function numOrNull(v) { return v == null || ((v is int || v is float) && v > 0 && v < 1000000); }
+
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
       match /diary/{doc} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
+    }
+
+    match /managers/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /orders/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['hybrid','fao','qty','area','name','phone','obl','place','comment','status','uid','src','created'])
+        && str(request.resource.data.hybrid, 2, 60)
+        && request.resource.data.fao is int
+        && numOrNull(request.resource.data.qty)
+        && numOrNull(request.resource.data.area)
+        && str(request.resource.data.name, 2, 80)
+        && request.resource.data.phone is string && request.resource.data.phone.matches('[+]380[0-9]{9}')
+        && str(request.resource.data.obl, 0, 40)
+        && str(request.resource.data.place, 0, 80)
+        && str(request.resource.data.comment, 0, 500)
+        && request.resource.data.status == 'new'
+        && request.resource.data.src == 'app'
+        && request.resource.data.created == request.time
+        && (request.resource.data.uid == null || (request.auth != null && request.resource.data.uid == request.auth.uid));
+      allow read: if isManager();
+      allow update: if isManager()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','note','mgr','updated'])
+        && request.resource.data.status in ['new','work','done','cancel']
+        && (!('note' in request.resource.data) || str(request.resource.data.note, 0, 500));
+      allow delete: if false;
     }
   }
 }
