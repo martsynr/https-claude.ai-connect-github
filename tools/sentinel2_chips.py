@@ -6,7 +6,7 @@ from rasterio.windows import Window
 from pyproj import Transformer
 from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from ndvi import scenes,B
+from ndvi_sentinel2 import scenes,B
 HALF=100  # 100 пікселів по 10 м = 1 км у кожен бік
 def win(url,lat,lon,half):
     with rasterio.open('/vsicurl/'+url) as ds:
