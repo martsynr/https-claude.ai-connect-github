@@ -108,6 +108,11 @@ textarea{height:80px;padding:10px 12px}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.acct{margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.acct.row{flex-direction:row;align-items:center;gap:12px}
+.acct .sub{font-size:13px;color:var(--mut)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:12px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font-weight:600;font-size:15px;cursor:pointer}
+.ava{flex:none;width:40px;height:40px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.btn.sm{height:38px;padding:0 14px;flex:none}
 </style>
 </head>
 <body>
@@ -238,7 +243,10 @@ function sample(){
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.fields)){S=sample()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!S.del)S.del={};
+let pushT,FB=null,USER=null,SYNC="",lastPull=0;
+function save(local){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!local&&USER){clearTimeout(pushT);pushT=setTimeout(cloudPush,1200)}}
 save();
 
 // ---------- Утиліти ----------
@@ -477,7 +485,7 @@ function hybrid(h){
 
 // ---------- Поля ----------
 function fields(){
-  app.innerHTML=`
+  app.innerHTML=`${acctBlock()}
   <div class="acts" style="margin:0 0 12px"><button class="btn alt" data-newfield>+ Додати поле</button></div>
   <div class="list">${S.fields.map(f=>{
     const ops=S.ops.filter(o=>o.field===f.id).sort((a,b)=>b.date.localeCompare(a.date));
@@ -543,7 +551,7 @@ function demo(){
 // ---------- Щоденник ----------
 function log(){
   const list=S.ops.filter(o=>ui.logType==="all"||o.type===ui.logType);
-  app.innerHTML=`
+  app.innerHTML=`${acctBlock()}
   <div class="chips" role="group" aria-label="Тип робіт"><button class="chip" data-lt="all" aria-pressed="${ui.logType==="all"}">Усі</button>${Object.entries(OPS).map(([k,t])=>`<button class="chip" data-lt="${k}" aria-pressed="${ui.logType===k}">${t.n}</button>`).join("")}</div>
   ${grouped(list,true)}
   <div class="acts"><button class="btn alt" data-csv>Скопіювати щоденник (CSV)</button></div>`;
@@ -576,7 +584,7 @@ function opForm(o,preset={}){
     frm.onclick=e=>{
       const tb=e.target.closest("[data-type]");if(tb){keep();type=tb.dataset.type;draw();return}
       if(e.target.closest("[data-close]"))dlg.close();
-      if(e.target.closest("[data-del]")&&e.target.closest("[data-del]").dataset.sure){S.ops=S.ops.filter(x=>x.id!==o.id);save();dlg.close();route();toast("Запис видалено")}
+      if(e.target.closest("[data-del]")&&e.target.closest("[data-del]").dataset.sure){S.ops=S.ops.filter(x=>x.id!==o.id);S.del[o.id]=Date.now();save();dlg.close();route();toast("Запис видалено")}
       else if(e.target.closest("[data-del]")){const b=e.target.closest("[data-del]");b.dataset.sure=1;b.textContent="Точно видалити?"}
     };
     frm.onchange=e=>{if(e.target.name==="hybrid"||e.target.name==="field"){keep();draw()}};
@@ -584,7 +592,7 @@ function opForm(o,preset={}){
   const keep=()=>{const d=new FormData(frm);for(const [k,v] of d)o[k]=v};
   frm.onsubmit=e=>{e.preventDefault();keep();o.type=type;
     for(const k of ["hybrid","density","product","rate","unit","yield","moist"])if(!frm[k])delete o[k];
-    if(isNew)S.ops.push(o);save();dlg.close();route();toast("Збережено")};
+    o.t=Date.now();if(isNew)S.ops.push(o);save();dlg.close();route();toast("Збережено")};
   draw();dlg.showModal();
 }
 function fieldForm(f){
@@ -600,11 +608,11 @@ function fieldForm(f){
   frm.onclick=e=>{
     if(e.target.closest("[data-close]"))dlg.close();
     const d=e.target.closest("[data-delf]");
-    if(d&&d.dataset.sure){S.fields=S.fields.filter(x=>x.id!==f.id);S.ops=S.ops.filter(o=>o.field!==f.id);save();ui.field=null;dlg.close();location.hash="#fields";route();toast("Поле видалено")}
+    if(d&&d.dataset.sure){const now=Date.now();S.fields=S.fields.filter(x=>x.id!==f.id);S.del[f.id]=now;S.ops.filter(o=>o.field===f.id).forEach(o=>S.del[o.id]=now);S.ops=S.ops.filter(o=>o.field!==f.id);save();ui.field=null;dlg.close();location.hash="#fields";route();toast("Поле видалено")}
     else if(d){d.dataset.sure=1;d.textContent="Видалити разом із записами?"}
   };
   frm.onsubmit=e=>{e.preventDefault();const d=new FormData(frm);f.name=d.get("name").trim();f.area=d.get("area");f.place=d.get("place");f.zone=+d.get("zone");f.obl=d.get("obl")||"";delete f.sample;
-    if(isNew)S.fields.push(f);save();dlg.close();route();toast("Поле збережено")};
+    f.t=Date.now();if(isNew)S.fields.push(f);save();dlg.close();route();toast("Поле збережено")};
   dlg.showModal();
 }
 
@@ -627,7 +635,9 @@ app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
   let b;
   if(b=g("data-hh")){e.preventDefault();e.stopPropagation();if(tab()==="catalog"){ui.hyb=b.dataset.hh;route()}else{ui.pend=b.dataset.hh;location.hash="#catalog"}scrollTo(0,0);return}
-  if(g("data-locate"))locate();
+  if(g("data-signin"))signIn();
+  else if(g("data-signout")){FB.auth.signOut();toast("Ви вийшли. Записи лишилися на цьому телефоні")}
+  else if(g("data-locate"))locate();
   else if(g("data-recall")){ui.recAll=!ui.recAll;catalog()}
   else if(b=g("data-wxyr")){ui.wxYr=b.dataset.wxyr;catalog()}
   else if(b=g("data-grp")){ui.grp=b.dataset.grp;catalog()}
@@ -647,6 +657,76 @@ app.addEventListener("click",e=>{
 });
 fab.onclick=()=>opForm(null,ui.hyb?{type:"sow",hybrid:byId(ui.hyb).name}:{});
 
+// ---------- Вхід через Google і хмара (Firebase) ----------
+// Вставте сюди firebaseConfig з консолі Firebase (Налаштування проєкту → Ваші застосунки).
+const FB_CONFIG=null;
+const FB_ON=!!FB_CONFIG&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude\.ai$|claudeusercontent/.test(location.hostname);
+const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+const onAcctTab=()=>["fields","log"].includes(tab())&&!ui.field;
+async function fbInit(){
+  if(!FB_ON)return;
+  try{
+    for(const n of ["app","auth","firestore"])await loadJs("vendor/firebase-"+n+"-compat.js");
+    firebase.initializeApp(FB_CONFIG);
+    FB={auth:firebase.auth(),db:firebase.firestore()};
+    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(onAcctTab())route();if(u)cloudPull()});
+    addEventListener("online",()=>USER&&cloudPush());
+    document.addEventListener("visibilitychange",()=>{if(USER&&document.visibilityState==="visible"&&Date.now()-lastPull>60000)cloudPull()});
+  }catch(e){FB=null}
+}
+async function signIn(){
+  if(!FB)return toast("Вхід зараз недоступний — перевірте інтернет");
+  const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
+  try{await FB.auth.signInWithPopup(pr);toast("Вітаємо! Щоденник збережено в хмарі")}
+  catch(e){
+    if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")return FB.auth.signInWithRedirect(pr);
+    if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")toast(e.code==="auth/network-request-failed"?"Немає інтернету":"Не вдалося увійти ("+(e.code||"помилка")+")");
+  }
+}
+// Об'єднання записів телефона і хмари: новіша зміна перемагає, видалені не повертаються
+function mergeDiary(a,b){
+  const del={...(a.del||{})};for(const [k,v] of Object.entries(b.del||{}))del[k]=Math.max(del[k]||0,v);
+  const un=(x,y)=>{const m=new Map();for(const it of [...x,...y]){const q=m.get(it.id);if(!q||(it.t||0)>(q.t||0))m.set(it.id,it)}return [...m.values()].filter(it=>!(del[it.id]>=(it.t||0)))};
+  const fields=un(a.fields||[],b.fields||[]),ids=new Set(fields.map(f=>f.id));
+  return {fields,ops:un(a.ops||[],b.ops||[]).filter(o=>ids.has(o.field)),del};
+}
+const diaryRef=()=>FB.db.doc("users/"+USER.uid+"/diary/main");
+async function cloudPull(){
+  if(!USER)return;lastPull=Date.now();SYNC="sync";acctUpd();
+  try{
+    const snap=await diaryRef().get(),c=snap.exists?snap.data():null;
+    let loc=S;
+    if(c&&(c.fields||[]).length){const drop=new Set(S.fields.filter(f=>f.sample&&!f.t).map(f=>f.id));loc={fields:S.fields.filter(f=>!drop.has(f.id)),ops:S.ops.filter(o=>!drop.has(o.field)),del:S.del}}
+    const m=c?mergeDiary(loc,c):loc;
+    const changed=JSON.stringify([m.fields,m.ops])!==JSON.stringify([S.fields,S.ops]);
+    S.fields=m.fields;S.ops=m.ops;S.del=m.del||{};save(true);
+    if(changed&&!dlg.open)route();
+    await cloudPush();
+    const uref=FB.db.doc("users/"+USER.uid),us=await uref.get(),ts=firebase.firestore.FieldValue.serverTimestamp();
+    await uref.set({name:USER.displayName||"",email:USER.email||"",obl:LOC?LOC.obl:"",fields:S.fields.length,ha:Math.round(S.fields.reduce((t,f)=>t+(+String(f.area).replace(",",".")||0),0)),last:ts,...(us.exists?{}:{created:ts})},{merge:true});
+  }catch(e){SYNC="err";acctUpd()}
+}
+async function cloudPush(){
+  if(!USER)return;clearTimeout(pushT);SYNC="sync";acctUpd();
+  try{await diaryRef().set({...JSON.parse(JSON.stringify({fields:S.fields,ops:S.ops,del:S.del})),t:firebase.firestore.FieldValue.serverTimestamp()});SYNC="ok"}
+  catch(e){SYNC="err"}
+  acctUpd();
+}
+const SYNCTXT={sync:"Синхронізація…",ok:"Збережено в хмарі",err:"Немає зв'язку — записи збережено на телефоні, синхронізуємо пізніше"};
+function acctUpd(){const el=document.getElementById("syncst");if(el)el.textContent=SYNCTXT[SYNC]||""}
+const GLOGO=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+function acctBlock(){
+  if(!FB)return "";
+  if(!USER)return `<div class="card acct" style="cursor:default"><b>Збережіть щоденник у хмарі</b>
+    <span class="sub">Увійдіть через Google — записи не загубляться при зміні телефона і будуть доступні на інших пристроях.</span>
+    <button class="gbtn" data-signin>${GLOGO}Увійти через Google</button>
+    <a class="sub" href="privacy.html" target="_blank" rel="noopener">Політика конфіденційності</a></div>`;
+  const nm=USER.displayName||USER.email||"Користувач";
+  return `<div class="card acct row" style="cursor:default"><span class="ava" aria-hidden="true">${esc(nm.trim()[0].toUpperCase())}</span>
+    <span style="flex:1;min-width:0"><b>${esc(nm)}</b><span class="sub" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(USER.email||"")}</span><span class="sub" id="syncst" style="display:block">${esc(SYNCTXT[SYNC]||"")}</span></span>
+    <button class="btn alt sm" data-signout>Вийти</button></div>`;
+}
+
 function copyCSV(){
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const rows=[["Дата","Поле","Площа, га","Робота","Гібрид","Густота","Препарат","Норма","Од.","Урожай т/га","Волога %","Нотатка"]];
@@ -656,6 +736,7 @@ function copyCSV(){
 }
 
 route();
+fbInit();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
 </script>
