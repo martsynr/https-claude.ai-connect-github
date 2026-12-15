@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Гібриди і щоденник агронома</title>
-<meta name="claude:search" content="Мобільний застосунок для фермера: каталог гібридів кукурудзи з ФАО, потенціалом урожайності, стійкістю, густотою посіву і результатами випробувань, а також польовий щоденник, куди записують посів, удобрення, обробки і збирання по кожному полю, плюс результати демо-полігонів 2025–2026: урожайність, вологість і рейтинг гібридів. Зелено-жовтий інтерфейс з нижнім меню, як у звичайного застосунку на телефоні.">
+<meta name="claude:search" content="Мобільний застосунок для фермера: каталог гібридів кукурудзи з ФАО, потенціалом урожайності, стійкістю, густотою посіву і результатами випробувань, а також польовий щоденник, куди записують посів, удобрення, обробки і збирання по кожному полю, плюс підбір гібридів за місцезнаходженням і результати демо-полігонів 2025–2026: урожайність, вологість і рейтинг гібридів. Зелено-жовтий інтерфейс з нижнім меню, як у звичайного застосунку на телефоні.">
 <meta name="theme-color" content="#173a1e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -96,6 +96,10 @@ textarea{height:80px;padding:10px 12px}
 .row.d a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.row.d{grid-template-columns:7.5em minmax(0,1fr) 5.2em}.row.d b{font-weight:500;text-align:end;font-size:13px}
 .place{display:inline-block;min-width:28px;text-align:center;border-radius:8px;padding:1px 6px;background:var(--corn2);font-weight:700;font-size:13px}
 .place.g{background:var(--leaf);color:#fff}
+.rec{margin-bottom:12px;border-color:var(--leaf)}.rec h3{margin:0;font-size:18px}.rec .sub{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.recl{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+.recl button{width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.recl b{font-size:16px}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -263,10 +267,80 @@ try{const z=localStorage.getItem("agro-zone");if(z!==null)ui.zone=+z}catch(e){}
 const GRPS=[["all","Усі"],["ранньостиглий","Ранні"],["середньоранній","Середньоранні"],["середньостиглий","Середньостиглі"],["середньопізній","Середньопізні"]];
 
 // ---------- Каталог ----------
+// ---------- Підбір гібридів за місцезнаходженням ----------
+// [область, широта, довгота обласного центру, зона 0 Степ / 1 Лісостеп / 2 Полісся]
+const OBL=[["Вінницька",49.23,28.47,1],["Волинська",50.75,25.33,2],["Дніпропетровська",48.45,35.05,0],["Донецька",48.0,37.8,0],["Житомирська",50.25,28.66,2],
+["Закарпатська",48.62,22.3,1],["Запорізька",47.84,35.14,0],["Івано-Франківська",48.92,24.71,1],["Київська",50.45,30.52,1],["Кіровоградська",48.51,32.26,0],
+["Луганська",48.57,39.31,0],["Львівська",49.84,24.03,1],["Миколаївська",46.97,32.0,0],["Одеська",46.48,30.73,0],["Полтавська",49.59,34.55,1],["Рівненська",50.62,26.25,2],
+["Сумська",50.91,34.8,1],["Тернопільська",49.55,25.59,1],["Харківська",49.99,36.23,1],["Херсонська",46.64,32.61,0],["Хмельницька",49.42,26.99,1],["Черкаська",49.44,32.06,1],
+["Чернівецька",48.29,25.94,1],["Чернігівська",51.5,31.29,2]];
+// орієнтовні межі ФАО для зони
+const FAOWIN=[[200,420],[200,350],[170,300]];
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371};
+const oblBy=n=>OBL.find(o=>o[0]===n);
+let LOC=null;try{LOC=JSON.parse(localStorage.getItem("agro-loc"))}catch(e){}
+if(LOC&&!oblBy(LOC.obl))LOC=null;
+function setLoc(l){LOC=l;ui.zone=oblBy(l.obl)[3];try{localStorage.setItem("agro-loc",JSON.stringify(l));localStorage.setItem("agro-zone",ui.zone)}catch(e){}}
+function recommend(){
+  if(!LOC)return [];
+  const o=oblBy(LOC.obl),lat=LOC.lat??o[1],lon=LOC.lon??o[2],z=o[3],[f0,f1]=FAOWIN[z];
+  return H.filter(h=>h.fao>=f0&&h.fao<=f1).map(h=>{
+    let w=0,sw=0,near=0,nl=[];
+    for(const x of h.demo.list){if(x.d.n<3)continue;const p=oblBy(x.d.o);if(!p)continue;
+      const dist=km(lat,lon,p[1],p[2]),wt=Math.exp(-dist/180)*(x.d.yr===2026?1.2:1);
+      w+=wt*(x.y/x.d.avg*100);sw+=wt;if(dist<250){near++;if(!nl.some(q=>q[0]===x.d.o))nl.push([x.d.o,dist])}}
+    nl=nl.sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
+    const loc=sw>0.15?w/sw:null;
+    const dry=h.res[0]||null;
+    let sc=(loc??(h.demo.idx??100))-100;
+    sc+=Math.min(near,6)*0.6;
+    if(dry)sc+=(dry-8)*(z===0?3:1.5);
+    if(h.pot)sc+=(h.pot-15)*0.8;
+    if(!h.demo.n&&h.extra)sc-=10;
+    const why=[];
+    if(near)why.push(`${near} ${near===1?"полігон":near<5?"полігони":"полігонів"} поблизу (${nl.slice(0,2).join(", ")}${nl.length>2?"…":""}): ${fmtIdx(loc)} до середнього`);
+    else if(h.demo.n)why.push(`полігони по Україні: ${fmtIdx(h.demo.idx)} до середнього`);
+    why.push(`ФАО ${h.fao} підходить для зони «${ZONES[z]}»`);
+    if(dry>=9)why.push("посухостійкість 9 балів");
+    if(h.dens[z])why.push(`густота ${h.dens[z]} тис./га`);
+    return {h,sc,why,near};
+  }).sort((a,b)=>b.sc-a.sc);
+}
+function locate(){
+  const st=$("#locst");
+  const fail=m=>{ui.locMsg=m;catalog()};
+  if(!navigator.geolocation)return fail("Цей пристрій не дає визначити місце. Оберіть область зі списку.");
+  if(st)st.textContent="Визначаю місце…";
+  let done=false;const t=setTimeout(()=>{if(!done){done=true;fail("Не вдалося визначити місце. Оберіть область зі списку.")}},12000);
+  try{navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(t);
+      const {latitude:la,longitude:lo}=p.coords;
+      const o=[...OBL].sort((a,b)=>km(la,lo,a[1],a[2])-km(la,lo,b[1],b[2]))[0];
+      if(km(la,lo,o[1],o[2])>400)return fail("Схоже, ви не в Україні. Оберіть область зі списку.");
+      ui.locMsg="";setLoc({obl:o[0],lat:la,lon:lo,gps:1});catalog()},
+    ()=>{if(done)return;done=true;clearTimeout(t);fail("Місцезнаходження недоступне (доступ заборонено або вимкнено). Оберіть область зі списку.")},
+    {enableHighAccuracy:false,timeout:10000,maximumAge:3600000})}catch(e){done=true;clearTimeout(t);fail("Тут геолокація недоступна. Оберіть область зі списку.")}
+}
+function recBlock(){
+  const sel=`<select class="search" id="obl" aria-label="Область"><option value="">Оберіть область</option>${OBL.map(o=>`<option ${LOC&&LOC.obl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select>`;
+  if(!LOC)return `<div class="card rec" style="cursor:default"><h3>Що сіяти у вашій місцевості?</h3>
+    <p class="sub">Застосунок визначить зону й запропонує гібриди за ФАО, результатами демо-полігонів поблизу та посухостійкістю.</p>
+    <div class="bar" style="margin:10px 0 0"><button class="btn" data-locate>Визначити моє місце</button>${sel}</div>
+    <p class="sub" id="locst">${esc(ui.locMsg||"")}</p></div>`;
+  const r=recommend(),top=r.slice(0,ui.recAll?r.length:5),z=oblBy(LOC.obl)[3];
+  return `<div class="card rec" style="cursor:default">
+    <div class="fl"><span><h3>Рекомендовано: ${esc(LOC.obl)} обл.</h3><span class="sub">Зона ${esc(ZONES[z])} · ${LOC.gps?"за GPS":"обрано вручну"} · ФАО ${FAOWIN[z].join("–")}</span></span>
+    <button class="back" data-locate style="padding:0 4px">GPS</button></div>
+    <div class="bar" style="margin:8px 0 0">${sel}</div>
+    <p class="sub" id="locst">${esc(ui.locMsg||"")}</p>
+    <ol class="recl">${top.map((x,i)=>`<li><button data-h="${x.h.id}"><b>${i+1}. ${esc(x.h.name)}</b>${tagHTML(x.h)}<span class="sub">${x.why.map(esc).join(" · ")}</span></button></li>`).join("")}</ol>
+    ${r.length>5?`<button class="btn alt" data-recall style="width:100%">${ui.recAll?"Згорнути":"Показати всі підходящі ("+r.length+")"}</button>`:""}
+    <p class="note">Підбір орієнтовний: зона визначається за областю, полігони ближче до вас важать більше. Остаточне рішення — з агрономом.</p></div>`;
+}
 function catalog(){
   let list=H.filter(h=>(ui.grp==="all"||h.grp===ui.grp)&&h.name.toLowerCase().includes(ui.q.toLowerCase()));
   list.sort(ui.sort==="demo"?(a,b)=>(b.demo.idx??-1)-(a.demo.idx??-1):ui.sort==="pot"?(a,b)=>(b.pot||0)-(a.pot||0):ui.sort==="dry"?(a,b)=>(b.res[0]||0)-(a.res[0]||0)||a.fao-b.fao:(a,b)=>a.fao-b.fao);
   app.innerHTML=`
+  ${recBlock()}
   <div class="bar"><input class="search" id="q" type="search" placeholder="Пошук гібрида" value="${esc(ui.q)}" aria-label="Пошук гібрида"></div>
   <div class="chips" role="group" aria-label="Група стиглості">${GRPS.map(([k,n])=>`<button class="chip" data-grp="${k}" aria-pressed="${ui.grp===k}">${n}</button>`).join("")}</div>
   <div class="lbl">Моя зона — для густоти посіву</div>
@@ -280,6 +354,7 @@ function catalog(){
     ${h.demo.n?`<span class="dm">Полігони: ${h.demo.n}, ${fmtIdx(h.demo.idx)} до середнього</span>`:""}</span>
     <span class="pot">${h.pot?`<b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small>`:h.demo.avg?`<b style="font-size:18px">${h.demo.avg.toFixed(1)}</b><small>т/га сер. на полігонах</small>`:""}</span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>
   <p class="note">Дані з каталогу гібридів 2025 і списку гібридів для полігонів. Перед використанням звірте з офіційним каталогом.</p>`;
+  const ob=$("#obl");if(ob)ob.onchange=()=>{if(ob.value){ui.locMsg="";setLoc({obl:ob.value})}catalog()};
   const q=$("#q");q.oninput=()=>{ui.q=q.value;const p=q.selectionStart;catalog();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
 }
 function hybrid(h){
@@ -470,7 +545,9 @@ app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
   let b;
   if(b=g("data-hh")){e.preventDefault();e.stopPropagation();if(tab()==="catalog"){ui.hyb=b.dataset.hh;route()}else{ui.pend=b.dataset.hh;location.hash="#catalog"}scrollTo(0,0);return}
-  if(b=g("data-grp")){ui.grp=b.dataset.grp;catalog()}
+  if(g("data-locate"))locate();
+  else if(g("data-recall")){ui.recAll=!ui.recAll;catalog()}
+  else if(b=g("data-grp")){ui.grp=b.dataset.grp;catalog()}
   else if(b=g("data-zone")){ui.zone=+b.dataset.zone;try{localStorage.setItem("agro-zone",ui.zone)}catch(x){}catalog()}
   else if(b=g("data-sort")){ui.sort=b.dataset.sort;catalog()}
   else if(b=g("data-h")){ui.hyb=b.dataset.h;route();scrollTo(0,0)}
