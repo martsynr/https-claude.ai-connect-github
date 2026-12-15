@@ -659,7 +659,7 @@ fab.onclick=()=>opForm(null,ui.hyb?{type:"sow",hybrid:byId(ui.hyb).name}:{});
 
 // ---------- Вхід через Google і хмара (Firebase) ----------
 // Вставте сюди firebaseConfig з консолі Firebase (Налаштування проєкту → Ваші застосунки).
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:"AIzaSyAZ5jJwvA40SX68q9ZytcBTJAHpB8EZ4RI",authDomain:"mais-2a69b.firebaseapp.com",projectId:"mais-2a69b",storageBucket:"mais-2a69b.firebasestorage.app",messagingSenderId:"906195211407",appId:"1:906195211407:web:a1aaddf120722e24eb4cfa"};
 const FB_ON=!!FB_CONFIG&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude\.ai$|claudeusercontent/.test(location.hostname);
 const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
 const onAcctTab=()=>["fields","log"].includes(tab())&&!ui.field;
