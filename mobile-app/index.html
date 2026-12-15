@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Гібриди і щоденник агронома</title>
+<meta name="claude:search" content="Мобільний застосунок для фермера: каталог гібридів кукурудзи з ФАО, потенціалом урожайності, стійкістю, густотою посіву і результатами випробувань, а також польовий щоденник, куди записують посів, удобрення, обробки і збирання по кожному полю. Зелено-жовтий інтерфейс з нижнім меню, як у звичайного застосунку на телефоні.">
+<meta name="theme-color" content="#173a1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ea,#0f1a11);--card:light-dark(#fff,#18281b);--ink:light-dark(#14221a,#eef2e6);--mut:light-dark(#5b6b5e,#a5b5a7);
+--line:light-dark(#e2e0d2,#2a3d2e);--deep:#173a1e;--corn:#f3b81c;--corn2:light-dark(#fff4cf,#3a3212);--red:#d9482b;--leaf:light-dark(#2f7d3a,#6cc277)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--deep);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 96px 18px 16px;position:relative;overflow:hidden}
+header h1{margin:0;font-size:30px;line-height:1.05;font-weight:800;max-width:14ch}
+header p{margin:6px 0 0;color:#cfe3c8;font-size:15px;max-width:40ch}
+header svg{position:absolute;right:-8px;bottom:-6px;height:120%;opacity:.95;pointer-events:none}
+main{max-width:760px;margin:0 auto;padding:14px 16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.search{flex:1 1 200px;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;height:38px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.chip.sm{height:34px;padding:0 12px}
+.lbl{font-size:13px;color:var(--mut);margin:6px 0 4px}
+.list{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:block;width:100%;text-align:start;cursor:pointer}
+.hy{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+.fao{background:var(--corn);color:#2a2000;border-radius:12px;height:58px;display:grid;place-content:center;text-align:center;line-height:1}
+.fao b{font-size:20px;font-weight:800}.fao small{font-size:11px;font-weight:500}
+.hy h3{margin:0;font-size:18px;font-weight:700}
+.hy .sub{font-size:13px;color:var(--mut)}
+.pot{text-align:end}.pot b{font-size:22px;font-weight:800;color:var(--leaf)}.pot small{display:block;font-size:12px;color:var(--mut)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-inline-start:6px;vertical-align:2px;background:var(--red);color:#fff}
+.tag.n{background:var(--leaf)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs a{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;font-size:12px;color:var(--mut);text-decoration:none;min-height:56px}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--leaf);font-weight:700}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));height:56px;padding:0 20px;border-radius:28px;border:0;background:var(--corn);color:#2a2000;font-weight:700;font-size:16px;box-shadow:0 6px 18px #0004;cursor:pointer;z-index:4}
+.btn{height:46px;border-radius:12px;border:0;background:var(--deep);color:#fff;padding:0 18px;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:transparent;color:var(--red);border:1px solid var(--red)}
+.back{background:none;border:0;color:var(--leaf);font-weight:700;padding:8px 0;cursor:pointer;min-height:44px}
+h2{font-size:26px;line-height:1.1;margin:4px 0 4px;font-weight:800}
+h4{margin:18px 0 8px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.kpi b{display:block;font-size:22px;font-weight:800}.kpi span{font-size:12px;color:var(--mut)}
+.res{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+.track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.track i{display:block;height:100%;background:var(--leaf);border-radius:5px}
+.row.t .track i{background:var(--corn)}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zones div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--mut)}
+.zones b{display:block;color:var(--ink);font-size:16px}
+.zones .on{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pills span{background:var(--corn2);border-radius:8px;padding:4px 10px;font-size:13px}
+.note{font-size:13px;color:var(--mut)}
+.op{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.op h5{margin:0;font-size:16px}.op p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.day{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:500}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.fl h3{margin:0;font-size:18px}.fl .sub{font-size:13px;color:var(--mut)}
+.fl .last{font-size:13px;margin-top:6px}
+dialog{border:0;border-radius:20px 20px 0 0;padding:0;width:100%;max-width:640px;margin:auto auto 0;background:var(--card);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:#0008}
+dialog form{padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
+dialog h3{margin:0 0 4px;font-size:22px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select,textarea{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+textarea{height:80px;padding:10px 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.acts .btn{flex:1 1 120px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.types button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 4px;font-size:13px;cursor:pointer;min-height:56px;display:grid;justify-items:center;gap:2px}
+.types button[aria-pressed=true]{border-color:var(--leaf);box-shadow:inset 0 0 0 2px var(--leaf);font-weight:700}
+.types i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.hint{background:var(--corn2);border-radius:10px;padding:8px 12px;font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.cmp{display:flex;gap:8px;align-items:center}
+:focus-visible{outline:3px solid var(--corn);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">Каталог гібридів</h1>
+  <p id="sub">27 гібридів кукурудзи з каталогу 2025: ФАО, потенціал, стійкість, густота</p>
+  <svg viewBox="0 0 120 140" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M70 140V20" stroke="#4f9a4a" stroke-width="5"/><path d="M70 100C40 90 25 70 18 50M70 80c25-8 38-26 44-46M70 120c-22-2-40-12-52-26" stroke="#6cbf5b" stroke-width="6"/></g><ellipse cx="86" cy="60" rx="11" ry="26" fill="#f3b81c" transform="rotate(18 86 60)"/><g fill="#d99a06" transform="rotate(18 86 60)"><circle cx="82" cy="44" r="2.4"/><circle cx="89" cy="44" r="2.4"/><circle cx="82" cy="52" r="2.4"/><circle cx="89" cy="52" r="2.4"/><circle cx="82" cy="60" r="2.4"/><circle cx="89" cy="60" r="2.4"/><circle cx="82" cy="68" r="2.4"/><circle cx="89" cy="68" r="2.4"/><circle cx="82" cy="76" r="2.4"/><circle cx="89" cy="76" r="2.4"/></g><path d="M78 84c-6-10-8-24-4-36M96 82c4-12 4-24-2-36" stroke="#8fd27a" stroke-width="4" fill="none"/></svg>
+</header>
+<main id="app"></main>
+<button class="fab" id="fab" hidden>+ Запис</button>
+<nav class="tabs" aria-label="Розділи">
+  <a href="#catalog" data-t="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="11" rx="4.5" ry="8"/><path d="M9 7h6M8.5 11h7M9 15h6M12 19v3"/></svg>Каталог</a>
+  <a href="#fields" data-t="fields"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20l4-14h10l4 14z"/><path d="M9 6l-2 14M15 6l2 14M5 13h14"/></svg>Мої поля</a>
+  <a href="#log" data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Щоденник</a>
+</nav>
+
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- Дані каталогу (з «Каталог 2025 Маїс», розпізнано з PDF — звірте значення) ----------
+// [назва, ФАО, група, потенціал т/га, рядів, зерно, лист при збиранні, [посухо, жаро, пухирч. сажка, летюча сажка, метелик, вилягання], [холодост., старт. ріст, вологовіддача], [густота Степ, Лісостеп, Полісся], [вегет. дні Степ, Лісостеп, Полісся], випробування, мітка]
+const RAW=[
+["ДМС Юніті",170,"ранньостиглий",15.0,"14-16","зубоподібне","живий",[null,9,8,9,9,8],"ВВВ",["50-55","75-80","85-90"],[96,100,106],"Мена 13.1;Сквира 10.1;Бобровиця 8.9;Волочиськ 9;Васютинці 9.4;Іллінці 8.2;Катеринопіль 12.8;Чортків 12.6;Заліщики 10.5;Дніпро 11.8;Верхньодніпровськ 12.2",""],
+["Локус",210,"середньоранній",13.6,"14-16","кременисте","сухий",[null,null,9,9,9,8],"СВВ",["50-55","70-75","75-80"],[104,107,109],"Мена 10.9;Бобровиця 9.7;Сквира 10.6;Жашків 10.1;Васютинці 10.1;Чортків 11.7;Синельникове 8.6;Томашпіль 7.7;Млинок 10.1;Заліщики 7.9;Дніпро 9.1;Верхньодніпровськ 8.3","Спецпропозиція"],
+["ДМС Гільдія",220,"середньоранній",16.1,"14-16","зубоподібне","сухий",[8,7,8,8,9,9],"СВВ",["50-55","70-75","75-80"],[104,107,109],"Мена 14.5;Сквира 11.2;Бобровиця 12;Васютинці 10.9;Іллінці 10.3;Млинок 11.9;Чортків 14.4;Синельникове 10.8;Катеринопіль 12.8;Заліщики 10.7;Дніпро 14.2",""],
+["ДМС Ліберті",220,"середньоранній",13.1,"14-16","зубоподібне","живий",[9,9,8,8,9,8],"ВВВ",["55-60","70-80","80-90"],[104,107,109],"Мена 13.6;Сквира 11.5;Волочиськ 9.5;Васютинці 11.5;Іллінці 10.4;Кобеляки 8.9;Чортків 14.4;Синельникове 9.4;Катеринопіль 12.8;Заліщики 10.1;Бершадь 10.1;Дніпро 14.3;Томашпіль 10.2;Верхньодніпровськ 8.1",""],
+["ДМС Кортес",230,"середньоранній",15.5,"14-16","зубоподібне","живий",[9,null,8,9,8,8],"ВВВ",["50-55","70-75","70-80"],[104,107,110],"Мена 11.6;Сквира 10.1;Бобровиця 10.5;Васютинці 10.9;Кобеляки 8.7;Іллінці 9.5;Чортків 13.4;Вільне 8.9;Катеринопіль 11.4;Заліщики 10.6;Дніпро 12.2;Томашпіль 9.6;Славгород 9.6",""],
+["ДМС Ефес",250,"середньоранній",14.1,"14-16","зубоподібне","сухий",[9,9,8,8,8,9],"СВВ",["50-60","60-70","70-80"],[107,108,110],"Бобровиця 8.5;Сквира 11.7;Волочиськ 9.7;Іллінці 10.8;Кобеляки 10.8;Чортків 14.2;Синельникове 9.6;Заліщики 10.7;Катеринопіль 11.6;Дніпро 13;Томашпіль 10;Солоне 10.6;Верхньодніпровськ 10.3",""],
+["ДМС Домен",260,"середньоранній",16.5,"14-16","зубоподібне","сухий",[8,7,8,9,null,9],"СВВ",["50-60","60-70","70-80"],[107,108,110],"Мена 13.1;Сквира 10.6;Бобровиця 12.3;Васютинці 11.6;Кобеляки 9.3;Іллінці 10.2;Чортків 15.5;Вільне 9.5;Заліщики 11.1;Катеринопіль 14.2;Дніпро 12.2;Верхньодніпровськ 11.6",""],
+["ДМС Прайм",260,"середньоранній",15.2,"14-16","зубоподібне","живий",[null,8,9,9,8,8],"ВВВ",["50-55","65-75","70-80"],[106,110,112],"Сквира 10.2;Мена 12.9;Бобровиця 10.6;Жашків 11.3;Васютинці 11.1;Волочиськ 9.5;Успенка 11.1;Чортків 14.6;Іллінці 10.7;Кобеляки 9.8;Мукачево 10;Катеринопіль 11.4;Синельникове 10.1;Заліщики 10.1;Бершадь 10.1;Дніпро 12.1;Томашпіль 9.3;Славгород 8.9;Верхньодніпровськ 11.2","Спецпропозиція"],
+["ДМС Гроно",260,"середньоранній",15.0,"","зубоподібне","сухий",[8,8,9,8,8,8],"ВВВ",["45-50","65-70","80-85"],[109,110,112],"Мена 12.4;Сквира 10.2;Жашків 10.1;Успенка 11.5;Волочиськ 10;Іллінці 11;Васютинці 11.5;Кобеляки 10.5;Чортків 12.9;Синельникове 8.4;Катеринопіль 12.1;Заліщики 10.1;Бершадь 10.1;Дніпро 11.8;Томашпіль 9.6;Солоне 10.2;Верхньодніпровськ 11.6",""],
+["ДМС Трістан",270,"середньоранній",16.5,"14-18","зубоподібне","живий",[9,8,9,8,8,8],"СВВ",["45-50","60-70","65-70"],[108,112,116],"Сквира 13.4;Мена 13.2;Бобровиця 12.1;Васютинці 12.9;Іллінці 10.6;Кобеляки 9.3;Млинок 12.2;Чортків 14.7;Славгород 10.8;Катеринопіль 14;Заліщики 11.7;Дніпро 13.3","Спецпропозиція"],
+["ДМС Сапфір",290,"середньоранній",15.5,"14-16","зубоподібне","сухий",[9,9,8,8,9,8],"ВВВ",["45-50","60-70","70-80"],[109,112,115],"Мена 13;Сквира 11.4;Бобровиця 11.4;Іллінці 10.3;Васютинці 11.6;Кобеляки 9.7;Чортків 14;Катеринопіль 13.3;Синельникове 10.2;Заліщики 10.6;Дніпро 11.8;Верхньодніпровськ 10.1",""],
+["ДМС Тренд",290,"середньоранній",16.1,"14-16","зубоподібне","живий",[9,9,8,8,9,9],"ВВВ",["45-50","65-70","80-85"],[110,111,114],"Мена 13.1;Сквира 11.3;Бобровиця 11.2;Волочиськ 10;Тальне 12.7;Млинок 10.8;Васютинці 10.8;Іллінці 11.4;Кобеляки 10.6;Чортків 12.7;Заліщики 12.9;Синельникове 10.2;Катеринопіль 14;Славгород 9.6;Бершадь 10.8;Дніпро 14.4;Томашпіль 10;Верхньодніпровськ 12.1",""],
+["ДМС Таллер",290,"середньоранній",16.5,"14-16","зубоподібне","сухий",[null,9,9,8,8,8],"??В",["40-50","60-70","70-80"],[111,112,114],"Мена 13.5;Торчин 10.1;Крупець 12;Миронівка 10.8;Скорики 15.3;Млинок 12.2;Настасів 12;Заліщики 13;Дніпро 10.4",""],
+["ДМ Вікторія",290,"середньоранній",15.5,"14-16","зубоподібне","живий",[null,9,9,8,9,null],"ВВВ",["45-50","65-70","80-85"],[110,112,114],"Бобровиця 10.5;Сквира 13.9;Тальне 11.9;Успенка 8.2;Волочиськ 11;Іллінці 11.4;Васютинці 12.9;Кобеляки 11.5;Чортків 13.9;Синельникове 10.6;Заліщики 12.2;Катеринопіль 11.5;Бершадь 10.4;Дніпро 14.5;Томашпіль 11.7;Верхньодніпровськ 11.4","Новинка 2025"],
+["Сплав МС",290,"середньоранній",14.1,"14-16","зубоподібне","сухий",[8,8,8,8,7,8],"СВВ",["45-50","60-70","80-85"],[114,117,119],"Мена 12.1;Сквира 9.1;Жашків 9.8;Васютинці 9.8;Кобеляки 8.5;Іллінці 9.3;Чортків 12.7;Синельникове 8.2;Катеринопіль 12.4;Заліщики 11.7;Бершадь 10.1;Дніпро 11.1;Томашпіль 8.3;Верхньодніпровськ 9.8",""],
+["ДМС 3015",300,"середньостиглий",14.6,"14-16","зубоподібне","сухий",[9,8,null,null,null,9],"ВВВ",["45-50","55-60","75-80"],[110,113,115],"Мена 14.4;Бобровиця 11.1;Сквира 12.1;Жашків 11.1;Успенка 11.5;Мукачево 13.9;Іллінці 11.4;Васютинці 13.3;Кобеляки 10.3;Чортків 12.3;Синельникове 9.4;Катеринопіль 13.1;Заліщики 10.1;Бершадь 10.6;Дніпро 15;Томашпіль 10;Верхньодніпровськ 8.3",""],
+["ДМС Крок",310,"середньостиглий",15.7,"14-16","зубоподібне","живий",[9,9,8,null,9,9],"?ВВ",["50-55","70-75","75-80"],[104,107,109],"Мена 14.3;Сквира 12.9;Бобровиця 13.7;Млинок 13.3;Васютинці 13.4;Кобеляки 10.1;Іллінці 11;Чортків 12.9;Синельникове 9.7;Катеринопіль 10.2;Заліщики 12.1;Дніпро 11.8;Верхньодніпровськ 11.6",""],
+["ДМС 3111",310,"середньостиглий",14.5,"14-18","зубоподібне","живий",[9,null,9,8,9,9],"ВВВ",["45-50","60-70","75-80"],[111,113,115],"Бобровиця 11.1;Сквира 12.2;Жашків 11.8;Млинок 13.1;Волочиськ 10;Васютинці 12.1;Кобеляки 10;Іллінці 12.5;Чортків 14.1;Заліщики 12.2;Синельникове 9.2;Катеринопіль 12.9;Бершадь 10.2;Дніпро 13.5;Томашпіль 11;Верхньодніпровськ 10.8",""],
+["ДМС Шатл",310,"середньостиглий",14.9,"14-16","зубоподібне","живий",[9,9,8,8,8,9],"СВВ",["50-60","60-70","70-80"],[113,119,120],"Мена 13;Бобровиця 11.8;Сквира 12.1;Жашків 11.5;Млинок 11;Успенка 9.3;Волочиськ 9.5;Васютинці 11.3;Іллінці 11.5;Кобеляки 8.1;Чортків 13.6;Синельникове 9.6;Катеринопіль 12.4;Заліщики 10.3;Бершадь 10.1;Дніпро 14.2;Томашпіль 10;Верхньодніпровськ 8.3;Славгород 9.5",""],
+["ДМС Форсаж",320,"середньостиглий",16.7,"16-18","зубоподібне","живий",[9,9,8,9,9,8],"ВВВ",["35-40","50-60","65-75"],[125,128,null],"Мена 14.8;Несвіч 10.2;Сквира 12.6;Крупець 13.7;Бобровиця 13.2;Настасів 14.6;Скорики 14.4;Чортків 13.1;Теребовля 13.9;Васютинці 11.5;Катеринопіль 12.1;Синельникове 11.8;Репужинці 13.1;Млинок 12.4",""],
+["ДМ Експенсів",320,"середньостиглий",14.8,"14-16","зубоподібне","живий",[9,9,8,8,8,8],"СВВ",["40-50","50-60","65-75"],[117,119,122],"Мена 13.1;Бобровиця 12;Млинок 11.9;Сквира 11.2;Васютинці 12.4;Кобеляки 11.5;Іллінці 10.4;Чортків 11.7;Синельникове 10.7;Заліщики 12.4;Катеринопіль 12.3;Дніпро 14.1;Томашпіль 11;Верхньодніпровськ 11.6;Славгород 10;Солоне 10.9","Новинка 2025"],
+["ДМС Гонор",340,"середньостиглий",18.1,"14-16","зубоподібне","живий",[9,9,8,9,9,9],"?ВВ",["50-55","70-75","75-80"],[104,107,109],"Мена 13.6;Бобровиця 13.1;Сквира 12.2;Жашків 10.1;Успенка 11.5;Тернопіль 16;Васютинці 13;Кобеляки 10.5;Іллінці 11;Млинок 11.6;Чортків 12.9;Синельникове 10.6;Катеринопіль 12.2;Заліщики 12.2;Бершадь 10.1;Дніпро 11.8;Томашпіль 9.6;Солоне 11.4;Славгород 11.1;Верхньодніпровськ 11.6",""],
+["ДМС Аміго",340,"середньостиглий",18.0,"18-20","зубоподібне","живий",[9,8,7,8,8,null],"СВВ",["45-50","60-70","75-85"],[114,118,123],"Сквира 11.8;Жашків 10.1;Мена 13.7;Бобровиця 11.6;Успенка 11.5;Васютинці 11.5;Іллінці 12.1;Кобеляки 10.6;Чортків 13.6;Синельникове 10;Катеринопіль 14;Заліщики 11.2;Бершадь 10.1;Солоне 10.5;Томашпіль 9.6;Верхньодніпровськ 11.6",""],
+["ДМ Паритет",350,"середньостиглий",14.6,"14-16","зубоподібне","сухий",[null,null,8,8,8,8],"СВВ",["40-50","50-60","65-75"],[117,119,122],"Мена 13.5;Сквира 10.8;Жашків 12.9;Волочиськ 9.6;Васютинці 11.4;Кобеляки 8.9;Іллінці 11.5;Чортків 13.3;Синельникове 10.9;Катеринопіль 13.2;Заліщики 12.2;Бершадь 10.1;Дніпро 14.7;Томашпіль 11.3;Верхньодніпровськ 12.1",""],
+["ДМС Хаммер",360,"середньостиглий",16.9,"16-18","зубоподібне","живий",[9,9,8,8,9,9],"?В?",["40-45","50-60","65-75"],[118,120,123],"Бучач 12;Миронівка 10.9;Скорики 15.6;Заліщики 13.1",""],
+["ДМС 4011",400,"середньостиглий",15.0,"14-16","зубоподібне","живий",[null,null,9,9,9,8],"ВВВ",["35-40","50-60",""],[125,127,null],"Мена 13;Сквира 10.2;Жашків 11.1;Шпола 10;Чортків 12.2;Васютинці 11.8;Кобеляки 8.6;Томашпіль 9.4;Заліщики 10;Катеринопіль 11.5;Синельникове 11.4;Дніпро 10.9;Верхньодніпровськ 12.2",""],
+["ДМ Нейтів",400,"середньопізній",15.0,"16-18","зубоподібне","живий",[null,9,9,9,9,8],"ВВВ",["35-40","50-60",""],[125,127,null],"Мена 13;Сквира 10.2;Жашків 11.1;Шпола 10;Чортків 12.2;Васютинці 11.8;Кобеляки 8.6;Томашпіль 9.4;Синельникове 11.4;Заліщики 10;Катеринопіль 11.5;Славгород 8.9;Дніпро 10.9;Солоне 10.5;Верхньодніпровськ 12.2",""],
+["ДМС Алюр",480,"середньопізній",15.0,"14-16","зубоподібне","живий",[null,9,8,9,9,null],"?ВВ",["50-55","70-75","75-80"],[104,107,109],"Сквира 10.2;Жашків 10.1;Успенка 11.5;Волочиськ 10;Іллінці 11;Васютинці 11.5;Кобеляки 10.5;Чортків 12.9;Синельникове 8.4;Катеринопіль 12.1;Заліщики 10.1;Бершадь 10.1;Дніпро 11.8;Томашпіль 9.6;Верхньодніпровськ 11.6",""]
+];
+const RES=["Посухостійкість","Жаростійкість","Пухирчаста сажка","Летюча сажка","Кукурудзяний метелик","Вилягання"];
+const LET={"В":"висока","С":"середня","Н":"низька","?":"—"};
+const ZONES=["Степ","Лісостеп","Полісся"];
+const H=RAW.map((r,i)=>({id:"h"+i,name:r[0],fao:r[1],grp:r[2],pot:r[3],rows:r[4],grain:r[5],leaf:r[6],res:r[7],cold:r[8][0],start:r[8][1],dry:r[8][2],dens:r[9],veg:r[10],
+  trials:r[11].split(";").map(s=>{const m=s.trim().match(/^(.+?)\s+([\d.]+)$/);return m?{p:m[1],y:+m[2]}:null}).filter(Boolean),tag:r[12]}));
+const byId=id=>H.find(h=>h.id===id);
+const byName=n=>H.find(h=>h.name===n);
+
+// ---------- Типи робіт у щоденнику ----------
+const OPS={
+ sow:{n:"Посів",c:"#2f7d3a",l:"П"},
+ fert:{n:"Удобрення",c:"#3c6fd1",l:"Д"},
+ herb:{n:"Захист (ЗЗР)",c:"#d9482b",l:"З"},
+ till:{n:"Обробіток ґрунту",c:"#8a5a2b",l:"О"},
+ obs:{n:"Огляд поля",c:"#6b5bb5",l:"Г"},
+ harv:{n:"Збирання",c:"#c99100",l:"Ж"}
+};
+
+// ---------- Сховище (на пристрої) ----------
+const KEY="agro-diary-v1";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function sample(){
+  const y=new Date().getFullYear();
+  const f1={id:uid(),name:"Поле за фермою",area:42,place:"Вінницька обл.",zone:1,sample:true};
+  const f2={id:uid()+"b",name:"Біля траси",area:18.5,place:"Вінницька обл.",zone:1,sample:true};
+  return {fields:[f1,f2],ops:[
+    {id:uid()+1,field:f1.id,type:"till",date:y+"-04-02",product:"Дискування, 12 см",note:"Попередник — озима пшениця"},
+    {id:uid()+2,field:f1.id,type:"fert",date:y+"-04-10",product:"Аміачна селітра",rate:"150",unit:"кг/га"},
+    {id:uid()+3,field:f1.id,type:"sow",date:y+"-04-27",hybrid:"ДМС Тренд",density:"68",note:"Ґрунт +11 °C, глибина 5 см"},
+    {id:uid()+4,field:f1.id,type:"herb",date:y+"-05-28",product:"Нікосульфурон + Пріма",rate:"1.0",unit:"л/га",note:"Фаза 4–5 листків"},
+    {id:uid()+5,field:f2.id,type:"sow",date:y+"-04-30",hybrid:"ДМС Гонор",density:"72"},
+    {id:uid()+6,field:f2.id,type:"obs",date:y+"-07-15",note:"Цвітіння, посіви рівні, шкідників не виявлено"}
+  ]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.fields)){S=sample()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+save();
+
+// ---------- Утиліти ----------
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const $=s=>document.querySelector(s);
+const app=$("#app"),dlg=$("#dlg"),frm=$("#frm"),fab=$("#fab");
+const fmtD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"})};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)};
+const fieldOf=id=>S.fields.find(f=>f.id===id);
+const opLine=o=>{
+  if(o.type==="sow")return [o.hybrid,o.density&&o.density+" тис./га"].filter(Boolean).join(" · ");
+  if(o.type==="harv")return [o.yield&&o.yield+" т/га",o.moist&&"волога "+o.moist+"%"].filter(Boolean).join(" · ");
+  return [o.product,o.rate&&(o.rate+" "+(o.unit||""))].filter(Boolean).join(" · ");
+};
+function opHTML(o,showField){
+  const t=OPS[o.type]||OPS.obs,f=fieldOf(o.field);
+  const sub=[showField&&f?f.name:"",opLine(o)].filter(Boolean).join(" — ");
+  return `<button class="card op" data-op="${esc(o.id)}"><span class="ic" style="background:${t.c}">${t.l}</span><span><h5>${esc(t.n)}</h5>${sub?`<p>${esc(sub)}</p>`:""}${o.note?`<p>${esc(o.note)}</p>`:""}</span></button>`;
+}
+function grouped(list,showField){
+  if(!list.length)return `<p class="empty">Записів ще немає. Натисніть «+ Запис».</p>`;
+  const s=[...list].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+  let out="",last="";
+  for(const o of s){if(o.date!==last){out+=`<div class="day">${esc(fmtD(o.date))}</div>`;last=o.date}out+=opHTML(o,showField)}
+  return `<div class="list">${out}</div>`;
+}
+
+// ---------- Стан інтерфейсу ----------
+const ui={q:"",grp:"all",zone:1,sort:"fao",hyb:null,field:null,logType:"all"};
+try{const z=localStorage.getItem("agro-zone");if(z!==null)ui.zone=+z}catch(e){}
+const GRPS=[["all","Усі"],["ранньостиглий","Ранні"],["середньоранній","Середньоранні"],["середньостиглий","Середньостиглі"],["середньопізній","Середньопізні"]];
+
+// ---------- Каталог ----------
+function catalog(){
+  let list=H.filter(h=>(ui.grp==="all"||h.grp===ui.grp)&&h.name.toLowerCase().includes(ui.q.toLowerCase()));
+  list.sort(ui.sort==="pot"?(a,b)=>b.pot-a.pot:ui.sort==="dry"?(a,b)=>(b.res[0]||0)-(a.res[0]||0)||a.fao-b.fao:(a,b)=>a.fao-b.fao);
+  app.innerHTML=`
+  <div class="bar"><input class="search" id="q" type="search" placeholder="Пошук гібрида" value="${esc(ui.q)}" aria-label="Пошук гібрида"></div>
+  <div class="chips" role="group" aria-label="Група стиглості">${GRPS.map(([k,n])=>`<button class="chip" data-grp="${k}" aria-pressed="${ui.grp===k}">${n}</button>`).join("")}</div>
+  <div class="lbl">Моя зона — для густоти посіву</div>
+  <div class="chips" role="group" aria-label="Зона">${ZONES.map((z,i)=>`<button class="chip sm" data-zone="${i}" aria-pressed="${ui.zone===i}">${z}</button>`).join("")}
+   <span style="flex:none;width:8px"></span>
+   ${[["fao","За ФАО"],["pot","За потенціалом"],["dry","Посухостійкі"]].map(([k,n])=>`<button class="chip sm" data-sort="${k}" aria-pressed="${ui.sort===k}">${n}</button>`).join("")}</div>
+  <div class="list">${list.map(h=>`<button class="card hy" data-h="${h.id}">
+    <span class="fao"><b>${h.fao}</b><small>ФАО</small></span>
+    <span><h3>${esc(h.name)}${h.tag?`<span class="tag ${h.tag.startsWith("Нов")?"n":""}">${esc(h.tag)}</span>`:""}</h3>
+    <span class="sub">${esc(h.grp)} · ${esc(ZONES[ui.zone])}: ${esc(h.dens[ui.zone]||"—")} тис./га</span></span>
+    <span class="pot"><b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small></span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>
+  <p class="note">Дані з каталогу гібридів 2025. Перед використанням звірте з офіційним каталогом.</p>`;
+  const q=$("#q");q.oninput=()=>{ui.q=q.value;const p=q.selectionStart;catalog();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
+}
+function hybrid(h){
+  const mine=S.ops.filter(o=>o.type==="sow"&&o.hybrid===h.name);
+  const maxT=Math.max(...h.trials.map(t=>t.y),1);
+  const avg=h.trials.length?(h.trials.reduce((s,t)=>s+t.y,0)/h.trials.length):0;
+  app.innerHTML=`
+  <button class="back" data-back>← Каталог</button>
+  <h2>${esc(h.name)}${h.tag?`<span class="tag ${h.tag.startsWith("Нов")?"n":""}">${esc(h.tag)}</span>`:""}</h2>
+  <div class="note">Простий модифікований гібрид · ${esc(h.grp)}</div>
+  <div class="kpis">
+    <div class="kpi"><b>${h.fao}</b><span>ФАО</span></div>
+    <div class="kpi"><b>${h.pot.toFixed(1)}</b><span>т/га потенціал</span></div>
+    <div class="kpi"><b>${avg?avg.toFixed(1):"—"}</b><span>т/га сер. у випробуваннях</span></div>
+  </div>
+  <div class="pills">${[h.rows&&h.rows+" рядів",h.grain&&"зерно "+h.grain,h.leaf&&h.leaf+" лист при збиранні"].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+  <h4>Густота перед збиранням, тис./га</h4>
+  <div class="zones">${ZONES.map((z,i)=>`<div class="${i===ui.zone?"on":""}">${z}<b>${esc(h.dens[i]||"—")}</b>${h.veg[i]?h.veg[i]+" днів вегетації":""}</div>`).join("")}</div>
+  <h4>Стійкість (бали 1–9)</h4>
+  <div class="res">${RES.map((n,i)=>`<div class="row"><span>${n}</span><span class="track"><i style="width:${(h.res[i]||0)/9*100}%"></i></span><b>${h.res[i]??"—"}</b></div>`).join("")}</div>
+  <div class="pills" style="margin-top:10px">
+    <span>Холодостійкість: ${LET[h.cold]||"—"}</span><span>Стартовий ріст: ${LET[h.start]||"—"}</span><span>Вологовіддача: ${LET[h.dry]||"—"}</span></div>
+  <h4>Урожайність у випробуваннях, т/га</h4>
+  <div class="res">${[...h.trials].sort((a,b)=>b.y-a.y).map(t=>`<div class="row t"><span>${esc(t.p)}</span><span class="track"><i style="width:${t.y/maxT*100}%"></i></span><b>${t.y}</b></div>`).join("")}</div>
+  <h4>Мої поля з цим гібридом</h4>
+  ${mine.length?`<div class="list">${mine.map(o=>opHTML(o,true)).join("")}</div>`:`<p class="note">Ще не сіяли. Додайте посів у щоденник.</p>`}
+  <div class="acts"><button class="btn" data-sowh="${h.id}">Записати посів цього гібрида</button></div>`;
+}
+
+// ---------- Поля ----------
+function fields(){
+  app.innerHTML=`
+  <div class="acts" style="margin:0 0 12px"><button class="btn alt" data-newfield>+ Додати поле</button></div>
+  <div class="list">${S.fields.map(f=>{
+    const ops=S.ops.filter(o=>o.field===f.id).sort((a,b)=>b.date.localeCompare(a.date));
+    const sow=ops.find(o=>o.type==="sow"),last=ops[0];
+    return `<button class="card" data-f="${esc(f.id)}"><span class="fl"><span><h3>${esc(f.name)}</h3>
+      <span class="sub">${esc(f.area)} га · ${esc(f.place||"")} · ${esc(ZONES[f.zone]||"")}</span></span>
+      <span class="pot"><b style="font-size:18px">${esc(sow?sow.hybrid:"—")}</b><small>гібрид</small></span></span>
+      ${last?`<div class="last">Остання робота: ${esc(OPS[last.type].n)}, ${esc(fmtD(last.date))}</div>`:""}</button>`}).join("")||`<p class="empty">Поки немає полів</p>`}</div>
+  ${S.fields.some(f=>f.sample)?`<p class="note">Поля «Поле за фермою» і «Біля траси» — приклад, їх можна видалити.</p>`:""}`;
+}
+function field(f){
+  const ops=S.ops.filter(o=>o.field===f.id);
+  const harv=ops.filter(o=>o.type==="harv"&&o.yield);
+  app.innerHTML=`
+  <button class="back" data-back>← Мої поля</button>
+  <h2>${esc(f.name)}</h2>
+  <div class="note">${esc(f.area)} га · ${esc(f.place||"")} · ${esc(ZONES[f.zone]||"")}</div>
+  <div class="kpis">
+    <div class="kpi"><b>${ops.length}</b><span>записів</span></div>
+    <div class="kpi"><b>${esc((ops.filter(o=>o.type==="sow").pop()||{}).hybrid||"—")}</b><span>гібрид</span></div>
+    <div class="kpi"><b>${harv.length?esc(harv[harv.length-1].yield):"—"}</b><span>т/га урожай</span></div>
+  </div>
+  <div class="acts" style="margin-bottom:6px"><button class="btn alt" data-editfield="${esc(f.id)}">Змінити поле</button></div>
+  ${grouped(ops,false)}`;
+}
+
+// ---------- Щоденник ----------
+function log(){
+  const list=S.ops.filter(o=>ui.logType==="all"||o.type===ui.logType);
+  app.innerHTML=`
+  <div class="chips" role="group" aria-label="Тип робіт"><button class="chip" data-lt="all" aria-pressed="${ui.logType==="all"}">Усі</button>${Object.entries(OPS).map(([k,t])=>`<button class="chip" data-lt="${k}" aria-pressed="${ui.logType===k}">${t.n}</button>`).join("")}</div>
+  ${grouped(list,true)}
+  <div class="acts"><button class="btn alt" data-csv>Скопіювати щоденник (CSV)</button></div>`;
+}
+
+// ---------- Форми ----------
+function opForm(o,preset={}){
+  if(!S.fields.length){fieldForm();toast("Спершу додайте поле");return}
+  const isNew=!o;o=o||{id:uid(),type:preset.type||"sow",date:today(),field:preset.field||ui.field||S.fields[0].id,hybrid:preset.hybrid||""};
+  let type=o.type;
+  const draw=()=>{
+    const f=fieldOf(frm.field?.value||o.field)||S.fields[0];
+    const h=byName(frm.hybrid?.value||o.hybrid);
+    frm.innerHTML=`<h3>${isNew?"Новий запис":"Редагувати запис"}</h3>
+    <div class="types" role="group" aria-label="Тип роботи">${Object.entries(OPS).map(([k,t])=>`<button type="button" data-type="${k}" aria-pressed="${type===k}"><i style="background:${t.c}">${t.l}</i>${t.n}</button>`).join("")}</div>
+    <div class="two"><label>Поле<select name="field">${S.fields.map(x=>`<option value="${esc(x.id)}" ${x.id===f.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+    <label>Дата<input type="date" name="date" value="${esc(frm.date?.value||o.date)}" required></label></div>
+    ${type==="sow"?`
+      <label>Гібрид<select name="hybrid"><option value="">— оберіть —</option>${H.map(x=>`<option ${x.name===(h&&h.name)?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+      ${h?`<div class="hint">${esc(h.name)}, ФАО ${h.fao}: рекомендована густота для зони «${esc(ZONES[f.zone])}» — <b>${esc(h.dens[f.zone]||"—")} тис./га</b></div>`:""}
+      <label>Густота посіву, тис./га<input name="density" inputmode="decimal" value="${esc(o.density||"")}"></label>`:""}
+    ${["fert","herb","till"].includes(type)?`
+      <label>${type==="till"?"Вид обробітку":"Препарат / добриво"}<input name="product" value="${esc(o.product||"")}" placeholder="${type==="fert"?"Напр., NPK 16:16:16":type==="herb"?"Напр., Нікосульфурон":"Напр., дискування 10–12 см"}"></label>
+      ${type!=="till"?`<div class="two"><label>Норма<input name="rate" inputmode="decimal" value="${esc(o.rate||"")}"></label>
+      <label>Одиниці<select name="unit">${["кг/га","л/га","г/га","т/га"].map(u=>`<option ${u===(o.unit||(type==="herb"?"л/га":"кг/га"))?"selected":""}>${u}</option>`).join("")}</select></label></div>`:""}`:""}
+    ${type==="harv"?`<div class="two"><label>Урожайність, т/га<input name="yield" inputmode="decimal" value="${esc(o.yield||"")}"></label>
+      <label>Вологість зерна, %<input name="moist" inputmode="decimal" value="${esc(o.moist||"")}"></label></div>`:""}
+    <label>Нотатка<textarea name="note" placeholder="Погода, фаза розвитку, спостереження">${esc(o.note||"")}</textarea></label>
+    <div class="acts"><button class="btn" value="save">Зберегти</button><button class="btn alt" type="button" data-close>Скасувати</button>${isNew?"":`<button class="btn warn" type="button" data-del>Видалити</button>`}</div>`;
+    frm.onclick=e=>{
+      const tb=e.target.closest("[data-type]");if(tb){keep();type=tb.dataset.type;draw();return}
+      if(e.target.closest("[data-close]"))dlg.close();
+      if(e.target.closest("[data-del]")&&e.target.closest("[data-del]").dataset.sure){S.ops=S.ops.filter(x=>x.id!==o.id);save();dlg.close();route();toast("Запис видалено")}
+      else if(e.target.closest("[data-del]")){const b=e.target.closest("[data-del]");b.dataset.sure=1;b.textContent="Точно видалити?"}
+    };
+    frm.onchange=e=>{if(e.target.name==="hybrid"||e.target.name==="field"){keep();draw()}};
+  };
+  const keep=()=>{const d=new FormData(frm);for(const [k,v] of d)o[k]=v};
+  frm.onsubmit=e=>{e.preventDefault();keep();o.type=type;
+    for(const k of ["hybrid","density","product","rate","unit","yield","moist"])if(!frm[k])delete o[k];
+    if(isNew)S.ops.push(o);save();dlg.close();route();toast("Збережено")};
+  draw();dlg.showModal();
+}
+function fieldForm(f){
+  const isNew=!f;f=f||{id:uid(),name:"",area:"",place:"",zone:ui.zone};
+  frm.onclick=null;frm.onchange=null;
+  frm.innerHTML=`<h3>${isNew?"Нове поле":"Редагувати поле"}</h3>
+  <label>Назва поля<input name="name" value="${esc(f.name)}" required placeholder="Напр., Поле №3 за ставком"></label>
+  <div class="two"><label>Площа, га<input name="area" inputmode="decimal" value="${esc(f.area)}" required></label>
+  <label>Зона<select name="zone">${ZONES.map((z,i)=>`<option value="${i}" ${+f.zone===i?"selected":""}>${z}</option>`).join("")}</select></label></div>
+  <label>Розташування<input name="place" value="${esc(f.place)}" placeholder="Область, село"></label>
+  <div class="acts"><button class="btn">Зберегти</button><button class="btn alt" type="button" data-close>Скасувати</button>${isNew?"":`<button class="btn warn" type="button" data-delf>Видалити поле</button>`}</div>`;
+  frm.onclick=e=>{
+    if(e.target.closest("[data-close]"))dlg.close();
+    const d=e.target.closest("[data-delf]");
+    if(d&&d.dataset.sure){S.fields=S.fields.filter(x=>x.id!==f.id);S.ops=S.ops.filter(o=>o.field!==f.id);save();ui.field=null;dlg.close();location.hash="#fields";route();toast("Поле видалено")}
+    else if(d){d.dataset.sure=1;d.textContent="Видалити разом із записами?"}
+  };
+  frm.onsubmit=e=>{e.preventDefault();const d=new FormData(frm);f.name=d.get("name").trim();f.area=d.get("area");f.place=d.get("place");f.zone=+d.get("zone");delete f.sample;
+    if(isNew)S.fields.push(f);save();dlg.close();route();toast("Поле збережено")};
+  dlg.showModal();
+}
+
+// ---------- Маршрути ----------
+const TITLES={catalog:["Каталог гібридів","27 гібридів кукурудзи з каталогу 2025: ФАО, потенціал, стійкість, густота"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"]};
+function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"catalog"}
+function route(){
+  const t=tab();
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.t===t?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  $("#ttl").textContent=TITLES[t][0];$("#sub").textContent=TITLES[t][1];
+  fab.hidden=t==="catalog"&&!ui.hyb;
+  if(t==="catalog")ui.hyb?hybrid(byId(ui.hyb)):catalog();
+  else if(t==="fields"){const f=ui.field&&fieldOf(ui.field);f?field(f):(ui.field=null,fields())}
+  else log();
+}
+addEventListener("hashchange",()=>{ui.hyb=null;ui.field=null;route();scrollTo(0,0)});
+
+app.addEventListener("click",e=>{
+  const g=k=>e.target.closest("["+k+"]");
+  let b;
+  if(b=g("data-grp")){ui.grp=b.dataset.grp;catalog()}
+  else if(b=g("data-zone")){ui.zone=+b.dataset.zone;try{localStorage.setItem("agro-zone",ui.zone)}catch(x){}catalog()}
+  else if(b=g("data-sort")){ui.sort=b.dataset.sort;catalog()}
+  else if(b=g("data-h")){ui.hyb=b.dataset.h;route();scrollTo(0,0)}
+  else if(g("data-back")){ui.hyb=null;ui.field=null;route()}
+  else if(b=g("data-sowh")){opForm(null,{type:"sow",hybrid:byId(b.dataset.sowh).name})}
+  else if(b=g("data-op")){const o=S.ops.find(x=>x.id===b.dataset.op);if(o)opForm(o)}
+  else if(b=g("data-f")){ui.field=b.dataset.f;route();scrollTo(0,0)}
+  else if(g("data-newfield"))fieldForm();
+  else if(b=g("data-editfield"))fieldForm(fieldOf(b.dataset.editfield));
+  else if(b=g("data-lt")){ui.logType=b.dataset.lt;log()}
+  else if(g("data-csv"))copyCSV();
+});
+fab.onclick=()=>opForm(null,ui.hyb?{type:"sow",hybrid:byId(ui.hyb).name}:{});
+
+function copyCSV(){
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["Дата","Поле","Площа, га","Робота","Гібрид","Густота","Препарат","Норма","Од.","Урожай т/га","Волога %","Нотатка"]];
+  for(const o of [...S.ops].sort((a,b)=>a.date.localeCompare(b.date))){const f=fieldOf(o.field)||{};rows.push([o.date,f.name,f.area,OPS[o.type].n,o.hybrid,o.density,o.product,o.rate,o.unit,o.yield,o.moist,o.note])}
+  const csv=rows.map(r=>r.map(q).join(",")).join("\n");
+  navigator.clipboard.writeText(csv).then(()=>toast("Скопійовано. Вставте в Google Таблицю або Excel")).catch(()=>toast("Не вдалося скопіювати"));
+}
+
+route();
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
