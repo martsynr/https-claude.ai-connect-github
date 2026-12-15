@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Гібриди і щоденник агронома</title>
 <meta name="claude:search" content="Мобільний застосунок для фермера: каталог гібридів кукурудзи з ФАО, потенціалом урожайності, стійкістю, густотою посіву і результатами випробувань, а також польовий щоденник, куди записують посів, удобрення, обробки і збирання по кожному полю, плюс підбір гібридів за місцезнаходженням , погоду сезону з відкритого архіву (опади, сума температур, спека) і результати демо-полігонів 2025–2026: урожайність, вологість і рейтинг гібридів. Зелено-жовтий інтерфейс з нижнім меню, як у звичайного застосунку на телефоні.">
-<meta name="theme-color" content="#173a1e">
+<meta name="theme-color" content="#0b3b29">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f6f4ea,#0f1a11);--card:light-dark(#fff,#18281b);--ink:light-dark(#14221a,#eef2e6);--mut:light-dark(#5b6b5e,#a5b5a7);
---line:light-dark(#e2e0d2,#2a3d2e);--deep:#173a1e;--corn:#f3b81c;--corn2:light-dark(#fff4cf,#3a3212);--red:#d9482b;--leaf:light-dark(#2f7d3a,#6cc277)}
+--bg:light-dark(#f3f6ee,#0a1610);--card:light-dark(#fff,#13261b);--ink:light-dark(#1d2b22,#eef2e6);--mut:light-dark(#6b6f6a,#a9b8ad);
+--line:light-dark(#e2e6de,#244031);--deep:#0b3b29;--corn:#f2c200;--corn2:light-dark(#fff6cc,#3a3212);--red:#d9482b;--leaf:light-dark(#14513a,#7cc48c);--lime:#c4d40f;--panel:light-dark(#f3f6ee,#183326)}
+@font-face{font-family:Montserrat;font-weight:600 900;font-display:swap;src:url(vendor/fonts/montserrat-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Montserrat;font-weight:600 900;font-display:swap;src:url(vendor/fonts/montserrat-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,Verdana,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 header{background:var(--deep);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 108px 18px 16px;position:relative;overflow:hidden}
 header h1{margin:0;font-size:30px;line-height:1.05;font-weight:800;max-width:14ch}
@@ -153,6 +153,37 @@ textarea{height:80px;padding:10px 12px}
 .grpc{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left}.grpc .fao b{font-size:16px;white-space:nowrap}.grpc h3{margin:0 0 4px}.grpc .chev{font-size:26px;color:var(--mut)}
 .intro{margin:8px 0 4px;line-height:1.45}.zones small.nr{display:block;color:var(--red);font-size:11px;margin-top:2px}
 .res .row.t span small{display:block;font-size:11px;color:var(--mut)}.res .row.w{grid-template-columns:9.5em minmax(0,1fr) 6.2em}.res .row.w b{font-size:12px;font-weight:600;text-align:right}.note a{color:var(--leaf)}
+h1,h2,h3,h4,h5,.btn,.kpi b,.fao b,.pot b,.chip,.back,nav.tabs a{font-family:Montserrat,system-ui,sans-serif}
+header::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:var(--corn);z-index:0}
+header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
+.btn{border-radius:99px}.btn.alt{border-color:light-dark(#cfdcd3,#2f5240)}
+/* картка гібрида — як на mais-seeds.com */
+.hero{position:relative;overflow:hidden;background:var(--deep);color:#fff;border-radius:22px;padding:22px 18px 18px;margin:6px 0 14px}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:var(--corn)}
+.hero>*{position:relative;z-index:1}
+.eyebrow{display:block;color:var(--corn);font:800 12px/1.4 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;max-width:80%}
+.hero h2{color:#fff;font-size:30px;margin:6px 0 8px}.hero h2 .tag{display:none}.hero p{margin:0 0 14px;color:#e6efe8;font-size:15px;line-height:1.45}
+.htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.ht{border:1.5px solid #ffffff40;border-radius:14px;padding:10px 8px;text-align:center}.ht b{display:block;font:800 24px/1.1 Montserrat,sans-serif;color:var(--corn)}.ht b small{font-size:13px}
+.ht span{font-size:12px;color:#d4e2d8}.ht.y{background:var(--corn);border-color:var(--corn)}.ht.y b,.ht.y span{color:var(--deep)}
+.sect{font-size:22px;line-height:1.15;margin:26px 0 12px;font-weight:800;color:light-dark(var(--deep),#eef2e6)}
+.where{background:var(--panel);border-top:4px solid var(--lime);border-radius:14px;padding:12px 14px;font-size:14px}.where b{color:light-dark(var(--deep),#fff)}
+.rt{padding:8px 0;border-bottom:1px solid var(--line)}.rt:last-child{border:0}.rt .rn{display:block;font-size:14px;margin-bottom:4px}
+.rt .rv{display:flex;align-items:center;gap:10px}.dots{display:flex;gap:4px;flex:1}.dots i{flex:0 1 16px;height:9px;border-radius:5px;background:light-dark(#e6ebe1,#2a4537)}.dots i.f{background:var(--corn)}
+.rt .rv b{font:700 12px Montserrat,sans-serif;color:light-dark(var(--deep),#eef2e6);min-width:88px;text-align:right}
+.ztiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zt{border-radius:16px;padding:12px 8px;text-align:center;background:var(--panel);font-size:11px;color:var(--mut);line-height:1.3;border:2px solid transparent}
+.zt h5{margin:2px 0 6px;font-size:16px;color:var(--ink)}.zt b{display:block;font:800 17px/1.2 Montserrat,sans-serif;color:var(--ink);margin:1px 0 6px}
+.zt em{display:inline-block;font-style:normal;font-weight:700;font-size:10px;border-radius:99px;padding:2px 8px;background:light-dark(#d6d9d4,#33463b);color:var(--ink)}
+.zt.yes{background:var(--deep);color:#cfe0d4}.zt.yes h5{color:#fff}.zt.yes b{color:var(--corn)}.zt.yes em{background:var(--corn);color:var(--deep)}
+.zt.no{opacity:.75}.zt.me{border-color:var(--lime)}
+.spec{display:grid;border-radius:14px;overflow:hidden;background:var(--panel)}
+.spec div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;padding:9px 12px;border-left:4px solid var(--lime);border-bottom:1px solid var(--card);font-size:14px}
+.spec dt{font-weight:700;color:light-dark(var(--deep),#eef2e6)}.spec dd{margin:0}
+.yl{display:grid;gap:8px}.yl .yn{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:3px}.yl .yn small{color:var(--mut)}
+.yb{height:22px;border-radius:99px;background:light-dark(#eef1ea,#203b2d);overflow:hidden}.yb i{display:flex;align-items:center;height:100%;border-radius:99px;background:var(--corn);padding:0 10px;min-width:70px}
+.yb i b{font:800 12px Montserrat,sans-serif;color:var(--deep);white-space:nowrap}
+.grpc{border-top:4px solid var(--lime)!important}
 .ndvi{display:block;width:100%;height:auto;margin:6px 0 2px;overflow:visible}
 .ndvi text{font-size:10px;fill:var(--mut)}.ndvi .g{stroke:var(--line);stroke-width:1}.ndvi .b{stroke:var(--mut);stroke-width:1}
 .ndvi .l{fill:none;stroke:light-dark(#2f7a35,#79bb66);stroke-width:2;stroke-linejoin:round}.ndvi circle{fill:light-dark(#2f7a35,#79bb66);stroke:var(--card);stroke-width:1.5}
@@ -575,38 +606,40 @@ function hybrid(h){
   const S1=h.site,fm=S1?[...S1.f].sort((a,b)=>b[3]-a[3]):[],maxF=Math.max(...fm.map(x=>x[3]),1);
   const avg=fm.length?fm.reduce((s,x)=>s+x[3],0)/fm.length:h.trials.length?(h.trials.reduce((s,t)=>s+t.y,0)/h.trials.length):0;
   const WP={"Низька":25,"Середня":50,"Помірна":50,"Висока":75,"Максимальна":100};
+  const DOT={"Максимальна":10,"Висока":8,"Помірна":6,"Середня":6,"Низька":4},LW={"В":"Висока","С":"Середня","Н":"Низька"};
+  const rate=S1&&S1.rate?S1.rate.map(([n,w])=>[n,w,DOT[w]||0]):[...RES.map((n,i)=>[n,h.res[i]!=null?h.res[i]+" з 9":null,h.res[i]>=9?10:h.res[i]>=8?8:h.res[i]>=7?6:h.res[i]?4:0]),
+    ...[["Холодостійкість",h.cold],["Стартовий ріст",h.start],["Вологовіддача",h.dry]].map(([n,l])=>[n,LW[l]||null,DOT[LW[l]]||0])].filter(x=>x[1]);
+  const dec=v=>String(v).replace(".",",");
+  const spec=[["Група стиглості",h.grp],["Тип гібрида",S1&&S1.ty||(h.extra?"":"Простий модифікований")],["ФАО",h.fao],["Потенціал урожайності",h.pot&&dec(h.pot.toFixed(1))+" т/га"],["Тип зерна",h.grain],["Рядів зерен у качані",h.rows&&h.rows.replace("-","–")],
+    ["Тип рослини під час збирання",h.leaf&&"«"+h.leaf[0].toUpperCase()+h.leaf.slice(1)+" лист»"],["Мінімальна температура посіву",S1&&S1.temp],["Напрям використання",S1&&S1.use]].filter(x=>x[1]);
   app.innerHTML=`
   <button class="back" data-back>← Каталог</button>
-  <h2>${esc(h.name)}${tagHTML(h)}</h2>
-  <div class="note">${h.extra?"":esc((S1&&S1.ty||"Простий модифікований")+" гібрид")+" · "}${esc(h.grp)}</div>
-  ${S1&&S1.i?`<p class="intro">${esc(S1.i)}</p>`:""}
-  ${h.extra?`<div class="kpis">
-    <div class="kpi"><b>${h.fao}</b><span>ФАО</span></div>
-    <div class="kpi"><b>${h.demo.avg?h.demo.avg.toFixed(1):"—"}</b><span>т/га сер. на полігонах</span></div>
-    <div class="kpi"><b>${h.demo.n}</b><span>полігонів</span></div></div>
-  ${h.desc?`<p>${esc(h.desc)}</p>`:""}
-  ${h.use?`<h4>Напрям використання по зонах</h4><div class="zones" style="grid-template-columns:repeat(4,minmax(0,1fr))">${["Південь","Центр","Захід","Північ"].map((z,i)=>`<div>${z}<b>${esc(h.use[i]||"—")}</b></div>`).join("")}</div>`:""}
-  <p class="note">Гібрида немає в каталозі 2025, тому характеристик (стійкість, густота, вегетація) поки немає. ${h.desc?"Опис — зі списку гібридів для полігонів 2025.":"Відоме лише ФАО."}</p>`:`<div class="kpis">
-    <div class="kpi"><b>${h.fao}</b><span>ФАО</span></div>
-    <div class="kpi"><b>${h.pot.toFixed(1)}</b><span>т/га потенціал</span></div>
-    <div class="kpi"><b>${avg?avg.toFixed(1):"—"}</b><span>т/га сер. ${fm.length?"у господарствах":"у випробуваннях"}</span></div>
-  </div>
-  ${S1&&S1.z?`<div class="hint" style="margin:10px 0">Рекомендовані зони: <b>${esc(S1.z)}</b></div>`:""}
-  <div class="pills">${[h.rows&&h.rows+" рядів",h.grain&&"зерно "+h.grain,h.leaf&&h.leaf+" лист при збиранні",S1&&S1.temp&&"сівба від "+S1.temp,S1&&S1.use&&"напрям: "+S1.use].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join("")}</div>
-  <h4>Густота перед збиранням, тис./га</h4>
-  <div class="zones">${ZONES.map((z,i)=>`<div class="${i===ui.zone?"on":""}">${z}<b>${esc(h.dens[i]||"—")}</b>${h.veg[i]?h.veg[i]+" днів вегетації":""}${S1&&S1.rec[i]===false?`<small class="nr">не рекомендовано</small>`:""}</div>`).join("")}</div>
-  ${S1&&S1.rate?`<h4>Стійкість і властивості</h4>
-  <div class="res">${S1.rate.map(([n,w])=>`<div class="row w"><span>${esc(n)}</span><span class="track"><i style="width:${WP[w]||0}%"></i></span><b>${esc(w)}</b></div>`).join("")}</div>`:`<h4>Стійкість (бали 1–9)</h4>
-  <div class="res">${RES.map((n,i)=>`<div class="row"><span>${n}</span><span class="track"><i style="width:${(h.res[i]||0)/9*100}%"></i></span><b>${h.res[i]??"—"}</b></div>`).join("")}</div>
-  <div class="pills" style="margin-top:10px">
-    <span>Холодостійкість: ${LET[h.cold]||"—"}</span><span>Стартовий ріст: ${LET[h.start]||"—"}</span><span>Вологовіддача: ${LET[h.dry]||"—"}</span></div>`}
-  ${fm.length?`<h4>Урожайність у господарствах, т/га</h4>
-  <div class="res">${(ui.allF?fm:fm.slice(0,10)).map(x=>`<div class="row t"><span>${esc(x[0])}<small>${[x[2],x[1]&&x[1]+" обл."].filter(Boolean).join(" · ")}</small></span><span class="track"><i style="width:${x[3]/maxF*100}%"></i></span><b>${x[3]}</b></div>`).join("")}</div>
-  ${fm.length>10?`<button class="btn alt sm" data-allf style="margin-top:6px">${ui.allF?"Згорнути":"Показати всі "+fm.length}</button>`:""}
-  <p class="note">За вологості зерна 14%. Джерело — <a href="https://mais-seeds.com${esc(S1.u)}" target="_blank" rel="noopener">сторінка гібрида на mais-seeds.com</a>.</p>`:`
-  <h4>Урожайність у випробуваннях, т/га</h4>
-  <div class="res">${[...h.trials].sort((a,b)=>b.y-a.y).map(t=>`<div class="row t"><span>${esc(t.p)}</span><span class="track"><i style="width:${t.y/maxT*100}%"></i></span><b>${t.y}</b></div>`).join("")}</div>`}`}
-  <h4>Демо-полігони 2025–2026</h4>
+  <section class="hero"><span class="eyebrow">${esc([h.tag,h.grp+" гібрид"].filter(Boolean).join(" · "))}</span>
+    <h2>${esc(h.name)}</h2>
+    ${S1&&S1.i?`<p>${esc(S1.i)}</p>`:h.desc?`<p>${esc(h.desc)}</p>`:""}
+    <div class="htiles"><div class="ht y"><b>${h.fao}</b><span>ФАО</span></div>
+    ${h.pot?`<div class="ht"><b>${dec(h.pot.toFixed(1))}<small> т/га</small></b><span>потенціал урожайності</span></div>`:""}
+    ${avg?`<div class="ht"><b>${dec(avg.toFixed(1))}<small> т/га</small></b><span>сер. ${fm.length?"у господарствах":"у випробуваннях"}</span></div>`:h.demo.avg?`<div class="ht"><b>${dec(h.demo.avg.toFixed(1))}<small> т/га</small></b><span>сер. на полігонах</span></div>`:""}</div>
+  </section>
+  ${h.extra?`
+  ${h.use?`<h3 class="sect">Напрям використання по зонах</h3><div class="ztiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">${["Південь","Центр","Захід","Північ"].map((z,i)=>`<div class="zt"><h5>${z}</h5><b>${esc(h.use[i]||"—")}</b></div>`).join("")}</div>`:""}
+  <p class="note">Гібрида немає в каталозі 2025 і на mais-seeds.com, тому характеристик (стійкість, густота, вегетація) поки немає. ${h.desc?"Опис — зі списку гібридів для полігонів 2025.":"Відоме лише ФАО."}</p>`:`
+  ${S1&&S1.z?`<div class="where">Де сіяти: <b>${esc(S1.z)}</b></div>`:""}
+  ${rate.length?`<h3 class="sect">Стійкість і властивості</h3>
+  <div>${rate.map(([n,w,k])=>`<div class="rt"><span class="rn">${esc(n)}</span><span class="rv"><span class="dots" aria-hidden="true">${"<i class=f></i>".repeat(k)+"<i></i>".repeat(10-k)}</span><b>${esc(w)}</b></span></div>`).join("")}</div>`:""}
+  <h3 class="sect">Вегетація та густота за зонами</h3>
+  <div class="ztiles">${ZONES.map((z,i)=>{const r=S1?S1.rec[i]:null;return `<div class="zt ${r===false?"no":r?"yes":""} ${i===ui.zone?"me":""}">${r!=null?`<em>${r?"рекомендовано":"не рекомендовано"}</em>`:""}
+    <h5>${z}</h5>Вегетація<b>${h.veg[i]?esc(String(h.veg[i]))+" днів":"—"}</b>Густота перед збиранням<b>${esc((h.dens[i]||"—").replace("-","–"))}</b>тис. рослин/га</div>`}).join("")}</div>
+  <p class="note">Зеленою рамкою позначено вашу зону.</p>
+  ${fm.length?`<h3 class="sect">Урожайність у господарствах</h3>
+  <div class="yl">${(ui.allF?fm:fm.slice(0,10)).map(x=>`<div><div class="yn"><span>${esc(x[0])}<small>${x[1]?" · "+esc(x[1]):""}</small></span><small>${x[2]||""}</small></div><div class="yb"><i style="width:${(x[3]/maxF*100).toFixed(1)}%"><b>${dec(x[3])} т/га</b></i></div></div>`).join("")}</div>
+  ${fm.length>10?`<button class="btn alt sm" data-allf style="margin-top:10px">${ui.allF?"Згорнути":"Показати всі "+fm.length}</button>`:""}
+  <p class="note">У перерахунку на 14% вологості зерна.</p>`:h.trials.length?`
+  <h3 class="sect">Урожайність у випробуваннях</h3>
+  <div class="yl">${[...h.trials].sort((a,b)=>b.y-a.y).map(t=>`<div><div class="yn"><span>${esc(t.p)}</span></div><div class="yb"><i style="width:${(t.y/maxT*100).toFixed(1)}%"><b>${dec(t.y)} т/га</b></i></div></div>`).join("")}</div>`:""}
+  ${spec.length?`<h3 class="sect">Характеристики гібрида</h3><dl class="spec">${spec.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>`:""}
+  ${S1?`<p class="note">Джерело — <a href="https://mais-seeds.com${esc(S1.u)}" target="_blank" rel="noopener">сторінка гібрида на mais-seeds.com</a>.</p>`:""}`}
+  <h3 class="sect">Демо-полігони 2025–2026</h3>
   ${h.demo.n?`<div class="acts" style="margin:0 0 10px"><button class="btn alt" data-hmap="${esc(h.short)}">Показати на карті</button></div><div class="dsum">
     <div class="kpi"><b>${fmtIdx(h.demo.idx)}</b><span>до середнього на полігоні</span></div>
     <div class="kpi"><b>${h.demo.top3} з ${h.demo.ncmp}</b><span>разів у трійці кращих</span></div>
@@ -616,7 +649,7 @@ function hybrid(h){
       <span class="pot"><b style="font-size:20px">${x.y}</b><small>т/га ${x.d.n>=3?`<span class="place ${x.rk===1?"g":""}">${x.rk}/${x.d.n}</span>`:""}</small></span></button>`).join("")}</div>
     <p class="note">Місце — серед усіх гібридів на тому ж полігоні. «До середнього» — наскільки врожай вищий чи нижчий за середній по полігону (лише полігони з 3+ гібридами).</p>`
   :`<p class="note">Цього гібрида не було на демо-полігонах 2025–2026.</p>`}
-  <h4>Мої поля з цим гібридом</h4>
+  <h3 class="sect">Мої поля з цим гібридом</h3>
   ${mine.length?`<div class="list">${mine.map(o=>opHTML(o,true)).join("")}</div>`:`<p class="note">Ще не сіяли. Додайте посів у щоденник.</p>`}
   <div class="acts"><button class="btn" data-sowh="${h.id}">Записати посів цього гібрида</button></div>`;
 }
