@@ -165,7 +165,7 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .hero h2{color:#fff;font-size:30px;margin:6px 0 8px}.hero h2 .tag{display:none}.hero p{margin:0 0 14px;color:#e6efe8;font-size:15px;line-height:1.45}
 .htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .ht{border:1.5px solid #ffffff40;border-radius:14px;padding:10px 8px;text-align:center}.ht b{display:block;font:800 24px/1.1 Montserrat,sans-serif;color:var(--corn)}.ht b small{font-size:13px}
-.ht span{font-size:12px;color:#d4e2d8}.ht.y{background:var(--corn);border-color:var(--corn)}.ht.y b,.ht.y span{color:var(--deep)}
+.ht span{font-size:12px;color:#d4e2d8}.ht.y{border-color:var(--corn)}.ht.y b{font-size:28px}
 .sect{font-size:22px;line-height:1.15;margin:26px 0 12px;font-weight:800;color:light-dark(var(--deep),#eef2e6)}
 .where{background:var(--panel);border-top:4px solid var(--lime);border-radius:14px;padding:12px 14px;font-size:14px}.where b{color:light-dark(var(--deep),#fff)}
 .rt{padding:8px 0;border-bottom:1px solid var(--line)}.rt:last-child{border:0}.rt .rn{display:block;font-size:14px;margin-bottom:4px}
@@ -264,6 +264,25 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .mgrl{display:flex;align-items:center;text-decoration:none;color:inherit;margin-bottom:12px}
 .uidn{font-size:11px;text-align:center}.uidn span{user-select:all;font-family:ui-monospace,monospace}
 nav.tabs a{position:relative}nav.tabs a[data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
+/* фірмова смуга як на mais-seeds.com: червоний початок, салатова лінія, жовта крапка */
+.sect::after,.kba h2::after,.hero h2::after,#sub::after,.okc h2::after{content:"";display:block;height:14px;margin-top:8px;max-width:100%;
+  background:radial-gradient(circle 7px at calc(100% - 7px) 50%,var(--corn) 96%,transparent 100%),
+  radial-gradient(circle 2px at 2px 50%,#e3141b 96%,transparent 100%) 0 0/4px 100% no-repeat,
+  linear-gradient(#e3141b,#e3141b) 2px 50%/32px 4px no-repeat,
+  linear-gradient(var(--lime),var(--lime)) 34px 50%/calc(100% - 44px) 4px no-repeat}
+.sect::after{width:min(100%,var(--lw,100%))}
+#sub::after{margin-top:10px;width:calc(100% + 92px)}
+.okc h2::after{width:60%;margin:10px auto 0}
+.btn{transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.96);filter:brightness(.9)}
+.btn:disabled{opacity:.7;cursor:progress}
+.ordb{box-shadow:0 4px 0 #b38f00,0 8px 18px #0005;position:relative;top:0;transition:top .1s ease,box-shadow .1s ease,filter .1s ease}
+.ordb:active{top:3px;transform:none;box-shadow:0 1px 0 #b38f00,0 3px 8px #0005;filter:brightness(.95)}
+.ordb::before{content:"";display:inline-block;width:18px;height:18px;margin:-3px 8px 0 0;vertical-align:middle;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6'/%3E%3Ccircle cx='10' cy='20' r='1.3'/%3E%3Ccircle cx='17' cy='20' r='1.3'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6'/%3E%3Ccircle cx='10' cy='20' r='1.3'/%3E%3Ccircle cx='17' cy='20' r='1.3'/%3E%3C/svg%3E") center/contain no-repeat}
+.htile{transition:transform .12s ease}.card.row,.kbi,.kbh{transition:transform .12s ease}.kbi:active,.kbh:active,.hmore .card:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -1353,7 +1372,7 @@ async function orderSend(F){
   const qn=parseInt(F.elements.qty.value,10),an=parseFloat(String(F.elements.area.value).replace(",","."));
   const d={hybrid:h.name,fao:h.fao,qty:qn>0&&qn<1e6?qn:null,area:an>0&&an<1e6?an:null,name,phone,obl:F.elements.obl.value,place:F.elements.place.value.trim().slice(0,80),comment:F.elements.comment.value.trim().slice(0,500),
     status:"new",uid:USER?USER.uid:null,src:"app",created:firebase.firestore.FieldValue.serverTimestamp()};
-  const b=$("#ordbtn");b.disabled=true;b.textContent="Надсилаю…";
+  const b=$("#ordbtn");b.disabled=true;b.textContent="Надсилаю…";try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
   try{
     await Promise.race([FB.db.collection("orders").add(d),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
     ME={name,phone,obl:d.obl,place:d.place};MYORD.unshift({t:Date.now(),h:h.name,q:d.qty});MYORD=MYORD.slice(0,20);
@@ -1436,7 +1455,7 @@ app.addEventListener("click",e=>{
   else if(g("data-locate"))locate();
   else if(b=g("data-kbid")){ui.kb=b.dataset.kbid;kb();scrollTo(0,0)}
   else if(g("data-kbback")){ui.kb=null;kb();scrollTo(0,0)}
-  else if(b=g("data-order"))orderGo(b.dataset.order==="calc"?CALC.h:b.dataset.order,b.dataset.order==="calc"?(()=>{const n=Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0));return n>0?n:""})():"");
+  else if(b=g("data-order")){try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}orderGo(b.dataset.order==="calc"?CALC.h:b.dataset.order,b.dataset.order==="calc"?(()=>{const n=Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0));return n>0?n:""})():"");}
   else if(b=g("data-ost")){ui.ost=b.dataset.ost;orders()}
   else if(b=g("data-oset"))orderSet(b.dataset.oset,{status:b.dataset.v});
   else if(b=g("data-onote")){const o=(ORDERS||[]).find(x=>x.id===b.dataset.onote),v=prompt("Нотатка до заявки",o&&o.note||"");if(v!=null)orderSet(b.dataset.onote,{note:v.trim().slice(0,500)})}
