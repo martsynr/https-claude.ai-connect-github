@@ -126,6 +126,15 @@ textarea{height:80px;padding:10px 12px}
 .umap circle[class*=sq],.umap circle[class*=dv]{fill:var(--c)}
 .mleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-bottom:8px}.mleg span{display:flex;align-items:center;gap:5px}.mleg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .minfo{display:flex;gap:10px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding-top:8px}.minfo span{flex:1}
+.plist{display:grid;gap:6px;margin-top:6px}.plist button{display:grid;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);font:inherit;cursor:pointer}.plist .sub{font-size:13px;color:var(--mut)}
+.wh{position:relative;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;height:130px;margin-top:6px}
+.whb{display:grid;grid-template-rows:1fr 22px;background:none;border:0;padding:0;cursor:pointer;color:var(--mut);font:inherit;font-size:11px;border-radius:6px}
+.whb .c{position:relative;display:block}.whb .c i{position:absolute;bottom:0;left:15%;width:70%;border-radius:4px 4px 0 0}
+.whb .y{align-self:center}.whb.on .y{color:var(--ink);font-weight:700}.whb.on .c i{outline:2px solid var(--ink);outline-offset:1px}
+.whb i.p{background:light-dark(#519ced,#6aabf1)}
+.wh.t .whb .c i{bottom:auto}.wh.t .whb .c i.w{bottom:50%;background:light-dark(#e8857c,#ec8f86)}.wh.t .whb .c i.k{top:50%;background:light-dark(#519ced,#6aabf1);border-radius:0 0 4px 4px}
+.wh .nl{position:absolute;left:0;right:0;border-top:2px dashed light-dark(#5b6b5e,#a5b5a7);pointer-events:none;z-index:1}
+.wh.t .nl.z{top:calc((100% - 22px) / 2);border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -333,7 +342,7 @@ function climate(){
   if(!LOC)return null;
   const w=LIVE||wxObl(LOC.obl);if(!w)return null;
   const ys=Object.keys(w.y).sort().slice(-3),av=i=>ys.reduce((s,k)=>s+w.y[k][i],0)/ys.length;
-  return {w,ys,g:av(0),p:av(1),e:av(2),h:av(3),def:av(2)-av(1),src:LIVE?"за GPS-координатами":"за даними обласного центру"};
+  return {w,ys,g:av(0),p:av(1),e:av(2),h:av(3),def:av(2)-av(1),src:LIVE?(LOC.place?"дані для точки "+LOC.place:"дані за GPS-координатами"):"дані обласного центру"};
 }
 function wxRows(a,n){
   return `<div class="wxg">
@@ -346,6 +355,62 @@ function wxMonths(a,n){
   const mx=Math.max(...a.mp,...n.mp,1);
   return `<div class="wxm">${MON.map((m,i)=>`<div><span class="c"><i class="n" style="height:${n.mp[i]/mx*100}%"></i><i style="height:${a.mp[i]/mx*100}%"></i></span><b>${a.mp[i]}</b><span>${m}</span></div>`).join("")}</div>
   <p class="note">Опади по місяцях, мм: зелене — цей сезон, сіре — норма 2016–2025.</p>`;
+}
+
+// ---------- Місце: пошук села, район, погода для точки ----------
+function oblFromAdmin(a1,lat,lon){
+  const t=(a1||"").toLowerCase();
+  let o=OBL.find(x=>t.startsWith(x[0].slice(0,5).toLowerCase()));
+  if(!o&&/^ки[їі]в|^kyiv|^kiev/.test(t))o=oblBy("Київська");
+  if(!o){const n=[...OBL].sort((a,b)=>km(lat,lon,a[1],a[2])-km(lat,lon,b[1],b[2]))[0];if(km(lat,lon,n[1],n[2])<150)o=n}
+  return o?o[0]:null;
+}
+const cyr=v=>v&&/[а-яіїєґ]/i.test(v)?v.replace(/ Район$/," район"):"";
+async function placeSearch(q){
+  q=(q||"").trim();if(q.length<2)return;ui.pq=q;ui.pres=null;ui.locMsg="Шукаю…";catalog();
+  try{
+    const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?"+new URLSearchParams({name:q,count:12,language:"uk",countryCode:"UA"}));
+    if(!r.ok)throw 0;const j=await r.json();
+    ui.pres=(j.results||[]).map(x=>({place:x.name,lat:x.latitude,lon:x.longitude,raion:cyr(x.admin2),obl:oblFromAdmin(x.admin1,x.latitude,x.longitude)})).filter(x=>x.obl).slice(0,8);
+    ui.locMsg=ui.pres.length?"":"Нічого не знайдено. Спробуйте іншу назву або оберіть область.";
+  }catch(e){ui.locMsg="Пошук недоступний — потрібен інтернет (працює в застосунку на сайті). Можна обрати область зі списку."}
+  if(tab()==="catalog"&&!ui.hyb)catalog();
+}
+async function reverseName(la,lo){
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}&zoom=12&accept-language=uk`);
+    if(!r.ok)return;const a=(await r.json()).address||{};
+    const raion=cyr(a.district||a.county||a.state_district||""),place=cyr(a.village||a.town||a.city||a.hamlet||a.suburb||a.municipality||"");
+    if(LOC&&LOC.lat===la&&LOC.lon===lo&&(raion||place)){setLoc({...LOC,raion,place});if(tab()==="catalog"&&!ui.hyb)catalog()}
+  }catch(e){}
+}
+const wxKey=l=>l.lat.toFixed(2)+","+l.lon.toFixed(2);
+function loadLiveWx(){
+  if(!LOC||LOC.lat==null)return;const k=wxKey(LOC);
+  try{const c=JSON.parse(localStorage.getItem("agro-wx"));if(c&&c.k===k&&c.w&&c.w.n){LIVE=c.w;if(Date.now()-c.t<7*864e5)return}}catch(e){}
+  ui.wxLoad=true;
+  liveWx(LOC.lat,LOC.lon).then(w=>{if(!LOC||LOC.lat==null||wxKey(LOC)!==k)return;LIVE=w;try{localStorage.setItem("agro-wx",JSON.stringify({k,t:Date.now(),w}))}catch(e){}})
+    .catch(()=>{}).finally(()=>{ui.wxLoad=false;if(tab()==="catalog"&&!ui.hyb)catalog()});
+}
+// 10 років: опади за сезон або відхилення температури від норми, по роках
+function wxHist(w,yr){
+  const ys=Object.keys(w.y).sort().slice(-11),n=w.n,mode=ui.wxh||"p",avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  let bars,head,note;
+  if(mode==="p"){
+    const v=ys.map(y=>w.y[y][1]),mx=Math.max(...v,n.p)*1.1,cur=w.y[yr][1];
+    head=`${yr}: <b>${cur} мм</b> опадів за квітень–вересень (${sgn(cur-n.p," мм")} до норми ${n.p} мм)`;
+    bars=ys.map((y,k)=>`<button class="whb${y===yr?" on":""}" data-wxyr="${y}" title="${y}: ${v[k]} мм" aria-label="${y}: ${v[k]} мм"><span class="c"><i class="p" style="height:${(v[k]/mx*100).toFixed(1)}%"></i></span><span class="y">’${y.slice(2)}</span></button>`).join("");
+    bars=`<div class="wh"><span class="nl" style="bottom:calc(22px + (100% - 22px) * ${(n.p/mx).toFixed(3)})" title="норма ${n.p} мм"></span>${bars}</div>`;
+    note="Стовпчики — сума опадів за сезон (IV–IX), лінія — норма 2016–2025. Торкніться року, щоб побачити місяці.";
+  }else{
+    const tn=avg(n.mt),d=ys.map(y=>Math.round((avg(w.y[y][7])-tn)*10)/10),mx=Math.max(1.5,...d.map(Math.abs))*1.15,cur=avg(w.y[yr][7]),dc=Math.round((cur-tn)*10)/10;
+    head=`${yr}: середня <b>${cur.toFixed(1)}°C</b> за квітень–вересень (${dc>0?"+":dc<0?"−":"±"}${Math.abs(dc).toFixed(1)}° до норми ${tn.toFixed(1)}°C)`;
+    bars=`<div class="wh t"><span class="nl z"></span>${ys.map((y,k)=>`<button class="whb${y===yr?" on":""}" data-wxyr="${y}" title="${y}: ${d[k]>0?"+":""}${d[k]}°" aria-label="${y}: ${d[k]>0?"+":""}${d[k]} градуса до норми"><span class="c"><i class="${d[k]>=0?"w":"k"}" style="height:${(Math.abs(d[k])/mx*50).toFixed(1)}%"></i></span><span class="y">’${y.slice(2)}</span></button>`).join("")}</div>`;
+    note="Стовпчики — наскільки сезон (IV–IX) був теплішим (червоне) чи холоднішим (синє) за норму 2016–2025.";
+  }
+  return `<h4 style="margin:12px 0 4px">Історія ${ys[0]}–${ys[ys.length-1]}</h4>
+    <div class="chips" role="group" aria-label="Показник"><button class="chip sm" data-wxh="p" aria-pressed="${mode==="p"}">Опади</button><button class="chip sm" data-wxh="t" aria-pressed="${mode==="t"}">Температура</button></div>
+    <p class="sub" style="margin:6px 0 0">${head}</p>${bars}<p class="note">${note}</p>`;
 }
 // орієнтовні межі ФАО для зони
 const FAOWIN=[[200,420],[200,350],[170,300]];
@@ -362,7 +427,7 @@ function recommend(){
   const dw=cl?1+Math.max(0,Math.min(1.5,(cl.def-300)/250)):1;
   return H.filter(h=>h.fao>=f0&&h.fao<=f1).map(h=>{
     let w=0,sw=0,near=0,nl=[];
-    for(const x of h.demo.list){if(x.d.n<3)continue;const p=oblBy(x.d.o);if(!p)continue;
+    for(const x of h.demo.list){if(x.d.n<3)continue;const pc=PLL[x.d.p],p=pc?[0,pc[0],pc[1]]:oblBy(x.d.o);if(!p)continue;
       const dist=km(lat,lon,p[1],p[2]),wt=Math.exp(-dist/180)*(x.d.yr===2026?1.2:1);
       w+=wt*(x.y/x.d.avg*100);sw+=wt;if(dist<250){near++;if(!nl.some(q=>q[0]===x.d.o))nl.push([x.d.o,dist])}}
     nl=nl.sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
@@ -396,23 +461,27 @@ function locate(){
       const {latitude:la,longitude:lo}=p.coords;
       const o=[...OBL].sort((a,b)=>km(la,lo,a[1],a[2])-km(la,lo,b[1],b[2]))[0];
       if(km(la,lo,o[1],o[2])>400)return fail("Схоже, ви не в Україні. Оберіть область зі списку.");
-      ui.locMsg="";LIVE=null;setLoc({obl:o[0],lat:la,lon:lo,gps:1});catalog();
-      liveWx(la,lo).then(w=>{LIVE=w;if(tab()==="catalog"&&!ui.hyb)catalog()}).catch(()=>{})},
+      ui.locMsg="";ui.pres=null;LIVE=null;setLoc({obl:o[0],lat:la,lon:lo,gps:1});loadLiveWx();catalog();reverseName(la,lo)},
     ()=>{if(done)return;done=true;clearTimeout(t);fail("Місцезнаходження недоступне (доступ заборонено або вимкнено). Оберіть область зі списку.")},
     {enableHighAccuracy:false,timeout:10000,maximumAge:3600000})}catch(e){done=true;clearTimeout(t);fail("Тут геолокація недоступна. Оберіть область зі списку.")}
+}
+function placeUI(){
+  return `<form class="bar" id="pform" style="margin:8px 0 0" role="search"><input class="search" name="pq" type="search" placeholder="Знайти село чи місто" value="${esc(ui.pq||"")}" aria-label="Населений пункт"><button class="btn alt">Знайти</button></form>
+    <p class="sub" id="locst">${esc(ui.locMsg||"")}</p>
+    ${ui.pres&&ui.pres.length?`<div class="plist">${ui.pres.map((x,i)=>`<button data-pick="${i}"><b>${esc(x.place)}</b><span class="sub">${esc([x.raion,x.obl+" обл."].filter(Boolean).join(", "))}</span></button>`).join("")}</div>`:""}`;
 }
 function recBlock(){
   const sel=`<select class="search" id="obl" aria-label="Область"><option value="">Оберіть область</option>${OBL.map(o=>`<option ${LOC&&LOC.obl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select>`;
   if(!LOC)return `<div class="card rec" style="cursor:default"><h3>Що сіяти у вашій місцевості?</h3>
     <p class="sub">Застосунок визначить зону й запропонує гібриди за ФАО, результатами демо-полігонів поблизу та посухостійкістю.</p>
     <div class="bar" style="margin:10px 0 0"><button class="btn" data-locate>Визначити моє місце</button>${sel}</div>
-    <p class="sub" id="locst">${esc(ui.locMsg||"")}</p></div>`;
+    ${placeUI()}</div>`;
   const r=recommend(),top=r.slice(0,ui.recAll?r.length:5),z=oblBy(LOC.obl)[3];
   return `<div class="card rec" style="cursor:default">
-    <div class="fl"><span><h3>Рекомендовано: ${esc(LOC.obl)} обл.</h3><span class="sub">Зона ${esc(ZONES[z])} · ${LOC.gps?"за GPS":"обрано вручну"} · ФАО ${FAOWIN[z].join("–")}</span></span>
+    <div class="fl"><span><h3>Рекомендовано: ${esc(LOC.place||LOC.raion||LOC.obl+" обл.")}</h3><span class="sub">${LOC.raion&&LOC.place?esc(LOC.raion)+" · ":""}${LOC.place||LOC.raion?esc(LOC.obl)+" обл. · ":""}Зона ${esc(ZONES[z])} · ${LOC.gps?"за GPS":LOC.lat!=null?"знайдено пошуком":"обрано вручну"} · ФАО ${FAOWIN[z].join("–")}</span></span>
     <button class="back" data-locate style="padding:0 4px">GPS</button></div>
     <div class="bar" style="margin:8px 0 0">${sel}</div>
-    <p class="sub" id="locst">${esc(ui.locMsg||"")}</p>
+    ${placeUI()}
     <ol class="recl">${top.map((x,i)=>`<li><button data-h="${x.h.id}"><b>${i+1}. ${esc(x.h.name)}</b>${tagHTML(x.h)}<span class="sub">${x.why.map(esc).join(" · ")}</span></button></li>`).join("")}</ol>
     ${r.length>5?`<button class="btn alt" data-recall style="width:100%">${ui.recAll?"Згорнути":"Показати всі підходящі ("+r.length+")"}</button>`:""}
     <p class="note">Підбір орієнтовний: зона визначається за областю, полігони ближче до вас важать більше, а посухостійкість — тим більше, чим посушливіші були останні сезони. Остаточне рішення — з агрономом.</p></div>
@@ -425,9 +494,11 @@ function wxBlock(){
   const yr=ui.wxYr&&w.y[ui.wxYr]?ui.wxYr:last,b=w.y[yr],B={g:b[0],p:b[1],e:b[2],h:b[3],hj:b[4],w:b[5],mp:b[6],mt:b[7]};
   const nd=n.e-n.p,dd=cl.def-nd,verdict=dd>120?"значно посушливіше за норму":dd>50?"посушливіше за норму":dd<-50?"вологіше за норму":"близько до норми";
   return `<div class="card rec" style="cursor:default">
-    <h3>Погода: ${esc(LOC.obl)} обл.</h3><span class="sub">Сезон квітень–вересень, ${esc(cl.src)}. Джерело: архів Open-Meteo (ERA5).</span>
+    <h3>Погода: ${esc(LOC.place||LOC.raion||LOC.obl+" обл.")}</h3><span class="sub">${esc([LOC.place&&LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · ${esc(cl.src)}. Джерело: архів Open-Meteo (ERA5).</span>
+    ${LOC.lat!=null&&!LIVE&&ui.wxLoad?`<p class="sub">Завантажую погоду для вашої точки… Поки показано обласний центр.</p>`:""}
     <div class="hint" style="margin:10px 0">Останні 3 сезони: ${verdict} — дефіцит вологи ${Math.round(cl.def)} мм за сезон (норма ~${Math.round(nd)}), ${Math.round(cl.h)} спекотних днів, ГТС ${Math.round(cl.g)}. Стійкий перехід через +10°C зазвичай ${esc(doyStr(n.w))} — орієнтир для початку сівби.</div>
-    <div class="chips" role="group" aria-label="Сезон">${ys.slice(-6).reverse().map(y=>`<button class="chip sm" data-wxyr="${y}" aria-pressed="${y===yr}">${y}</button>`).join("")}</div>
+    ${wxHist(w,yr)}
+    <h4 style="margin:12px 0 4px">Сезон ${yr}</h4>
     ${wxRows(B,n)}
     ${wxMonths(B,n)}
     <p class="note">Перехід через +10°C у ${yr}: ${esc(doyStr(B.w))}. ГТС — сума ефективних температур понад 10°C, мірило тепла для дозрівання (ФАО 200 потребує ~1300, ФАО 300 ~1500, ФАО 400 ~1700).</p></div>`;
@@ -451,7 +522,8 @@ function catalog(){
     ${h.demo.n?`<span class="dm">Полігони: ${h.demo.n}, ${fmtIdx(h.demo.idx)} до середнього</span>`:""}</span>
     <span class="pot">${h.pot?`<b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small>`:h.demo.avg?`<b style="font-size:18px">${h.demo.avg.toFixed(1)}</b><small>т/га сер. на полігонах</small>`:""}</span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>
   <p class="note">Дані з каталогу гібридів 2025 і списку гібридів для полігонів. Перед використанням звірте з офіційним каталогом.</p>`;
-  const ob=$("#obl");if(ob)ob.onchange=()=>{if(ob.value){ui.locMsg="";LIVE=null;setLoc({obl:ob.value})}catalog()};
+  const ob=$("#obl");if(ob)ob.onchange=()=>{if(ob.value){ui.locMsg="";ui.pres=null;LIVE=null;setLoc({obl:ob.value})}catalog()};
+  const pf=$("#pform");if(pf)pf.onsubmit=e=>{e.preventDefault();placeSearch(pf.pq.value)};
   const q=$("#q");q.oninput=()=>{ui.q=q.value;const p=q.selectionStart;catalog();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
 }
 function hybrid(h){
@@ -732,6 +804,8 @@ app.addEventListener("click",e=>{
   else if(g("data-locate"))locate();
   else if(g("data-recall")){ui.recAll=!ui.recAll;catalog()}
   else if(b=g("data-wxyr")){ui.wxYr=b.dataset.wxyr;catalog()}
+  else if(b=g("data-wxh")){ui.wxh=b.dataset.wxh;catalog()}
+  else if(b=g("data-pick")){const x=ui.pres[+b.dataset.pick];ui.pres=null;ui.locMsg="";LIVE=null;ui.wxYr=null;setLoc({obl:x.obl,lat:x.lat,lon:x.lon,place:x.place,raion:x.raion});loadLiveWx();catalog()}
   else if(b=g("data-grp")){ui.grp=b.dataset.grp;catalog()}
   else if(b=g("data-zone")){ui.zone=+b.dataset.zone;try{localStorage.setItem("agro-zone",ui.zone)}catch(x){}catalog()}
   else if(b=g("data-sort")){ui.sort=b.dataset.sort;catalog()}
@@ -882,6 +956,7 @@ function copyCSV(){
 }
 
 route();
+loadLiveWx();
 fbInit();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
