@@ -11,22 +11,41 @@
  * ========================================================================== */
 
 function mais_one_h1( $html ) {
-	if ( substr_count( $html, '<h1' ) < 2 ) {
+	if ( ! is_string( $html ) || substr_count( $html, '<h1' ) < 2 ) {
 		return $html;
 	}
+	$orig = $html;
 	// 1. заголовок шапки теми прихований на сторінках з власним героєм (H1 зі шрифтом Mais Montserrat) → <div>
 	if ( strpos( $html, "<h1 style=\"font-family:'Mais Montserrat'" ) !== false ) {
-		$html = preg_replace( '~<h1 class="entry-title" itemprop="name">(.*?)</h1>~su', '<div class="entry-title" itemprop="name">$1</div>', $html, 1 );
+		$tag = '<h1 class="entry-title" itemprop="name">';
+		$p   = strpos( $html, $tag );
+		$e   = $p === false ? false : strpos( $html, '</h1>', $p );
+		if ( $e !== false ) {
+			$html = substr( $html, 0, $p ) . '<div class="entry-title" itemprop="name">' . substr( $html, $p + strlen( $tag ), $e - $p - strlen( $tag ) ) . '</div>' . substr( $html, $e + 5 );
+		}
 	}
-	// 2. усі H1 після першого → H2
-	$n = 0;
-	return preg_replace_callback(
-		'~<h1(\s[^>]*)?>(.*?)</h1>~su',
-		function ( $m ) use ( &$n ) {
-			return ++$n === 1 ? $m[0] : '<h2' . ( isset( $m[1] ) ? $m[1] : '' ) . '>' . $m[2] . '</h2>';
-		},
-		$html
-	);
+	// 2. усі H1 після першого → H2 (без регулярних виразів по всій сторінці — лише пошук рядків)
+	$out = '';
+	$pos = 0;
+	$n   = 0;
+	while ( ( $p = strpos( $html, '<h1', $pos ) ) !== false ) {
+		$c = substr( $html, $p + 3, 1 );
+		if ( $c !== '>' && $c !== ' ' ) { // напр. <h10 — не наш випадок
+			$out .= substr( $html, $pos, $p + 3 - $pos );
+			$pos  = $p + 3;
+			continue;
+		}
+		$e = strpos( $html, '</h1>', $p );
+		if ( $e === false ) {
+			break;
+		}
+		$out .= substr( $html, $pos, $p - $pos );
+		$el   = substr( $html, $p, $e + 5 - $p );
+		$out .= ++$n === 1 ? $el : '<h2' . substr( $el, 3, -5 ) . '</h2>';
+		$pos  = $e + 5;
+	}
+	$out .= substr( $html, $pos );
+	return ( $out !== '' && strlen( $out ) > strlen( $orig ) / 2 ) ? $out : $orig;
 }
 add_action( 'template_redirect', function () {
 	if ( is_admin() || wp_doing_ajax() || is_feed() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
