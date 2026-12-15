@@ -150,6 +150,7 @@ textarea{height:80px;padding:10px 12px}
 .mapfoot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px}
 .mapfoot .acts{display:flex;gap:6px;flex-wrap:wrap}
 .mvx{width:20px;height:20px;border-radius:50%;background:#f3b81c;border:3px solid #fff;box-shadow:0 0 0 1px #0008}
+.grpc{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left}.grpc .fao b{font-size:16px;white-space:nowrap}.grpc h3{margin:0 0 4px}.grpc .chev{font-size:26px;color:var(--mut)}
 .ndvi{display:block;width:100%;height:auto;margin:6px 0 2px;overflow:visible}
 .ndvi text{font-size:10px;fill:var(--mut)}.ndvi .g{stroke:var(--line);stroke-width:1}.ndvi .b{stroke:var(--mut);stroke-width:1}
 .ndvi .l{fill:none;stroke:light-dark(#2f7a35,#79bb66);stroke-width:2;stroke-linejoin:round}.ndvi circle{fill:light-dark(#2f7a35,#79bb66);stroke:var(--card);stroke-width:1.5}
@@ -521,6 +522,14 @@ function wxBlock(){
     ${wxMonths(B,n)}
     <p class="note">Перехід через +10°C у ${yr}: ${esc(doyStr(B.w))}. ГТС — сума ефективних температур понад 10°C, мірило тепла для дозрівання (ФАО 200 потребує ~1300, ФАО 300 ~1500, ФАО 400 ~1700).</p></div>`;
 }
+// Спершу — групи стиглості, щоб не гортати довгий список
+function grpOverview(){
+  return `<div class="lbl">Групи стиглості</div><div class="list">${GRPS.slice(1).map(([k,n])=>{
+    const g=H.filter(h=>h.grp===k).sort((a,b)=>a.fao-b.fao);if(!g.length)return "";
+    const lo=g[0].fao,hi=g[g.length-1].fao,n2=g.length%10===1&&g.length%100!==11?"гібрид":[2,3,4].includes(g.length%10)&&![12,13,14].includes(g.length%100)?"гібриди":"гібридів";
+    return `<button class="card grpc" data-grp="${k}"><span class="fao"><b>${lo===hi?lo:lo+"–"+hi}</b><small>ФАО</small></span>
+      <span><h3>${n==="Ранні"?"Ранньостиглі":n}</h3><span class="sub">${g.length} ${n2}: ${esc(g.slice(0,4).map(h=>h.short||h.name).join(", "))}${g.length>4?"…":""}</span></span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div>`;
+}
 function catalog(){
   let list=H.filter(h=>(ui.grp==="all"||h.grp===ui.grp)&&h.name.toLowerCase().includes(ui.q.toLowerCase()));
   list.sort(ui.sort==="demo"?(a,b)=>(b.demo.idx??-1)-(a.demo.idx??-1):ui.sort==="pot"?(a,b)=>(b.pot||0)-(a.pot||0):ui.sort==="dry"?(a,b)=>(b.res[0]||0)-(a.res[0]||0)||a.fao-b.fao:(a,b)=>a.fao-b.fao);
@@ -528,7 +537,7 @@ function catalog(){
   ${recBlock()}
   ${pushBlock(true)}
   <div class="bar"><input class="search" id="q" type="search" placeholder="Пошук гібрида" value="${esc(ui.q)}" aria-label="Пошук гібрида"></div>
-  <div class="chips" role="group" aria-label="Група стиглості">${GRPS.map(([k,n])=>`<button class="chip" data-grp="${k}" aria-pressed="${ui.grp===k}">${n}</button>`).join("")}</div>
+  ${ui.grp==="all"&&!ui.q?grpOverview():`<div class="chips" role="group" aria-label="Група стиглості">${GRPS.map(([k,n])=>`<button class="chip" data-grp="${k}" aria-pressed="${ui.grp===k}">${k==="all"?"← Усі групи":n}</button>`).join("")}</div>
   <div class="lbl">Моя зона — для густоти посіву</div>
   <div class="chips" role="group" aria-label="Зона">${ZONES.map((z,i)=>`<button class="chip sm" data-zone="${i}" aria-pressed="${ui.zone===i}">${z}</button>`).join("")}
    <span style="flex:none;width:8px"></span>
@@ -538,7 +547,7 @@ function catalog(){
     <span><h3>${esc(h.name)}${tagHTML(h)}</h3>
     <span class="sub">${esc(h.grp)}${h.extra?"":` · ${esc(ZONES[ui.zone])}: ${esc(h.dens[ui.zone]||"—")} тис./га`}</span>
     ${h.demo.n?`<span class="dm">Полігони: ${h.demo.n}, ${fmtIdx(h.demo.idx)} до середнього</span>`:""}</span>
-    <span class="pot">${h.pot?`<b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small>`:h.demo.avg?`<b style="font-size:18px">${h.demo.avg.toFixed(1)}</b><small>т/га сер. на полігонах</small>`:""}</span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>
+    <span class="pot">${h.pot?`<b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small>`:h.demo.avg?`<b style="font-size:18px">${h.demo.avg.toFixed(1)}</b><small>т/га сер. на полігонах</small>`:""}</span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>`}
   <p class="note">Дані з каталогу гібридів 2025 і списку гібридів для полігонів. Перед використанням звірте з офіційним каталогом.</p>`;
   const ob=$("#obl");if(ob)ob.onchange=()=>{if(ob.value){ui.locMsg="";ui.pres=null;LIVE=null;setLoc({obl:ob.value})}catalog()};
   const pf=$("#pform");if(pf)pf.onsubmit=e=>{e.preventDefault();placeSearch(pf.pq.value)};
