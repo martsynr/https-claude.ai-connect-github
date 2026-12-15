@@ -1,8 +1,8 @@
 {
-  "name": "Гібриди кукурудзи і щоденник агронома",
-  "short_name": "Агрощоденник",
+  "name": "Maister — насіння кукурудзи МАЇС",
+  "short_name": "Maister",
   "lang": "uk",
-  "start_url": "./#catalog",
+  "start_url": "./#home",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -26,5 +26,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "Maister: каталог гібридів кукурудзи Компанії Маїс, калькулятор норми висіву, база знань і щоденник агронома"
 }
