@@ -1241,7 +1241,7 @@ function home(){
     <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Технології вирощування</span></a>
   </div>
   <div class="hmore">
-    <a class="card row" href="#demo"><span class="hs">${HICO.crop}</span><span style="flex:1"><b>Врожай</b><span class="sub" style="display:block">Результати гібридів на демо-полях і карта</span></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="card row" href="#demo"><span class="hs">${HICO.crop}</span><span style="flex:1"><b>Врожай</b><span class="sub" style="display:block">Результати врожайності гібридів</span></span><span class="go" aria-hidden="true">›</span></a>
     <a class="card row" href="#log"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Щоденник агронома</b><span class="sub" style="display:block">${no?no+" "+plural(no,"запис","записи","записів")+" · "+nf+" "+plural(nf,"поле","поля","полів"):"Посів, удобрення, захист, збирання"}</span></span><span class="go" aria-hidden="true">›</span></a>
   </div>
   ${LOC&&LOC.obl?`<p class="note" style="text-align:center;margin-top:14px">📍 ${esc(LOC.place||LOC.raion||LOC.obl+" обл.")} · ${esc(ZONES[ui.zone])}</p>`:""}`;
@@ -1446,7 +1446,7 @@ function useful(){
   </div>
   <div class="hmore">
     ${it("#kb",UICO.cal,"Календар робіт за фазами","Що робити від підготовки поля до збирання",'data-kbid="cal"')}
-    ${it("#demo",HICO.crop,"Врожай на демо-полях","Урожайність гібридів і карта результатів")}
+    ${it("#demo",HICO.crop,"Врожай","Результати врожайності гібридів")}
     ${it("#log",HICO.log,"Щоденник агронома","Посів, удобрення, захист, збирання")}
     ${it("#catalog",UICO.map,"Гібриди для мого регіону","Підбір за місцезнаходженням і погода району")}
   </div>`;
@@ -1485,7 +1485,7 @@ function contact(){
 }
 
 // ---------- Маршрути ----------
-const TITLES={home:["Maister","вирощування кукурудзи"],calc:["Калькулятор","Норма висіву та економіка гібрида"],useful:["Корисне","Калькулятор, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com, каталог 2025 і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Урожайність і вологість гібридів на полях 2025–2026 років"]};
+const TITLES={home:["Maister","вирощування кукурудзи"],calc:["Калькулятор","Норма висіву та економіка гібрида"],useful:["Корисне","Калькулятор, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com, каталог 2025 і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Результати врожайності гібридів"]};
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"home"}
 const NAVOF={fields:"home",log:"home",demo:"useful",order:"contact",orders:"profile",calc:"useful",kb:"useful"};
 function route(){
