@@ -438,10 +438,23 @@ function wxMonths(a,n){
 }
 
 // ---------- Місце: пошук села, район, погода для точки ----------
+// Область за координатами — за межами областей (а не за найближчим обласним центром)
+let OBLP=null;
+function oblAt(la,lo){
+  try{
+    if(!OBLP){const cx=document.createElement("canvas").getContext("2d");OBLP={cx,p:UAMAP.p.map(([n,d])=>[n,new Path2D(d)])}}
+    const x=(lo-UAMAP.lon0)*UAMAP.k*UAMAP.s,y=(UAMAP.lat1-la)*UAMAP.s;
+    for(const [n,p] of OBLP.p)if(OBLP.cx.isPointInPath(p,x,y))return oblBy(n)?n:null;
+    // біля кордону спрощеного контуру — перевіряємо сусідні точки
+    for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2],[3,3],[-3,-3],[3,-3],[-3,3]])for(const [n,p] of OBLP.p)if(OBLP.cx.isPointInPath(p,x+dx,y+dy))return oblBy(n)?n:null;
+  }catch(e){}
+  return null;
+}
 function oblFromAdmin(a1,lat,lon){
   const t=(a1||"").toLowerCase();
   let o=OBL.find(x=>t.startsWith(x[0].slice(0,5).toLowerCase()));
   if(!o&&/^ки[їі]в|^kyiv|^kiev/.test(t))o=oblBy("Київська");
+  if(!o)o=oblBy(oblAt(lat,lon));
   if(!o){const n=[...OBL].sort((a,b)=>km(lat,lon,a[1],a[2])-km(lat,lon,b[1],b[2]))[0];if(km(lat,lon,n[1],n[2])<150)o=n}
   return o?o[0]:null;
 }
@@ -461,7 +474,8 @@ async function reverseName(la,lo){
     const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}&zoom=12&accept-language=uk`);
     if(!r.ok)return;const a=(await r.json()).address||{};
     const raion=cyr(a.district||a.county||a.state_district||""),place=cyr(a.village||a.town||a.city||a.hamlet||a.suburb||a.municipality||"");
-    if(LOC&&LOC.lat===la&&LOC.lon===lo&&(raion||place)){setLoc({...LOC,raion,place});if(tab()==="catalog"&&!ui.hyb)catalog()}
+    const st=OBL.find(x=>(a.state||"").toLowerCase().startsWith(x[0].slice(0,5).toLowerCase()));
+    if(LOC&&LOC.lat===la&&LOC.lon===lo&&(raion||place||st)){setLoc({...LOC,raion,place,obl:st?st[0]:LOC.obl});if(tab()==="catalog"&&!ui.hyb)catalog()}
   }catch(e){}
 }
 const wxKey=l=>l.lat.toFixed(2)+","+l.lon.toFixed(2);
@@ -542,7 +556,7 @@ function locate(){
       const {latitude:la,longitude:lo}=p.coords;
       const o=[...OBL].sort((a,b)=>km(la,lo,a[1],a[2])-km(la,lo,b[1],b[2]))[0];
       if(km(la,lo,o[1],o[2])>400)return fail("Схоже, ви не в Україні. Оберіть область зі списку.");
-      ui.locMsg="";ui.pres=null;LIVE=null;setLoc({obl:o[0],lat:la,lon:lo,gps:1});loadLiveWx();catalog();reverseName(la,lo)},
+      ui.locMsg="";ui.pres=null;LIVE=null;setLoc({obl:oblAt(la,lo)||o[0],lat:la,lon:lo,gps:1});loadLiveWx();catalog();reverseName(la,lo)},
     ()=>{if(done)return;done=true;clearTimeout(t);fail("Місцезнаходження недоступне (доступ заборонено або вимкнено). Оберіть область зі списку.")},
     {enableHighAccuracy:false,timeout:10000,maximumAge:3600000})}catch(e){done=true;clearTimeout(t);fail("Тут геолокація недоступна. Оберіть область зі списку.")}
 }
@@ -1293,6 +1307,8 @@ function copyCSV(){
   navigator.clipboard.writeText(csv).then(()=>toast("Скопійовано. Вставте в Google Таблицю або Excel")).catch(()=>toast("Не вдалося скопіювати"));
 }
 
+// виправляємо область, збережену раніше за найближчим обласним центром
+if(LOC&&LOC.lat!=null){const o=oblAt(LOC.lat,LOC.lon);if(o&&o!==LOC.obl)setLoc({...LOC,obl:o})}
 route();
 loadLiveWx();
 fbInit();
