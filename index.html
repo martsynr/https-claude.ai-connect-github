@@ -283,6 +283,16 @@ nav.tabs a{position:relative}nav.tabs a[data-badge]:not([data-badge=""])::after{
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6'/%3E%3Ccircle cx='10' cy='20' r='1.3'/%3E%3Ccircle cx='17' cy='20' r='1.3'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6'/%3E%3Ccircle cx='10' cy='20' r='1.3'/%3E%3Ccircle cx='17' cy='20' r='1.3'/%3E%3C/svg%3E") center/contain no-repeat}
 .htile{transition:transform .12s ease}.card.row,.kbi,.kbh{transition:transform .12s ease}.kbi:active,.kbh:active,.hmore .card:active{transform:scale(.98)}
+.hotl{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;padding:18px 16px;border-radius:18px;background:var(--deep);color:#fff;text-decoration:none;margin:4px 0 12px;transition:transform .12s ease}
+.hotl:active{transform:scale(.98)}.hotl::after{content:"";position:absolute;right:-30px;top:-30px;width:96px;height:96px;border-radius:50%;background:var(--corn)}
+.hotl .hi{flex:none;width:52px;height:52px;border-radius:16px;background:var(--corn);color:var(--deep);display:grid;place-items:center}.hotl .hi svg{width:28px;height:28px}
+.hotl>span:last-child{position:relative;z-index:1}.hotl b{display:block;font:800 26px/1.15 Montserrat,sans-serif;margin:2px 0;letter-spacing:.01em}.hotl small{display:block;font-size:12px;color:#cfe0c6}
+.msg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.msg a{display:grid;place-items:center;height:48px;border-radius:99px;text-decoration:none;font:700 14px Montserrat,sans-serif;color:#fff;transition:transform .12s ease,filter .12s ease}
+.msg a:active{transform:scale(.96);filter:brightness(.9)}
+.msg .vb{background:#7360f2}.msg .tg{background:#229ed9}.msg .wa{background:#1da851}
+.msg.soc a{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.note a{color:var(--leaf)}
 </style>
 </head>
 <body>
@@ -296,9 +306,9 @@ nav.tabs a{position:relative}nav.tabs a[data-badge]:not([data-badge=""])::after{
 <nav class="tabs" aria-label="Розділи">
   <a href="#home" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>Головна</a>
   <a href="#catalog" data-t="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 14.6C7.6 13.2 7.4 11 7.4 9.2 7.4 5.1 9.3 2 12 2s4.6 3.1 4.6 7.2c0 1.8-.2 4-.8 5.4"/><path d="M12 2.5v9.5M7.6 6.7h8.8M7.5 10.4h9"/><path d="M12 22c-4.4-1-7.4-5-7.9-10 3.5 1.2 6.3 4 7.9 7.5M12 22c4.4-1 7.4-5 7.9-10-3.5 1.2-6.3 4-7.9 7.5"/></svg>Каталог</a>
-  <a href="#calc" data-t="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7v3h-7zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/></svg>Калькулятор</a>
-  <a href="#kb" data-t="kb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12v15H6a2 2 0 0 1-2-2z"/><path d="M16 8h4v10a2 2 0 0 1-2 2h-2M7.5 9h5M7.5 12.5h5M7.5 16h3"/></svg>Знання</a>
   <a href="#profile" data-t="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Профіль</a>
+  <a href="#useful" data-t="useful"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.2v.2h6v-.2c0-.8.3-1.6 1-2.2a6.5 6.5 0 0 0-4-11.6z"/></svg>Корисне</a>
+  <a href="#contact" data-t="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l1.8 4.6-2.4 1.5a11 11 0 0 0 6.5 6.5l1.5-2.4 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>Контакт</a>
 </nav>
 
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
@@ -1341,7 +1351,7 @@ function order(){
   app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button>
   <form id="ordf" class="calc" novalidate>
   <div class="card"><h3 class="sect" style="margin-top:0">Що замовити</h3>
-    <label>Гібрид<select name="h"><option value="">— оберіть гібрид —</option>${hs.map(x=>`<option value="${x.id}" ${x.id===o.h?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
+    <label>Гібрид<select name="h"><option value="">Консультація — гібрид ще не обрано</option>${hs.map(x=>`<option value="${x.id}" ${x.id===o.h?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
     <div class="g2"><label>Кількість, п. о.<input name="qty" inputmode="numeric" placeholder="необов'язково" value="${esc(String(qty))}"></label><label>Площа, га<input name="area" inputmode="decimal" placeholder="необов'язково" value="${esc(String(CALC.h===o.h&&CALC.area||""))}"></label></div>
     <p class="hint" id="ordh">${h&&PRICE[short(h.name)]?`Орієнтовна ціна: ${PRICE[short(h.name)].toLocaleString("uk-UA")} ₴ за посівну одиницю (80 тис. насінин). Остаточну ціну, знижку на обсяг і доставку назве менеджер.`:"Ціну, знижку на обсяг і доставку назве менеджер."}</p>
   </div>
@@ -1363,19 +1373,18 @@ function order(){
 async function orderSend(F){
   const o=ui.ord,h=byId(F.elements.h.value),phone=normPhone(F.elements.phone.value),name=F.elements.name.value.trim();
   const err=m=>{o.err=m;let p=$("#ordf .err");if(!p){p=document.createElement("p");p.className="err";p.setAttribute("role","alert");$("#ordbtn").before(p)}p.textContent=m;p.scrollIntoView({block:"center"})};
-  if(!h)return err("Оберіть гібрид.");
   if(name.length<2)return err("Вкажіть ім'я або назву господарства.");
   if(!phone)return err("Перевірте номер телефону: потрібен український номер, наприклад 067 123 45 67.");
   if(!F.elements.ok.checked)return err("Підтвердьте згоду на обробку даних для зворотного дзвінка.");
   if(!FB)return err(FB_ON?"Немає з'єднання з сервером. Спробуйте ще раз за хвилину або зателефонуйте на гарячу лінію "+HOTLINE+".":"У цій версії заявки не надсилаються. Відкрийте застосунок за посиланням martsynr.github.io або зателефонуйте на гарячу лінію "+HOTLINE+".");
   if(!navigator.onLine)return err("Немає інтернету. Заявку буде можна надіслати, щойно з'явиться зв'язок.");
   const qn=parseInt(F.elements.qty.value,10),an=parseFloat(String(F.elements.area.value).replace(",","."));
-  const d={hybrid:h.name,fao:h.fao,qty:qn>0&&qn<1e6?qn:null,area:an>0&&an<1e6?an:null,name,phone,obl:F.elements.obl.value,place:F.elements.place.value.trim().slice(0,80),comment:F.elements.comment.value.trim().slice(0,500),
+  const d={hybrid:h?h.name:"Консультація",fao:h?h.fao:0,qty:qn>0&&qn<1e6?qn:null,area:an>0&&an<1e6?an:null,name,phone,obl:F.elements.obl.value,place:F.elements.place.value.trim().slice(0,80),comment:F.elements.comment.value.trim().slice(0,500),
     status:"new",uid:USER?USER.uid:null,src:"app",created:firebase.firestore.FieldValue.serverTimestamp()};
   const b=$("#ordbtn");b.disabled=true;b.textContent="Надсилаю…";try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
   try{
     await Promise.race([FB.db.collection("orders").add(d),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
-    ME={name,phone,obl:d.obl,place:d.place};MYORD.unshift({t:Date.now(),h:h.name,q:d.qty});MYORD=MYORD.slice(0,20);
+    ME={name,phone,obl:d.obl,place:d.place};MYORD.unshift({t:Date.now(),h:d.hybrid,q:d.qty});MYORD=MYORD.slice(0,20);
     try{localStorage.setItem("agro-me",JSON.stringify(ME));localStorage.setItem("agro-myord",JSON.stringify(MYORD))}catch(x){}
     o.sent=true;o.phone=phone;o.err="";order();scrollTo(0,0);
   }catch(x){b.disabled=false;b.textContent="Замовити дзвінок менеджера";err("Не вдалося надіслати заявку ("+(x.code||x.message)+"). Спробуйте ще раз або зателефонуйте на гарячу лінію "+HOTLINE+".")}
@@ -1422,10 +1431,60 @@ function ordersXLS(){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="zayavky-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();
 }
 
+// ---------- Корисне ----------
+const UICO={
+ cal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg>`,
+ map:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>`};
+function useful(){
+  const it=(h,ico,t,d,x="")=>`<a class="card row" href="${h}" ${x}><span class="hs">${ico}</span><span style="flex:1"><b>${t}</b><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></a>`;
+  app.innerHTML=`<div class="hgrid">
+    <a class="htile" href="#calc"><span class="hi">${HICO.calc}</span><b>Калькулятор</b><span>Норма висіву та економіка</span></a>
+    <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Технології вирощування</span></a>
+  </div>
+  <div class="hmore">
+    ${it("#kb",UICO.cal,"Календар робіт за фазами","Що робити від підготовки поля до збирання",'data-kbid="cal"')}
+    ${it("#demo",HICO.crop,"Врожай на демо-полях","Урожайність гібридів і карта результатів")}
+    ${it("#log",HICO.log,"Щоденник агронома","Посів, удобрення, захист, збирання")}
+    ${it("#catalog",UICO.map,"Гібриди для мого регіону","Підбір за місцезнаходженням і погода району")}
+  </div>`;
+}
+
+// ---------- Контакти ----------
+const CONTACT={hot:"0800302215",hotT:"0 800 30-22-15",off:"+380566322215",offT:"0 566 32-22-15",mob:"+380672304098",mobT:"067 230-40-98",mail:"marketing@mais-seeds.com",
+  addr:"вул. Музейна, 11, м. Синельникове, 52502",map:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("вул. Музейна 11, Синельникове, Дніпропетровська область")};
+function contact(){
+  const C=CONTACT,ln=(h,ico,t,d)=>`<a class="card row" href="${h}" ${/^https/.test(h)?'target="_blank" rel="noopener"':""}><span class="hs">${ico}</span><span style="flex:1"><b>${t}</b><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></a>`;
+  const PH=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l1.8 4.6-2.4 1.5a11 11 0 0 0 6.5 6.5l1.5-2.4 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>`;
+  const ML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>`;
+  app.innerHTML=`<a class="hotl" href="tel:${C.hot}"><span class="hi">${PH}</span><span><small>Гаряча лінія · безкоштовно</small><b>${C.hotT}</b><small>Пн–Пт, 8:00–17:00</small></span></a>
+  <button class="btn big" data-order="">Замовити дзвінок менеджера</button>
+  <h3 class="sect">Месенджери</h3>
+  <div class="msg">
+    <a href="viber://chat?number=%2B380672304098" class="vb">Viber</a>
+    <a href="https://t.me/+380672304098" target="_blank" rel="noopener" class="tg">Telegram</a>
+    <a href="https://wa.me/380672304098" target="_blank" rel="noopener" class="wa">WhatsApp</a>
+  </div>
+  <p class="note" style="margin-top:6px">${C.mobT} — пишіть у будь-який месенджер</p>
+  <h3 class="sect">Офіс</h3>
+  <div class="hmore" style="margin-top:0">
+    ${ln("tel:"+C.mob,PH,C.mobT,"Мобільний, Viber, Telegram, WhatsApp")}
+    ${ln("tel:"+C.off,PH,C.offT,"Офіс у Синельниковому")}
+    ${ln("mailto:"+C.mail,ML,C.mail,"Пошта відділу маркетингу")}
+    ${ln(C.map,UICO.map,C.addr,"Відкрити на мапі")}
+  </div>
+  <h3 class="sect">Ми в соцмережах</h3>
+  <div class="msg soc">
+    <a href="https://www.facebook.com/mais.seeds" target="_blank" rel="noopener">Facebook</a>
+    <a href="https://www.instagram.com/maisdnipro/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.youtube.com/user/maisdnipro" target="_blank" rel="noopener">YouTube</a>
+  </div>
+  <p class="note" style="text-align:center;margin-top:16px">Компанія Маїс · <a href="https://mais-seeds.com/" target="_blank" rel="noopener">mais-seeds.com</a></p>`;
+}
+
 // ---------- Маршрути ----------
-const TITLES={home:["Компанія Маїс","Насіння кукурудзи та поради агронома"],calc:["Калькулятор","Норма висіву та економіка гібрида"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com, каталог 2025 і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Урожайність і вологість гібридів на полях 2025–2026 років"]};
+const TITLES={home:["Компанія Маїс","Насіння кукурудзи та поради агронома"],calc:["Калькулятор","Норма висіву та економіка гібрида"],useful:["Корисне","Калькулятор, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com, каталог 2025 і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Урожайність і вологість гібридів на полях 2025–2026 років"]};
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"home"}
-const NAVOF={fields:"home",log:"home",demo:"catalog",order:"catalog",orders:"profile"};
+const NAVOF={fields:"home",log:"home",demo:"useful",order:"contact",orders:"profile",calc:"useful",kb:"useful"};
 function route(){
   const t=tab();
   const nt=NAVOF[t]||t;document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.t===nt?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
@@ -1440,9 +1499,11 @@ function route(){
   else if(t==="kb")kb();
   else if(t==="order")order();
   else if(t==="orders")orders();
+  else if(t==="useful")useful();
+  else if(t==="contact")contact();
   else profile();
 }
-addEventListener("hashchange",()=>{ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=null;if(tab()!=="order")ui.ord=null;route();scrollTo(0,0)});
+addEventListener("hashchange",()=>{ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=ui.kbNext||null;ui.kbNext=null;if(tab()!=="order")ui.ord=null;route();scrollTo(0,0)});
 
 app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
@@ -1453,7 +1514,7 @@ app.addEventListener("click",e=>{
   else if(g("data-signin"))signIn();
   else if(g("data-signout")){FB.auth.signOut();toast("Ви вийшли. Записи лишилися на цьому телефоні")}
   else if(g("data-locate"))locate();
-  else if(b=g("data-kbid")){ui.kb=b.dataset.kbid;kb();scrollTo(0,0)}
+  else if(b=g("data-kbid")){e.preventDefault();if(tab()==="kb"){ui.kb=b.dataset.kbid;kb();scrollTo(0,0)}else{ui.kbNext=b.dataset.kbid;location.hash="#kb"}}
   else if(g("data-kbback")){ui.kb=null;kb();scrollTo(0,0)}
   else if(b=g("data-order")){try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}orderGo(b.dataset.order==="calc"?CALC.h:b.dataset.order,b.dataset.order==="calc"?(()=>{const n=Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0));return n>0?n:""})():"");}
   else if(b=g("data-ost")){ui.ost=b.dataset.ost;orders()}
