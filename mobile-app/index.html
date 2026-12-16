@@ -1327,13 +1327,13 @@ function home(){
   const nf=S.fields.length,no=S.ops.length;
   app.innerHTML=`<div class="hgrid">
     <a class="htile" href="#catalog"><span class="hi">${HICO.cat}</span><b>Каталог гібридів</b><span>Підбір за ФАО та регіоном</span></a>
-    <a class="htile" href="#calc"><span class="hi">${HICO.calc}</span><b>Калькулятор</b><span>Норма висіву та економіка</span></a>
+    <a class="htile" href="#useful"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.2v.2h6v-.2c0-.8.3-1.6 1-2.2a6.5 6.5 0 0 0-4-11.6z"/></svg></span><b>Корисне</b><span>Калькулятори і поради</span></a>
     <a class="htile" href="#fields"><span class="hi">${HICO.fld}</span><b>Мої поля</b><span>Умови та результати</span></a>
     <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Технології вирощування</span></a>
   </div>
   <div class="hmore">
     <a class="card row" href="#demo"><span class="hs">${HICO.crop}</span><span style="flex:1"><b>Врожай</b><span class="sub" style="display:block">Результати врожайності гібридів</span></span><span class="go" aria-hidden="true">›</span></a>
-    <a class="card row" href="#log"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Щоденник агронома</b><span class="sub" style="display:block">${no?no+" "+plural(no,"запис","записи","записів")+" · "+nf+" "+plural(nf,"поле","поля","полів"):"Посів, удобрення, захист, збирання"}</span></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="card row fk" href="#order" data-fake><span class="hs">${FKI}</span><span style="flex:1"><b>Повідомити про підробку</b><span class="sub" style="display:block">Підозріле насіння під маркою ДМС чи Маїс</span></span><span class="go" aria-hidden="true">›</span></a>
     ${loyHome()}
   </div>
   ${LOC&&LOC.obl?`<p class="note" style="text-align:center;margin-top:14px">📍 ${esc(LOC.place||LOC.raion||LOC.obl+" обл.")} · ${esc(ZONES[ui.zone])}</p>`:""}`;
