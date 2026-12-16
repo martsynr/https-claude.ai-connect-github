@@ -240,6 +240,7 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .tabs a.dot::after{content:"";position:absolute;top:7px;left:calc(50% + 7px);width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--card)}
 .inb .hs{position:relative}.ibn{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Montserrat,sans-serif;font-style:normal;text-align:center}
 .inbl{list-style:none;margin:0 0 10px;padding:0}.inbl li{border-bottom:1px solid var(--line)}.inbl li:last-child{border:0}.inbl a,.inbl div{display:block;padding:10px 2px;color:inherit;text-decoration:none}.inbl b{display:block;font-size:14px}.inbl span{display:block;font-size:13px;color:var(--ink);margin-top:2px}.inbl time{display:block;font-size:12px;color:var(--mut);margin-top:3px}.inbl li.new b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}.inb .cxb .card{margin:10px 0 0;box-shadow:none;background:var(--panel)}
+.btn.again{width:100%;margin-top:8px}.chl{list-style:none;margin:6px 0 8px;padding:0;font-size:13px}.chl li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.chl em{font-style:normal;font-weight:700;white-space:nowrap}.chl .neg{color:var(--red)}.chl .pos{color:light-dark(var(--deep),#9fd3a9)}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
@@ -1422,6 +1423,7 @@ function calc(el){
     ${calcLocUI()}
     <div class="g2">${inp("yld","Очікувана врожайність","т/га")}${inp("wr","Запас вологи навесні","мм")}</div>
     <div id="cwb"></div>
+    <div id="chist"></div>
     <p class="hint" id="ceh"></p>
     <h4 class="cxs">Винос елементів живлення</h4>
     <div class="res3" id="cr2"></div>
@@ -1436,7 +1438,10 @@ function calc(el){
   </form>`;
   const F=$("#calc");
   F.oninput=e=>{const n=e.target.name;if(n==="loc"||n==="lobl"){c[n]=e.target.value;if(n==="loc"&&e.target.value==="new"){c.loc="";ui.calcAddF=1;fieldForm();return}if(n==="loc"&&e.target.value==="gps"){c.loc="";ui.calcGps=1;ui.locMsg="";calc(el);locate();return}calc(el);return}if(n==="lpl"){c.lpl=e.target.value;calcOut();return}if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));calc(el);return}c[n]=e.target.value;calcOut()};
-  F.onclick=e=>{const b=e.target.closest("[data-cx]");if(!b)return;const k=b.dataset.cx,on=!op[k];op[k]=on;b.parentNode.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
+  F.onclick=e=>{
+    if(e.target.closest("[data-cagain]")){const cu=c.cur;if(cu){c.hist=[cu,...(c.hist||[]).filter(x=>!(x.lbl===cu.lbl&&x.y===cu.y))].slice(0,5)}c.loc="";calc(el);const s=$("select[name=loc]");if(s){s.scrollIntoView({block:"center"});s.focus()}return}
+    if(e.target.closest("[data-chclr]")){c.hist=[];calcOut();return}
+    const b=e.target.closest("[data-cx]");if(!b)return;const k=b.dataset.cx,on=!op[k];op[k]=on;b.parentNode.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
   calcOut();
 }
 function calcOut(){
@@ -1453,13 +1458,17 @@ function calcOut(){
     <div><b>${f0(nu("Mg"))}</b>кг/га MgO</div><div><b>${f0(nu("S"))}</b>кг/га S</div><div><b>${f1(nu("N")*ar/1000)}</b>т N на ${f1(ar)} га</div>`;
   $("#cr4").innerHTML=`<div><b>${f0(wn)}</b>мм за сезон</div><div><b>${f0(wn*10)}</b>м³/га</div><div><b>${cl?f0(pr):"—"}</b>мм опадів IV–IX</div>
 `;
-  $("#cwb").innerHTML=cl?`<div class="wbal ${wb<0?"neg":"pos"}"><b>${wb<0?"Дефіцит вологи "+f0(-wb)+" мм":"Вологи вистачає: +"+f0(wb)+" мм"}</b><span>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</span></div>`:`<div class="wbal ask"><span>${lc&&lc.need?"Вкажіть область поля — за нею візьмемо опади району.":"Оберіть поле або локацію вище — порівняємо потребу у волозі з опадами району."}</span></div>`;
+  $("#cwb").innerHTML=cl?`<div class="wbal ${wb<0?"neg":"pos"}"><b>${wb<0?"Дефіцит вологи "+f0(-wb)+" мм":"Вологи вистачає: +"+f0(wb)+" мм"}</b><span>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</span></div>
+    <button class="btn alt again" type="button" data-cagain>↻ Розрахувати для іншого поля</button>`:`<div class="wbal ask"><span>${lc&&lc.need?"Вкажіть область поля — за нею візьмемо опади району.":"Оберіть поле або локацію вище — порівняємо потребу у волозі з опадами району."}</span></div>`;
   // Формула Дюваля: усушка X = 100(a−b)/(100−b); маса після сушіння m2 = m1(100−a)/(100−b)
   const m1=num("dm"),a=num("w1"),bw=num("w2"),okw=a>0&&a<100&&bw>=0&&bw<100;
   const X=okw?100*(a-bw)/(100-bw):0,m2=okw?m1*(100-a)/(100-bw):0;
   $("#cr3").innerHTML=!okw?`<div class="w"><b>—</b>вкажіть вологість від 0 до 100%</div>`:a<=bw?`<div class="w"><b>${f2(m2)}</b>маса при базовій вологості ${f1(bw)}% — зерно вже сухе, сушіння не потрібне</div>`
     :`<div><b>${f2(X)}%</b>усушка</div><div><b>${f2(m2)}</b>маса при ${f1(bw)}%</div><div class="neg"><b>−${f2(m1-m2)}</b>втрата маси</div>
     <div class="w"><b>${f1(a-bw)} п. п.</b>треба зняти вологи: з ${f1(a)}% до ${f1(bw)}%</div>`;
+  CALC.cur=cl?{lbl:lc.lbl,y,pr,wb,wn}:null;
+  const hs=(CALC.hist||[]).filter(x=>!(CALC.cur&&x.lbl===CALC.cur.lbl&&x.y===CALC.cur.y)),hb=$("#chist");
+  if(hb)hb.innerHTML=hs.length?`<h4 class="cxs">Попередні розрахунки</h4><ul class="chl">${hs.map(x=>`<li><span><b>${esc(x.lbl)}</b> · ${f1(x.y)} т/га · опади ${f0(x.pr)} мм</span><em class="${x.wb<0?"neg":"pos"}">${x.wb<0?"дефіцит "+f0(-x.wb)+" мм":"+"+f0(x.wb)+" мм"}</em></li>`).join("")}</ul><button class="btn alt sm" type="button" data-chclr>Очистити</button>`:"";
   const st=(k,t)=>{const e=$("#cs_"+k);if(e)e.innerHTML=t};
   st("n",`${esc(short(h.name))} · <b>${f2(units)} п. о./га</b> · ${f0(tot)} п. о. на ${f1(num("area"))} га`);
   st("e",`${f1(y)} т/га: <b>N ${f0(nu("N"))} · P ${f0(nu("P"))} · K ${f0(nu("K"))}</b> кг/га${cl&&wb<0?` · <b class="neg">дефіцит вологи ${f0(-wb)} мм</b>`:` · вода ${f0(wn)} мм`}`);
