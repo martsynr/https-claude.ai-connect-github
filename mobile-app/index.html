@@ -266,6 +266,7 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .loyb{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px}.loyb b{font:800 40px/1 Montserrat,sans-serif;color:light-dark(var(--deep),var(--corn))}.loyb span{color:var(--mut)}
 .loyr{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.loyr li{display:flex;gap:10px;align-items:baseline;font-size:14px}.loyr b{min-width:58px;font:800 15px Montserrat,sans-serif;color:var(--leaf)}
 .loy .gbtn{margin-top:6px}.loyt>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.loyt small{display:block;color:var(--mut);font-size:12px}.loyt>div>span:last-child{text-align:right;white-space:nowrap}.loyt b{color:var(--leaf)}.loyt b.m{color:var(--red,#d9482b)}
+.loyr li.eq{border-top:1px dashed var(--line);padding-top:6px}.loyd{margin:6px 0 4px;font-size:15px}.loyd b{color:var(--leaf)}
 .loyn{font:800 14px Montserrat,sans-serif;color:var(--deep);background:var(--lime);border-radius:99px;padding:5px 10px;white-space:nowrap}
 .loyo{margin:4px 0 0}.st{color:var(--corn);letter-spacing:1px}.revs-avg{margin:0 0 10px}.revs-avg .st{font-size:18px}.rev{cursor:default}.revt{margin:8px 0 0;white-space:pre-wrap;font-size:15px}
 .stars{display:flex;gap:6px;margin:0 0 12px}.stars button{font-size:34px;line-height:1;background:none;border:0;padding:2px;color:var(--line);cursor:pointer}.stars button.on{color:var(--corn)}
@@ -1411,7 +1412,7 @@ function order(){
     <label class="chk"><input type="checkbox" name="ok" ${ME.phone?"checked":""}><span>Погоджуюсь на обробку моїх даних для зворотного дзвінка (<a href="privacy.html" target="_blank" rel="noopener">політика конфіденційності</a>)</span></label>
   </div>
   ${o.photo?"":PHC}
-  ${o.photo||!FB?"":USER?(LOY&&LOY.bal>0?`<div class="card loy"><label class="chk"><input type="checkbox" name="pts" ${val("pts",false)?"checked":""}><span>Використати бали — на рахунку <b id="ptsb">${fmtPts(LOY.bal)}</b>. Менеджер врахує їх у замовленні.</span></label><p class="sub" style="margin:6px 0 0">За покупку — +${PTS.bag} балів за кожен мішок.</p></div>`:`<p class="note">🎁 За покупку — +${PTS.bag} балів за кожен мішок на ваш бонусний рахунок.</p>`):`<p class="note">🎁 <a href="#profile">Увійдіть через Google</a> — отримаєте ${fmtPts(PTS.signup)} балів і +${PTS.bag} за кожен куплений мішок.</p>`}
+  ${o.photo||!FB?"":USER?(LOY&&LOY.bal>0?`<div class="card loy"><label class="chk"><input type="checkbox" name="pts" ${val("pts",false)?"checked":""}><span>Використати бали — на рахунку <b class="ptsv">${fmtPts(LOY.bal)}</b>, це <b><span class="ptsv">${fmtPts(LOY.bal)}</span> ₴</b> знижки (1 бал = 1 ₴). Менеджер відніме її від суми рахунку.</span></label><p class="sub" style="margin:6px 0 0">За покупку — +${PTS.bag} балів за кожен мішок.</p></div>`:`<p class="note">🎁 За покупку — +${PTS.bag} балів за кожен мішок на ваш бонусний рахунок.</p>`):`<p class="note">🎁 <a href="#profile">Увійдіть через Google</a> — отримаєте ${fmtPts(PTS.signup)} балів і +${PTS.bag} за кожен куплений мішок.</p>`}
   ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:""}
   <button class="btn big" type="submit" id="ordbtn">${o.photo?"Надіслати агроному":"Замовити дзвінок менеджера"}</button>
   ${o.photo?"":`<p class="note" style="text-align:center">Онлайн-оплати немає: менеджер зателефонує, підтвердить замовлення і виставить рахунок.<br>Гаряча лінія: <a href="tel:0800302215">${HOTLINE}</a></p>`}
@@ -1476,12 +1477,13 @@ async function loyInit(){
   LOY_UNSUB.push(ref.onSnapshot(s=>{LOY.bal=s.exists?s.data().bal:0;loyUpd()},()=>{}));
   LOY_UNSUB.push(ref.collection("tx").orderBy("created","desc").limit(30).onSnapshot(s=>{LOY.tx=s.docs.map(x=>({id:x.id,...x.data()}));loyUpd()},()=>{}));
 }
-function loyUpd(){const t=tab();if(t==="profile"&&!dlg.open)profile();else if(t==="home")home();else if(t==="order"&&ui.ord&&!ui.ord.sent){const el=$("#ptsb");if(el)el.textContent=fmtPts(LOY.bal)}}
+function loyUpd(){const t=tab();if(t==="profile"&&!dlg.open)profile();else if(t==="home")home();else if(t==="order"&&ui.ord&&!ui.ord.sent){document.querySelectorAll(".ptsv").forEach(e=>e.textContent=fmtPts(LOY.bal))}}
 const GIFT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`;
 const loyRules=()=>`<ul class="loyr">
   <li><b>+${fmtPts(PTS.signup)}</b><span>за реєстрацію — вхід через Google</span></li>
   <li><b>+${PTS.bag}</b><span>за кожен куплений мішок насіння (посівну одиницю)</span></li>
-  <li><b>+${fmtPts(PTS.review)}</b><span>за відгук про гібрид — після перевірки</span></li></ul>`;
+  <li><b>+${fmtPts(PTS.review)}</b><span>за відгук про гібрид — після перевірки</span></li>
+  <li class="eq"><b>1 бал</b><span>= 1 ₴ знижки на насіння</span></li></ul>`;
 function loyCard(){
   if(!FB)return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Бонусна програма</b></div>${loyRules()}<p class="sub">Бали доступні в застосунку на сайті після входу через Google.</p></div>`;
   if(!USER)return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Отримайте ${fmtPts(PTS.signup)} балів</b></div>${loyRules()}<button class="gbtn" data-signin>${GLOGO}Увійти через Google</button></div>`;
@@ -1489,7 +1491,8 @@ function loyCard(){
   return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Мої бали</b></div>
     <div class="loyb"><b>${LOY&&LOY.bal!=null?fmtPts(LOY.bal):"…"}</b><span>балів</span></div>
     ${loyRules()}
-    <p class="sub">Щоб використати бали, позначте це в заявці — менеджер врахує їх у замовленні.</p>
+    ${LOY&&LOY.bal?`<p class="loyd">Ваша знижка: <b>${fmtPts(LOY.bal)} ₴</b></p>`:""}
+    <p class="sub">Щоб використати бали, позначте це в заявці — менеджер відніме знижку від суми рахунку.</p>
     <div class="acts" style="margin:10px 0 0"><a class="btn sm" href="#catalog">Обрати гібрид</a><button class="btn alt sm" data-rev="">Залишити відгук</button></div>
     ${tx.length?`<h4 style="margin:14px 0 4px">Історія</h4><div class="loyt">${tx.map(x=>{const d=x.created&&x.created.toDate?x.created.toDate():null;return `<div><span>${esc(TX_N[x.type]||x.type)}${x.note?`<small>${esc(x.note)}</small>`:""}</span><span><b class="${x.pts<0?"m":""}">${x.pts>0?"+":""}${fmtPts(x.pts)}</b><small>${d?d.toLocaleDateString("uk-UA"):""}</small></span></div>`}).join("")}</div>`:""}
   </div>`;
@@ -1586,9 +1589,9 @@ async function ordBuy(id){
 async function ordSpend(id){
   const o=(ORDERS||[]).find(x=>x.id===id);if(!o||!o.uid)return;
   let bal=0;try{const d=await loyRef(o.uid).get();bal=d.exists?d.data().bal||0:0}catch(e){return toast("Не вдалося прочитати баланс: "+(e.code||e.message))}
-  const v=prompt(`На рахунку клієнта ${fmtPts(bal)} балів.\nСкільки балів списати за це замовлення?`,String(bal));if(v==null)return;
+  const v=prompt(`На рахунку клієнта ${fmtPts(bal)} балів = ${fmtPts(bal)} ₴ знижки (1 бал = 1 ₴).\nСкільки балів списати за це замовлення?`,String(bal));if(v==null)return;
   const n=parseInt(v,10);if(!(n>0))return toast("Вкажіть кількість балів числом");
-  try{const left=await loyAdd(o.uid,null,{pts:-n,type:"spend",note:o.hybrid,order:id});toast(`Списано ${fmtPts(n)} балів · залишок ${fmtPts(left)}`)}
+  try{const left=await loyAdd(o.uid,null,{pts:-n,type:"spend",note:o.hybrid,order:id});toast(`Списано ${fmtPts(n)} балів — знижка ${fmtPts(n)} ₴ · залишок ${fmtPts(left)}`)}
   catch(e){toast("Не вдалося: "+(e.code||e.message))}
 }
 async function revSet(id,ok){
