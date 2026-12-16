@@ -1370,7 +1370,11 @@ function home(){
     <a class="card row fk" href="#order" data-fake><span class="hs">${FKI}</span><span style="flex:1"><b>Повідомити про підробку</b><span class="sub" style="display:block">Підозріле насіння під маркою ДМС чи Маїс</span></span><span class="go" aria-hidden="true">›</span></a>
     ${loyHome()}
   </div>
+  <h3 class="sect">Календар робіт</h3>
+  <div class="card calw">${calWheel()}<p class="note" style="text-align:center;margin:4px 0 0">Проведіть пальцем, щоб прокрутити зернини-місяці</p></div>
+  <div id="cml">${calList()}</div>
   ${LOC&&LOC.obl?`<p class="note hpin">${UICO.map}${esc(LOC.place||LOC.raion||LOC.obl+" обл.")} · ${esc(ZONES[ui.zone])}</p>`:""}`;
+  if(ui.calM==null)ui.calM=new Date().getMonth();calBind();
 }
 function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 function seg(cur,items){return `<div class="seg" role="group">${items.map(([h,n])=>`<a href="#${h}" ${h===cur?'aria-current="page"':""}>${n}</a>`).join("")}</div>`}
