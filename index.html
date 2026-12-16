@@ -231,7 +231,8 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .calc input,.calc select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px system-ui,sans-serif}
 .calc .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc .g2 label{display:flex;flex-direction:column;justify-content:flex-end}
 .calc .hint{margin:8px 0 0}
-.cx{padding:0;overflow:hidden;margin:0 0 8px}.cxh{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}.cxh:focus-visible{outline:2px solid var(--corn);outline-offset:-2px;border-radius:inherit}.cxt{flex:1;min-width:0}.cxt>b{display:block}.cxt .sub{display:block;font-size:13px;margin-top:2px}.cxt .sub .pos{color:light-dark(var(--deep),#9fd3a9)}.cxt .sub .neg{color:var(--red)}.cx .chev{font-size:24px;color:var(--mut);padding-left:8px;transition:transform .2s}.cx.on .chev{transform:rotate(90deg)}.cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
+.cx{padding:0;overflow:hidden;margin:0 0 8px}.cxh{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}.cxh:focus-visible{outline:2px solid var(--corn);outline-offset:-2px;border-radius:inherit}.cxt{flex:1;min-width:0}.cxt>b{display:block}.cxt .sub{display:block;font-size:13px;margin-top:2px}.cxt .sub .pos{color:light-dark(var(--deep),#9fd3a9)}.cxt .sub .neg{color:var(--red)}.cx .chev{font-size:24px;color:var(--mut);padding-left:8px;transition:transform .2s}.cx.on .chev{transform:rotate(90deg)}.wbal{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel);color:var(--mut);font-size:13px;line-height:1.35}.wbal b{display:block;font:800 17px Montserrat,sans-serif;margin-bottom:2px}.wbal span{display:block}.wbal.neg{background:var(--red);color:#fff}.wbal.pos{background:var(--deep);color:#cfe0c6}.wbal.pos b{color:#fff}
+.cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
 .res3>div b{display:block;font:800 18px Montserrat,sans-serif;color:var(--ink);margin-bottom:2px}
@@ -1374,6 +1375,7 @@ function calc(el){
     <button class="btn" type="button" data-order="calc">Замовити цей гібрид</button>`)}
   ${px("e",CXI.leaf,"Живлення і волога на врожай",`
     <div class="g2">${inp("yld","Очікувана врожайність","т/га")}${inp("wr","Запас вологи навесні","мм")}</div>
+    <div id="cwb"></div>
     <p class="hint" id="ceh"></p>
     <h4 class="cxs">Винос елементів живлення</h4>
     <div class="res3" id="cr2"></div>
@@ -1403,8 +1405,9 @@ function calcOut(){
   const y=num("yld"),ar=num("area"),nu=k=>y*NUTR[k],wn=y*WPT/10,cl=climate(),pr=cl?cl.w.n.p:0,av=num("wr")+pr,wb=av-wn;
   $("#cr2").innerHTML=`<div><b>${f0(nu("N"))}</b>кг/га N</div><div><b>${f0(nu("P"))}</b>кг/га P₂O₅</div><div><b>${f0(nu("K"))}</b>кг/га K₂O</div>
     <div><b>${f0(nu("Mg"))}</b>кг/га MgO</div><div><b>${f0(nu("S"))}</b>кг/га S</div><div><b>${f1(nu("N")*ar/1000)}</b>т N на ${f1(ar)} га</div>`;
-  $("#cr4").innerHTML=`<div><b>${f0(wn)}</b>мм за сезон</div><div><b>${f0(wn*10)}</b>м³/га</div><div><b>${cl?f0(pr):"—"}</b>мм опадів IV–IX${cl?"":" (вкажіть локацію в каталозі)"}</div>
-    ${cl?`<div class="w ${wb<0?"neg":"pos"}"><b>${wb<0?"дефіцит "+f0(-wb)+" мм":"вистачає (+"+f0(wb)+" мм)"}</b>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</div>`:""}`;
+  $("#cr4").innerHTML=`<div><b>${f0(wn)}</b>мм за сезон</div><div><b>${f0(wn*10)}</b>м³/га</div><div><b>${cl?f0(pr):"—"}</b>мм опадів IV–IX</div>
+`;
+  $("#cwb").innerHTML=cl?`<div class="wbal ${wb<0?"neg":"pos"}"><b>${wb<0?"Дефіцит вологи "+f0(-wb)+" мм":"Вологи вистачає: +"+f0(wb)+" мм"}</b><span>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</span></div>`:`<div class="wbal"><span>Щоб порівняти потребу з опадами, вкажіть локацію в каталозі («Де я сію»).</span></div>`;
   // Формула Дюваля: усушка X = 100(a−b)/(100−b); маса після сушіння m2 = m1(100−a)/(100−b)
   const m1=num("dm"),a=num("w1"),bw=num("w2"),okw=a>0&&a<100&&bw>=0&&bw<100;
   const X=okw?100*(a-bw)/(100-bw):0,m2=okw?m1*(100-a)/(100-bw):0;
@@ -1413,7 +1416,7 @@ function calcOut(){
     <div class="w"><b>${f1(a-bw)} п. п.</b>треба зняти вологи: з ${f1(a)}% до ${f1(bw)}%</div>`;
   const st=(k,t)=>{const e=$("#cs_"+k);if(e)e.innerHTML=t};
   st("n",`${esc(short(h.name))} · <b>${f2(units)} п. о./га</b> · ${f0(tot)} п. о. на ${f1(num("area"))} га`);
-  st("e",`${f1(y)} т/га: <b>N ${f0(nu("N"))} · P ${f0(nu("P"))} · K ${f0(nu("K"))}</b> кг/га · вода ${f0(wn)} мм`);
+  st("e",`${f1(y)} т/га: <b>N ${f0(nu("N"))} · P ${f0(nu("P"))} · K ${f0(nu("K"))}</b> кг/га${cl&&wb<0?` · <b class="neg">дефіцит вологи ${f0(-wb)} мм</b>`:` · вода ${f0(wn)} мм`}`);
   st("w",!okw?"формула Дюваля":a<=bw?`зерно сухе · ${f2(m2)} при ${f1(bw)}%`:`усушка <b>${f2(X)}%</b> · ${f2(m1)} → ${f2(m2)}`);
   const eh=$("#ceh");if(eh)eh.innerHTML=`Площа ${f1(ar)} га — з «Норми висіву».${cl?` Опади — норма за 10 років, ${esc(cl.src)}.`:""}${h.pot?` Потенціал ${esc(short(h.name))} — до ${f1(h.pot)} т/га.`:""}`;
 }
