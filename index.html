@@ -236,6 +236,7 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .satl{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:left}.satl svg{width:24px;height:24px;flex:none;color:var(--leaf)}.satl b{color:var(--ink)}.sath{display:flex;align-items:center;gap:8px}.sath svg{width:26px;height:26px;flex:none;color:var(--leaf)}
 .hpin{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:14px}.hpin svg{width:18px;height:18px;flex:none;color:light-dark(var(--deep),#7cc48c)}
 .btn.addsat{width:100%;gap:10px;height:auto;min-height:54px;padding:10px 16px;line-height:1.25}.btn.addsat svg{width:24px;height:24px;flex:none}
+select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#f2c20044)}.wbal.ask{background:var(--corn2);color:var(--ink)}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
@@ -1142,7 +1143,7 @@ function fieldForm(f){
   };
   frm.onsubmit=e=>{e.preventDefault();const d=new FormData(frm);f.name=d.get("name").trim();f.place=d.get("place");f.obl=d.get("obl")||"";
     if(d.has("area")){f.area=d.get("area");f.zone=+d.get("zone")}else{f.area="";f.zone=f.obl?oblBy(f.obl)[3]:ui.zone}delete f.sample;
-    f.t=Date.now();if(isNew)S.fields.push(f);save();dlg.close();
+    f.t=Date.now();if(isNew)S.fields.push(f);save();dlg.close();if(isNew&&ui.calcAddF){CALC.loc="f:"+f.id;ui.calcAddF=0}
     if(isNew&&NET){ui.field=f.id;ui.sat1=f.id;route();scrollTo(0,0);mapEdit(f)}else{route();toast("Поле збережено")}};
   dlg.showModal();
 }
@@ -1367,6 +1368,26 @@ let CALC={};try{CALC=JSON.parse(localStorage.getItem("agro-calc")||"{}")}catch(e
 function densMid(h,z){const m=String(h.dens[z]||"").match(/(\d+)\D+(\d+)/);return m?Math.round((+m[1]+ +m[2])/2):(parseFloat(h.dens[z])||"")}
 function farmAvg(h){const f=h.site&&h.site.f;if(!f||!f.length)return "";return +(f.reduce((s,x)=>s+x[3],0)/f.length).toFixed(1)}
 function calcDefaults(h,z){return {dens:densMid(h,z)||60,price:PRICE[short(h.name)]||"",yld:farmAvg(h)||(h.pot?+(h.pot*0.65).toFixed(1):9)}}
+// Локація для «Планованого врожаю»: поле, моя локація або область + населений пункт
+const fieldObl=f=>oblBy(f.obl)?f.obl:OBL.find(x=>(f.place||"").startsWith(x[0]))?.[0]||"";
+function calcLoc(){
+  const v=CALC.loc||"";
+  if(v.startsWith("f:")){const f=fieldOf(v.slice(2));if(!f)return null;const ob=fieldObl(f),w=ob&&wxObl(ob);
+    return {lbl:`поле «${f.name}»`,ar:+f.area>0?+f.area:0,p:w?w.n.p:0,src:ob?`дані обласного центру (${ob} обл.)`:"",need:!ob}}
+  if(v==="loc"&&LOC){const cl=climate();return cl?{lbl:LOC.place||LOC.obl+" обл.",p:cl.w.n.p,src:cl.src}:null}
+  if(v==="obl"){const w=CALC.lobl&&wxObl(CALC.lobl);return {lbl:[CALC.lpl,CALC.lobl&&CALC.lobl+" обл."].filter(Boolean).join(", "),p:w?w.n.p:0,src:CALC.lobl?`${CALC.lpl?CALC.lpl+" — ":""}дані обласного центру (${CALC.lobl} обл.)`:"",need:!CALC.lobl}}
+  return null;
+}
+function calcLocUI(){
+  const c=CALC,v=c.loc||"",fs=S.fields||[];
+  return `<label>Де плануєте врожай<select name="loc"${v?"":' class="need"'}>
+    <option value="" ${v?"":"selected"}>— оберіть поле або локацію —</option>
+    ${fs.length?`<optgroup label="Мої поля">${fs.map(f=>`<option value="f:${esc(f.id)}" ${v==="f:"+f.id?"selected":""}>${esc(f.name)}${+f.area>0?" · "+esc(f.area)+" га":""}</option>`).join("")}</optgroup>`:""}
+    ${LOC&&LOC.obl?`<option value="loc" ${v==="loc"?"selected":""}>Моя локація: ${esc(LOC.place||LOC.obl+" обл.")}</option>`:""}
+    <option value="obl" ${v==="obl"?"selected":""}>Обрати область і населений пункт</option>
+    <option value="new">+ Додати поле${NET?" на супутниковій мапі":""}</option></select></label>
+  ${v==="obl"?`<div class="g2"><label>Область<select name="lobl"><option value="">—</option>${OBL.map(o=>`<option ${c.lobl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select></label><label>Місто чи село<input name="lpl" maxlength="60" value="${esc(c.lpl||"")}" placeholder="необов'язково"></label></div>`:""}`;
+}
 const NUTR={N:28,P:12,K:30,Mg:6,S:3},WPT=500;
 const CXI={
  leaf:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l7-7"/></svg>`,
@@ -1393,6 +1414,7 @@ function calc(el){
     <p class="note">Посівна одиниця — 80 тис. насінин. Ціни на насіння — mais-seeds.com станом на 1 грудня 2025; густота і надбавка — за рекомендаціями «Технологія вирощування» (Крок 7). Розрахунок орієнтовний.</p>
     <button class="btn" type="button" data-order="calc">Замовити цей гібрид</button>`)}
   ${px("e",CXI.leaf,"Планований врожай",`
+    ${calcLocUI()}
     <div class="g2">${inp("yld","Очікувана врожайність","т/га")}${inp("wr","Запас вологи навесні","мм")}</div>
     <div id="cwb"></div>
     <p class="hint" id="ceh"></p>
@@ -1408,7 +1430,7 @@ function calc(el){
     <p class="hint">Формула Дюваля: усушка X = 100 × (a − b) / (100 − b), де a — фактична вологість, b — базова (для кукурудзи зазвичай 14%). Маса після сушіння = маса × (100 − a) / (100 − b).</p>`)}
   </form>`;
   const F=$("#calc");
-  F.oninput=e=>{const n=e.target.name;if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));calc(el);return}c[n]=e.target.value;calcOut()};
+  F.oninput=e=>{const n=e.target.name;if(n==="loc"||n==="lobl"){c[n]=e.target.value;if(n==="loc"&&e.target.value==="new"){c.loc="";ui.calcAddF=1;fieldForm();return}calc(el);return}if(n==="lpl"){c.lpl=e.target.value;calcOut();return}if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));calc(el);return}c[n]=e.target.value;calcOut()};
   F.onclick=e=>{const b=e.target.closest("[data-cx]");if(!b)return;const k=b.dataset.cx,on=!op[k];op[k]=on;b.parentNode.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
   calcOut();
 }
@@ -1421,12 +1443,12 @@ function calcOut(){
   $("#cr1").innerHTML=`<div><b>${f1(seeds/1000)}</b>тис. насінин/га</div><div><b>${f2(units)}</b>п. о./га</div><div><b>${f1(kg)}</b>кг/га</div>
     <div class="w"><b>${f0(tot)}</b>посівних одиниць на ${f1(num("area"))} га</div>
     <div class="w"><b>${num("price")?f0(sc)+" ₴":"—"}</b>насіння на 1 га${num("price")?` · ${f0(tot*num("price"))} ₴ на площу`:""}</div>`;
-  const y=num("yld"),ar=num("area"),nu=k=>y*NUTR[k],wn=y*WPT/10,cl=climate(),pr=cl?cl.w.n.p:0,av=num("wr")+pr,wb=av-wn;
+  const lc=calcLoc(),cl=lc&&lc.p?lc:null,y=num("yld"),ar=lc&&lc.ar?lc.ar:num("area"),nu=k=>y*NUTR[k],wn=y*WPT/10,pr=cl?cl.p:0,av=num("wr")+pr,wb=av-wn;
   $("#cr2").innerHTML=`<div><b>${f0(nu("N"))}</b>кг/га N</div><div><b>${f0(nu("P"))}</b>кг/га P₂O₅</div><div><b>${f0(nu("K"))}</b>кг/га K₂O</div>
     <div><b>${f0(nu("Mg"))}</b>кг/га MgO</div><div><b>${f0(nu("S"))}</b>кг/га S</div><div><b>${f1(nu("N")*ar/1000)}</b>т N на ${f1(ar)} га</div>`;
   $("#cr4").innerHTML=`<div><b>${f0(wn)}</b>мм за сезон</div><div><b>${f0(wn*10)}</b>м³/га</div><div><b>${cl?f0(pr):"—"}</b>мм опадів IV–IX</div>
 `;
-  $("#cwb").innerHTML=cl?`<div class="wbal ${wb<0?"neg":"pos"}"><b>${wb<0?"Дефіцит вологи "+f0(-wb)+" мм":"Вологи вистачає: +"+f0(wb)+" мм"}</b><span>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</span></div>`:`<div class="wbal"><span>Щоб порівняти потребу з опадами, вкажіть локацію в каталозі («Де я сію»).</span></div>`;
+  $("#cwb").innerHTML=cl?`<div class="wbal ${wb<0?"neg":"pos"}"><b>${wb<0?"Дефіцит вологи "+f0(-wb)+" мм":"Вологи вистачає: +"+f0(wb)+" мм"}</b><span>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</span></div>`:`<div class="wbal ask"><span>${lc&&lc.need?"Вкажіть область поля — за нею візьмемо опади району.":"Оберіть поле або локацію вище — порівняємо потребу у волозі з опадами району."}</span></div>`;
   // Формула Дюваля: усушка X = 100(a−b)/(100−b); маса після сушіння m2 = m1(100−a)/(100−b)
   const m1=num("dm"),a=num("w1"),bw=num("w2"),okw=a>0&&a<100&&bw>=0&&bw<100;
   const X=okw?100*(a-bw)/(100-bw):0,m2=okw?m1*(100-a)/(100-bw):0;
@@ -1437,7 +1459,7 @@ function calcOut(){
   st("n",`${esc(short(h.name))} · <b>${f2(units)} п. о./га</b> · ${f0(tot)} п. о. на ${f1(num("area"))} га`);
   st("e",`${f1(y)} т/га: <b>N ${f0(nu("N"))} · P ${f0(nu("P"))} · K ${f0(nu("K"))}</b> кг/га${cl&&wb<0?` · <b class="neg">дефіцит вологи ${f0(-wb)} мм</b>`:` · вода ${f0(wn)} мм`}`);
   st("w",!okw?"формула Дюваля":a<=bw?`зерно сухе · ${f2(m2)} при ${f1(bw)}%`:`усушка <b>${f2(X)}%</b> · ${f2(m1)} → ${f2(m2)}`);
-  const eh=$("#ceh");if(eh)eh.innerHTML=`Площа ${f1(ar)} га — з «Норми висіву».${cl?` Опади — норма за 10 років, ${esc(cl.src)}.`:""}${h.pot?` Потенціал ${esc(short(h.name))} — до ${f1(h.pot)} т/га.`:""}`;
+  const eh=$("#ceh");if(eh)eh.innerHTML=`Площа ${f1(ar)} га — ${lc&&lc.ar?"за полем":"з «Норми висіву»"}.${cl?` Опади — норма за 10 років, ${esc(cl.src)}.`:""}${h.pot?` Потенціал ${esc(short(h.name))} — до ${f1(h.pot)} т/га.`:""}`;
 }
 
 // ---------- База знань (mais-seeds.com, «Технологія вирощування») ----------
