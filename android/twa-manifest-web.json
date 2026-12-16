@@ -1,0 +1,49 @@
+{
+  "packageId": "com.maisseeds.maister",
+  "host": "martsynr.github.io",
+  "name": "Maister вирощування кукурудзи",
+  "launcherName": "Maister",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0B3B29",
+  "themeColorDark": "#0B3B29",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#0B3B29",
+  "navigationDividerColor": "#E2E6DE",
+  "navigationDividerColorDark": "#0B3B29",
+  "backgroundColor": "#FFFFFF",
+  "enableNotifications": true,
+  "startUrl": "/https-claude.ai-connect-github/#home",
+  "iconUrl": "http://127.0.0.1:8765/icon-512.png",
+  "maskableIconUrl": "http://127.0.0.1:8765/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./maister-upload.keystore",
+    "alias": "maister"
+  },
+  "appVersionName": "1.0.0-web",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://martsynr.github.io/https-claude.ai-connect-github/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://martsynr.github.io/https-claude.ai-connect-github/",
+  "minSdkVersion": 21,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [
+    "maister.mais-seeds.com"
+  ],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
