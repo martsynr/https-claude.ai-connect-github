@@ -237,6 +237,9 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .hpin{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:14px}.hpin svg{width:18px;height:18px;flex:none;color:light-dark(var(--deep),#7cc48c)}
 .btn.addsat{width:100%;gap:10px;height:auto;min-height:54px;padding:10px 16px;line-height:1.25}.btn.addsat svg{width:24px;height:24px;flex:none}
 select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#f2c20044)}.wbal.ask{background:var(--corn2);color:var(--ink)}
+.tabs a.dot::after{content:"";position:absolute;top:7px;left:calc(50% + 7px);width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--card)}
+.inb .hs{position:relative}.ibn{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Montserrat,sans-serif;font-style:normal;text-align:center}
+.inbl{list-style:none;margin:0 0 10px;padding:0}.inbl li{border-bottom:1px solid var(--line)}.inbl li:last-child{border:0}.inbl a,.inbl div{display:block;padding:10px 2px;color:inherit;text-decoration:none}.inbl b{display:block;font-size:14px}.inbl span{display:block;font-size:13px;color:var(--ink);margin-top:2px}.inbl time{display:block;font-size:12px;color:var(--mut);margin-top:3px}.inbl li.new b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}.inb .cxb .card{margin:10px 0 0;box-shadow:none;background:var(--panel)}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
@@ -1481,9 +1484,9 @@ function kb(){
 function profile(){
   app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default"><b>Обліковий запис</b><span class="sub">Вхід через Google доступний у застосунку на сайті.</span></div>`}
   ${MGR?`<a class="card row mgrl" href="#orders"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Заявки клієнтів</b><span class="sub" style="display:block">${ORDERS?ORDERS.filter(o=>o.status==="new").length+" нових · "+ORDERS.length+" усього":"Завантажую…"}</span></span><span class="go">›</span></a>`:""}
+  ${inboxBlock()}
   ${loyCard()}
   ${myOrders()}
-  ${pushBlock()}
   <div class="card"><h4>Місцезнаходження</h4><p class="sub" style="margin:4px 0 10px">${LOC&&LOC.obl?`${esc([LOC.place,LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · зона «${esc(ZONES[ui.zone])}»`:"Не вказано — рекомендації гібридів показуються для зони Лісостеп."}</p>
     <button class="btn alt sm" data-locate>${LOC?"Оновити за GPS":"Визначити за GPS"}</button></div>
   <div class="card"><h4>Мої дані</h4><p class="sub" style="margin:4px 0 10px">${S.fields.length} ${plural(S.fields.length,"поле","поля","полів")} · ${S.ops.length} ${plural(S.ops.length,"запис","записи","записів")} у щоденнику</p>
@@ -1593,12 +1596,44 @@ async function orderSend(F){
     ME={name,phone,obl:d.obl,place:d.place};MYORD.unshift({t:Date.now(),h:d.hybrid,q:d.qty});MYORD=MYORD.slice(0,20);
     try{localStorage.setItem("agro-me",JSON.stringify(ME));localStorage.setItem("agro-myord",JSON.stringify(MYORD))}catch(x){}
     o.sent=true;o.phone=phone;o.err="";order();scrollTo(0,0);
+    inboxAdd({id:"o_"+ref.id,kind:"app",read:true,title:o.fake?"Повідомлення про підробку надіслано":o.photo?"Фото надіслано менеджеру":"Заявку надіслано",body:`${d.hybrid} · менеджер передзвонить на ${fmtPhone(phone)}`});
   }catch(x){b.disabled=false;b.textContent=o.fake?"Надіслати повідомлення":o.photo?"Надіслати менеджеру":"Замовити дзвінок менеджера";err("Не вдалося надіслати заявку ("+(x.code||x.message)+"). Спробуйте ще раз або зателефонуйте на гарячу лінію "+HOTLINE+".")}
 }
 function myOrders(){
   if(!MYORD.length)return "";
   return `<div class="card"><h4>Мої заявки</h4>${MYORD.slice(0,5).map(x=>`<p class="sub" style="margin:6px 0 0">${new Date(x.t).toLocaleDateString("uk-UA")} · <b>${esc(x.h)}</b>${x.q?` · ${x.q} п. о.`:""}</p>`).join("")}</div>`;
 }
+
+// ---------- Сповіщення: пуші (зберігає sw.js) і повідомлення застосунку — IndexedDB «agro-inbox» ----------
+const IDB=()=>new Promise((ok,no)=>{const r=indexedDB.open("agro-inbox",1);r.onupgradeneeded=()=>r.result.createObjectStore("m",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+let INBOX=[],INB_P=null;
+const BELL=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>`;
+function inboxLoad(){
+  INB_P=(async()=>{try{const db=await IDB();const a=await new Promise(ok=>{const q=db.transaction("m").objectStore("m").getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])});
+    INBOX=a.sort((x,y)=>y.t-x.t).slice(0,100)}catch(e){}inboxBadge();if(tab()==="profile"&&!dlg.open)profile()})();
+  return INB_P;
+}
+async function inboxPut(items){try{const db=await IDB();await new Promise(ok=>{const tx=db.transaction("m","readwrite"),st=tx.objectStore("m");items.forEach(x=>st.put(x));tx.oncomplete=ok;tx.onerror=ok})}catch(e){}}
+async function inboxAdd(x){
+  await (INB_P||inboxLoad());if(INBOX.some(y=>y.id===x.id))return;
+  x={read:false,t:Date.now(),body:"",link:"",...x};INBOX.unshift(x);INBOX.sort((a,b)=>b.t-a.t);await inboxPut([x]);inboxBadge();
+  if(tab()==="profile"&&!dlg.open)profile();
+}
+function inboxBadge(){const n=INBOX.filter(x=>!x.read).length,a=document.querySelector('.tabs a[data-t="profile"]');if(a){a.classList.toggle("dot",n>0);a.setAttribute("aria-label",n?`Профіль, нових сповіщень: ${n}`:"Профіль")}}
+function inboxRead(){const u=INBOX.filter(x=>!x.read);if(!u.length)return;u.forEach(x=>x.read=true);inboxPut(u);inboxBadge()}
+async function inboxClear(){INBOX=[];try{const db=await IDB();await new Promise(ok=>{const tx=db.transaction("m","readwrite");tx.objectStore("m").clear();tx.oncomplete=ok;tx.onerror=ok})}catch(e){}inboxBadge();profile()}
+const inbLink=l=>{l=String(l||"");if(/^(catalog|fields|demo|log|useful|profile|contact)$/.test(l))return "#"+l;if(/^#[a-z]/.test(l))return l;try{const u=new URL(l);if(u.protocol!=="https:")return "";return u.href.startsWith(location.href.split("#")[0])&&u.hash?u.hash:u.href}catch(e){return ""}};
+function inboxBlock(){
+  const un=INBOX.filter(x=>!x.read).length,op=ui.inbOpen;
+  const when=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?"сьогодні, "+d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("uk-UA",{day:"numeric",month:"long"})+(d.getFullYear()!==n.getFullYear()?" "+d.getFullYear():"")};
+  return `<section class="card cx inb${op?" on":""}"><button type="button" class="cxh" data-inb aria-expanded="${!!op}"><span class="hs">${BELL}${un?`<i class="ibn">${un>99?"99+":un}</i>`:""}</span><span class="cxt"><b>Сповіщення</b><span class="sub">${un?`${un} ${plural(un,"нове","нові","нових")}`:INBOX.length?"Усі прочитані":"Поки немає повідомлень"}</span></span><span class="chev" aria-hidden="true">›</span></button>
+  <div class="cxb">${INBOX.length?`<ul class="inbl">${INBOX.slice(0,50).map(x=>{const l=inbLink(x.link),ext=/^https/.test(l);
+    return `<li class="${x.read?"":"new"}">${l?`<a href="${esc(l)}"${ext?' target="_blank" rel="noopener"':""}>`:"<div>"}<b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}<time>${when(x.t)}${x.kind==="push"?" · пуш":""}</time>${l?"</a>":"</div>"}</li>`}).join("")}</ul>
+    <button class="btn alt sm" type="button" data-inbclr>Очистити сповіщення</button>`:`<p class="sub" style="margin:0">Тут зберігаються пуш-сповіщення, нарахування балів і підтвердження ваших заявок.</p>`}
+  ${pushBlock()}</div></section>`;
+}
+if(window.indexedDB)inboxLoad();
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.inbox)inboxLoad()});
 
 // ---------- Програма лояльності: бали ----------
 // 1000 — при першому вході через Google (нараховує сам застосунок, правила дозволяють лише раз),
@@ -1623,7 +1658,9 @@ async function loyInit(){
   if(!USER||USER.uid!==uid)return;
   LOY={bal:null,tx:[]};
   LOY_UNSUB.push(ref.onSnapshot(s=>{LOY.bal=s.exists?s.data().bal:0;loyUpd()},()=>{}));
-  LOY_UNSUB.push(ref.collection("tx").orderBy("created","desc").limit(30).onSnapshot(s=>{LOY.tx=s.docs.map(x=>({id:x.id,...x.data()}));loyUpd()},()=>{}));
+  LOY_UNSUB.push(ref.collection("tx").orderBy("created","desc").limit(30).onSnapshot(s=>{LOY.tx=s.docs.map(x=>({id:x.id,...x.data()}));loyUpd();
+    for(const x of LOY.tx){if(!x.created||!x.created.toMillis)continue;const t=x.created.toMillis(),p=+x.pts||0;
+      inboxAdd({id:"tx_"+uid+"_"+x.id,t,kind:"pts",title:`${p>0?"+":""}${fmtPts(p)} ${plural(Math.abs(p),"бал","бали","балів")} — ${TX_N[x.type]||"бонусний рахунок"}`,body:x.note||"",link:"#profile",read:Date.now()-t>3*864e5})}},()=>{}));
 }
 function loyUpd(){const t=tab();if(t==="profile"&&!dlg.open)profile();else if(t==="home")home();else if(t==="order"&&ui.ord&&!ui.ord.sent){document.querySelectorAll(".ptsv").forEach(e=>e.textContent=fmtPts(LOY.bal))}}
 const GIFT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`;
@@ -1706,7 +1743,7 @@ async function revSend(F){
   if(text.length<20)return err("Розкажіть трохи більше — щонайменше 20 символів.");
   const b=$("#revbtn");b.disabled=true;b.textContent="Надсилаю…";
   try{await Promise.race([FB.db.collection("reviews").add({uid:USER.uid,name:revName(),obl:F.elements.obl.value,hybrid:h.name,rating:o.r,text:text.slice(0,1000),status:"new",created:sts()}),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
-    o.sent=true;o.err="";review();scrollTo(0,0)}
+    o.sent=true;o.err="";review();scrollTo(0,0);inboxAdd({id:"r_"+Date.now(),kind:"app",read:true,title:"Відгук надіслано на перевірку",body:`${h.name} · після схвалення +${fmtPts(PTS.review)} балів`})}
   catch(e){err("Не вдалося надіслати відгук ("+(e.code||e.message)+"). Спробуйте ще раз.")}
 }
 
@@ -1901,7 +1938,9 @@ app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
   let b;
   if(b=g("data-hh")){e.preventDefault();e.stopPropagation();if(tab()==="catalog"){ui.hyb=b.dataset.hh;route()}else{ui.pend=b.dataset.hh;location.hash="#catalog"}scrollTo(0,0);return}
-  if(g("data-pushon"))pushOn();
+  if(b=g("data-inb")){ui.inbOpen=!ui.inbOpen;b.parentNode.classList.toggle("on",ui.inbOpen);b.setAttribute("aria-expanded",ui.inbOpen);if(ui.inbOpen)inboxRead()}
+  else if(g("data-inbclr"))inboxClear();
+  else if(g("data-pushon"))pushOn();
   else if(g("data-pushoff"))pushOff();
   else if(g("data-signin"))signIn();
   else if(g("data-signout")){FB.auth.signOut();toast("Ви вийшли. Записи лишилися на цьому телефоні")}

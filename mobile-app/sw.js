@@ -1,5 +1,5 @@
 // Офлайн-кеш і пуш-сповіщення
-const CACHE = "agro-v66";
+const CACHE = "agro-v67";
 const FILES = ["./", "index.html", "manifest.webmanifest", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "privacy.html",
   "vendor/fonts/montserrat-cyrillic.woff2","vendor/fonts/montserrat-latin.woff2","vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js"];
 
@@ -19,6 +19,19 @@ self.addEventListener("notificationclick", e => {
     if (w) return w.focus().then(w2 => (w2 || w).navigate ? (w2 || w).navigate(link) : null).catch(() => clients.openWindow(link));
     return clients.openWindow(link);
   }));
+});
+
+// Кожне пуш-сповіщення зберігаємо в IndexedDB — застосунок показує їх у Профілі → «Сповіщення».
+const IDB = () => new Promise((ok, no) => { const r = indexedDB.open("agro-inbox", 1); r.onupgradeneeded = () => r.result.createObjectStore("m", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+self.addEventListener("push", e => {
+  let p; try { p = e.data && e.data.json(); } catch (x) { return; }
+  if (!p) return;
+  const n = p.notification || {}, d = p.data || {}, title = n.title || d.title;
+  if (!title) return;
+  const m = { id: "p_" + (p.fcmMessageId || p.messageId || Date.now()), t: Date.now(), kind: "push", read: false, title: String(title).slice(0, 200),
+    body: String(n.body || d.body || "").slice(0, 1000), link: String((p.fcmOptions && p.fcmOptions.link) || n.click_action || d.link || "").slice(0, 500) };
+  e.waitUntil(IDB().then(db => new Promise(ok => { const tx = db.transaction("m", "readwrite"); tx.objectStore("m").put(m); tx.oncomplete = ok; tx.onerror = ok; }))
+    .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true })).then(ws => ws.forEach(w => w.postMessage({ inbox: 1 }))).catch(() => {}));
 });
 
 importScripts("vendor/firebase-app-compat.js", "vendor/firebase-messaging-compat.js");
