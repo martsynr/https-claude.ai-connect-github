@@ -899,7 +899,7 @@ function fields(){
     const ops=S.ops.filter(o=>o.field===f.id).sort((a,b)=>b.date.localeCompare(a.date));
     const sow=ops.find(o=>o.type==="sow"),last=ops[0];
     return `<button class="card" data-f="${esc(f.id)}"><span class="fl"><span><h3>${esc(f.name)}</h3>
-      <span class="sub">${esc(f.area)} га · ${esc(f.place||"")} · ${esc(ZONES[f.zone]||"")}</span></span>
+      <span class="sub">${esc([f.area?f.area+" га":"",f.place||(f.obl?f.obl+" обл.":""),ZONES[f.zone]||""].filter(Boolean).join(" · "))}</span></span>
       <span class="pot"><b style="font-size:18px">${esc(sow?sow.hybrid:"—")}</b><small>гібрид</small></span></span>
       ${last?`<div class="last">Остання робота: ${esc(OPS[last.type].n)}, ${esc(fmtD(last.date))}</div>`:""}${satLine(f)}</button>`}).join("")||`<p class="empty">Поки немає полів</p>`}</div>
   ${S.fields.some(f=>f.sample)?`<p class="note">Поля «Поле за фермою» і «Біля траси» — приклад, їх можна видалити.</p>`:""}`;
@@ -910,7 +910,7 @@ function field(f){
   app.innerHTML=`
   <button class="back" data-back>← Мої поля</button>
   <h2>${esc(f.name)}</h2>
-  <div class="note">${esc(f.area)} га · ${esc(f.place||"")} · ${esc(ZONES[f.zone]||"")}</div>
+  <div class="note">${esc([f.area?f.area+" га":"",f.place||(f.obl?f.obl+" обл.":""),ZONES[f.zone]||""].filter(Boolean).join(" · "))}</div>
   <div class="kpis">
     <div class="kpi"><b>${ops.length}</b><span>записів</span></div>
     <div class="kpi"><b>${esc((ops.filter(o=>o.type==="sow").pop()||{}).hybrid||"—")}</b><span>гібрид</span></div>
@@ -1128,11 +1128,11 @@ function fieldForm(f){
   frm.onclick=null;frm.onchange=null;
   frm.innerHTML=`<h3>${isNew?"Нове поле":"Редагувати поле"}</h3>
   <label>Назва поля<input name="name" value="${esc(f.name)}" required placeholder="Напр., Поле №3 за ставком"></label>
-  <div class="two"><label>Площа, га<input name="area" inputmode="decimal" value="${esc(f.area)}" ${isNew&&NET?`placeholder="порахуємо за обрисом"`:"required"}></label>
-  <label>Зона<select name="zone">${ZONES.map((z,i)=>`<option value="${i}" ${+f.zone===i?"selected":""}>${z}</option>`).join("")}</select></label></div>
+  ${isNew&&NET?"":`<div class="two"><label>Площа, га<input name="area" inputmode="decimal" value="${esc(f.area)}" required></label>
+  <label>Зона<select name="zone">${ZONES.map((z,i)=>`<option value="${i}" ${+f.zone===i?"selected":""}>${z}</option>`).join("")}</select></label></div>`}
   <label>Область<select name="obl"><option value="">—</option>${OBL.map(o=>`<option ${f.obl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select></label>
   <label>Розташування<input name="place" value="${esc(f.place)}" placeholder="Село, урочище"></label>
-  ${isNew&&NET?`<p class="note">Далі окресліть межі поля на супутниковій мапі — застосунок порахує площу і завантажить знімки Sentinel-2 з NDVI за сезон.</p>`:""}
+  ${isNew&&NET?`<p class="note">Далі окресліть межі поля на супутниковій мапі — застосунок сам визначить площу і зону, завантажить знімки Sentinel-2 з NDVI за сезон.</p>`:""}
   <div class="acts"><button class="btn">${isNew&&NET?"Далі: межі на мапі":"Зберегти"}</button><button class="btn alt" type="button" data-close>Скасувати</button>${isNew?"":`<button class="btn warn" type="button" data-delf>Видалити поле</button>`}</div>`;
   frm.onclick=e=>{
     if(e.target.closest("[data-close]"))dlg.close();
@@ -1140,7 +1140,8 @@ function fieldForm(f){
     if(d&&d.dataset.sure){const now=Date.now();S.fields=S.fields.filter(x=>x.id!==f.id);S.del[f.id]=now;S.ops.filter(o=>o.field===f.id).forEach(o=>S.del[o.id]=now);S.ops=S.ops.filter(o=>o.field!==f.id);save();ui.field=null;dlg.close();location.hash="#fields";route();toast("Поле видалено")}
     else if(d){d.dataset.sure=1;d.textContent="Видалити разом із записами?"}
   };
-  frm.onsubmit=e=>{e.preventDefault();const d=new FormData(frm);f.name=d.get("name").trim();f.area=d.get("area");f.place=d.get("place");f.zone=+d.get("zone");f.obl=d.get("obl")||"";delete f.sample;
+  frm.onsubmit=e=>{e.preventDefault();const d=new FormData(frm);f.name=d.get("name").trim();f.place=d.get("place");f.obl=d.get("obl")||"";
+    if(d.has("area")){f.area=d.get("area");f.zone=+d.get("zone")}else{f.area="";f.zone=f.obl?oblBy(f.obl)[3]:ui.zone}delete f.sample;
     f.t=Date.now();if(isNew)S.fields.push(f);save();dlg.close();
     if(isNew&&NET){ui.field=f.id;ui.sat1=f.id;route();scrollTo(0,0);mapEdit(f)}else{route();toast("Поле збережено")}};
   dlg.showModal();
@@ -1207,7 +1208,9 @@ async function mapEdit(f){
       const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),dy=(Math.max(...la)-Math.min(...la))*111,dx=(Math.max(...lo)-Math.min(...lo))*111*Math.cos(la[0]*Math.PI/180);
       if(dx>8||dy>8)return toast("Поле завелике: обрис має вміщатися у 8×8 км");
       const ha=geoArea(pts);f.geo=pts.map(p=>p[0].toFixed(6)+","+p[1].toFixed(6)).join(";");
-      if(!(+f.area>0))f.area=ha.toFixed(1);const go=ui.sat1===f.id;ui.sat1=null;f.t=Date.now();save();close();route();toast(`Обрис збережено: ${ha.toFixed(1)} га`);
+      if(!(+f.area>0))f.area=ha.toFixed(1);
+      if(!f.obl){const cy=la.reduce((a,b)=>a+b)/la.length,cx=lo.reduce((a,b)=>a+b)/lo.length,n=oblAt(cy,cx),ob=n&&oblBy(n);if(ob){f.obl=ob[0];f.zone=ob[3]}}
+      const go=ui.sat1===f.id;ui.sat1=null;f.t=Date.now();save();close();route();toast(`Обрис збережено: ${ha.toFixed(1)} га`);
       if(go){const sc=$(".satc");sc&&sc.scrollIntoView({block:"start"});satRun(f,satYr())}}
   });
 }
