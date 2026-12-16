@@ -231,7 +231,7 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .calc input,.calc select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px system-ui,sans-serif}
 .calc .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc .g2 label{display:flex;flex-direction:column;justify-content:flex-end}
 .calc .hint{margin:8px 0 0}
-.cx{padding:0;overflow:hidden;margin:0 0 8px}.cxh{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}.cxh:focus-visible{outline:2px solid var(--corn);outline-offset:-2px;border-radius:inherit}.cxt{flex:1;min-width:0}.cxt>b{display:block}.cxt .sub{display:block;font-size:13px;margin-top:2px}.cxt .sub .pos{color:light-dark(var(--deep),#9fd3a9)}.cxt .sub .neg{color:var(--red)}.cx .chev{font-size:24px;color:var(--mut);padding-left:8px;transition:transform .2s}.cx.on .chev{transform:rotate(90deg)}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
+.cx{padding:0;overflow:hidden;margin:0 0 8px}.cxh{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}.cxh:focus-visible{outline:2px solid var(--corn);outline-offset:-2px;border-radius:inherit}.cxt{flex:1;min-width:0}.cxt>b{display:block}.cxt .sub{display:block;font-size:13px;margin-top:2px}.cxt .sub .pos{color:light-dark(var(--deep),#9fd3a9)}.cxt .sub .neg{color:var(--red)}.cx .chev{font-size:24px;color:var(--mut);padding-left:8px;transition:transform .2s}.cx.on .chev{transform:rotate(90deg)}.cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
 .res3>div b{display:block;font:800 18px Montserrat,sans-serif;color:var(--ink);margin-bottom:2px}
@@ -1347,7 +1347,9 @@ let CALC={};try{CALC=JSON.parse(localStorage.getItem("agro-calc")||"{}")}catch(e
 function densMid(h,z){const m=String(h.dens[z]||"").match(/(\d+)\D+(\d+)/);return m?Math.round((+m[1]+ +m[2])/2):(parseFloat(h.dens[z])||"")}
 function farmAvg(h){const f=h.site&&h.site.f;if(!f||!f.length)return "";return +(f.reduce((s,x)=>s+x[3],0)/f.length).toFixed(1)}
 function calcDefaults(h,z){return {dens:densMid(h,z)||60,price:PRICE[short(h.name)]||"",yld:farmAvg(h)||(h.pot?+(h.pot*0.65).toFixed(1):9)}}
+const NUTR={N:28,P:12,K:30,Mg:6,S:3},WPT=500;
 const CXI={
+ leaf:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l7-7"/></svg>`,
  seed:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4.5-3-7-7.5-7 0 4.5 3 7 7.5 7z"/><path d="M12 11c0-4 2.6-6.5 7.5-6.5 0 4-2.6 6.5-7.5 6.5z"/></svg>`,
  money:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>`,
  drop:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s-6.5 7.2-6.5 11.5a6.5 6.5 0 0 0 13 0C18.5 10.2 12 3 12 3z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg>`};
@@ -1356,6 +1358,7 @@ function calc(el){
   const hs=[...H].sort((a,b)=>a.fao-b.fao);
   if(!CALC.h||!byId(CALC.h)){const r=hs.find(h=>short(h.name)==="Юніті")||hs[0];CALC={h:r.id,z:ui.zone,ins:16,area:100,tkw:280,gp:8000,oc:22000,...calcDefaults(r,ui.zone)}}
   if(CALC.w1==null)Object.assign(CALC,{dm:10,w1:22,w2:14});
+  if(CALC.wr==null)CALC.wr=150;
   const c=CALC,h=byId(c.h),op=ui.cx||(ui.cx={});
   const inp=(k,l,u,x="")=>`<label>${l}${u?", "+u:""}<input name="${k}" inputmode="decimal" value="${esc(String(c[k]??""))}" ${x}></label>`;
   const px=(k,ico,t,body)=>`<section class="card cx${op[k]?" on":""}"><button type="button" class="cxh" data-cx="${k}" aria-expanded="${!!op[k]}"><span class="hs">${ico}</span><span class="cxt"><b>${t}</b><span class="sub" id="cs_${k}"></span></span><span class="chev" aria-hidden="true">›</span></button><div class="cxb">${body}</div></section>`;
@@ -1369,12 +1372,14 @@ function calc(el){
     <div class="res3" id="cr1"></div>
     <p class="note">Посівна одиниця — 80 тис. насінин. Ціни на насіння — mais-seeds.com станом на 1 грудня 2025; густота і надбавка — за рекомендаціями «Технологія вирощування» (Крок 7). Розрахунок орієнтовний.</p>
     <button class="btn" type="button" data-order="calc">Замовити цей гібрид</button>`)}
-  ${px("e",CXI.money,"Економіка гібрида",`
+  ${px("e",CXI.leaf,"Живлення і волога на врожай",`
+    <div class="g2">${inp("yld","Очікувана врожайність","т/га")}${inp("wr","Запас вологи навесні","мм")}</div>
     <p class="hint" id="ceh"></p>
-    <div class="g2">${inp("yld","Очікувана врожайність","т/га")}${inp("gp","Ціна зерна","₴/т")}</div>
-    ${inp("oc","Інші витрати на 1 га","₴/га")}
-    <p class="hint">Добрива, засоби захисту, пальне, техніка, оренда, сушіння — без насіння.</p>
-    <div class="res3" id="cr2"></div>`)}
+    <h4 class="cxs">Винос елементів живлення</h4>
+    <div class="res3" id="cr2"></div>
+    <h4 class="cxs">Потреба у волозі</h4>
+    <div class="res3" id="cr4"></div>
+    <p class="hint">Винос на 1 т зерна з відповідною кількістю стебел і листя: N ${NUTR.N} кг, P₂O₅ ${NUTR.P} кг, K₂O ${NUTR.K} кг, MgO ${NUTR.Mg} кг, S ${NUTR.S} кг (середні довідкові значення; залежать від гібрида і ґрунту). Норму добрив розраховують з урахуванням запасу елементів у ґрунті за агрохімічним аналізом. Сумарне водоспоживання — ~${WPT} м³ на 1 т зерна (1 мм = 10 м³/га); запас продуктивної вологи в метровому шарі навесні зазвичай 100–200 мм.</p>`)}
   ${px("w",CXI.drop,"Перерахунок вологи",`
     ${inp("dm","Маса зерна при збиранні","т або т/га")}
     <div class="g2">${inp("w1","Вологість фактична","%")}${inp("w2","Вологість базова","%")}</div>
@@ -1395,10 +1400,11 @@ function calcOut(){
   $("#cr1").innerHTML=`<div><b>${f1(seeds/1000)}</b>тис. насінин/га</div><div><b>${f2(units)}</b>п. о./га</div><div><b>${f1(kg)}</b>кг/га</div>
     <div class="w"><b>${f0(tot)}</b>посівних одиниць на ${f1(num("area"))} га</div>
     <div class="w"><b>${num("price")?f0(sc)+" ₴":"—"}</b>насіння на 1 га${num("price")?` · ${f0(tot*num("price"))} ₴ на площу`:""}</div>`;
-  const rev=num("yld")*num("gp"),cost=sc+num("oc"),mar=rev-cost,be=num("gp")?cost/num("gp"):0;
-  $("#cr2").innerHTML=`<div><b>${f0(rev)}</b>₴/га виручка</div><div><b>${f0(cost)}</b>₴/га витрати</div><div class="${mar<0?"neg":"pos"}"><b>${f0(mar)}</b>₴/га маржа</div>
-    <div class="w ${mar<0?"neg":"pos"}"><b>${f0(mar*num("area"))} ₴</b>маржа на ${f1(num("area"))} га</div>
-    <div class="w"><b>${be?f2(be)+" т/га":"—"}</b>беззбиткова врожайність${h.pot?` · потенціал гібрида ${f1(h.pot)} т/га`:""}</div>`;
+  const y=num("yld"),ar=num("area"),nu=k=>y*NUTR[k],wn=y*WPT/10,cl=climate(),pr=cl?cl.w.n.p:0,av=num("wr")+pr,wb=av-wn;
+  $("#cr2").innerHTML=`<div><b>${f0(nu("N"))}</b>кг/га N</div><div><b>${f0(nu("P"))}</b>кг/га P₂O₅</div><div><b>${f0(nu("K"))}</b>кг/га K₂O</div>
+    <div><b>${f0(nu("Mg"))}</b>кг/га MgO</div><div><b>${f0(nu("S"))}</b>кг/га S</div><div><b>${f1(nu("N")*ar/1000)}</b>т N на ${f1(ar)} га</div>`;
+  $("#cr4").innerHTML=`<div><b>${f0(wn)}</b>мм за сезон</div><div><b>${f0(wn*10)}</b>м³/га</div><div><b>${cl?f0(pr):"—"}</b>мм опадів IV–IX${cl?"":" (вкажіть локацію в каталозі)"}</div>
+    ${cl?`<div class="w ${wb<0?"neg":"pos"}"><b>${wb<0?"дефіцит "+f0(-wb)+" мм":"вистачає (+"+f0(wb)+" мм)"}</b>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</div>`:""}`;
   // Формула Дюваля: усушка X = 100(a−b)/(100−b); маса після сушіння m2 = m1(100−a)/(100−b)
   const m1=num("dm"),a=num("w1"),bw=num("w2"),okw=a>0&&a<100&&bw>=0&&bw<100;
   const X=okw?100*(a-bw)/(100-bw):0,m2=okw?m1*(100-a)/(100-bw):0;
@@ -1407,9 +1413,9 @@ function calcOut(){
     <div class="w"><b>${f1(a-bw)} п. п.</b>треба зняти вологи: з ${f1(a)}% до ${f1(bw)}%</div>`;
   const st=(k,t)=>{const e=$("#cs_"+k);if(e)e.innerHTML=t};
   st("n",`${esc(short(h.name))} · <b>${f2(units)} п. о./га</b> · ${f0(tot)} п. о. на ${f1(num("area"))} га`);
-  st("e",`<b class="${mar<0?"neg":"pos"}">${f0(mar)} ₴/га</b> маржа · беззбитково ${be?f2(be)+" т/га":"—"}`);
+  st("e",`${f1(y)} т/га: <b>N ${f0(nu("N"))} · P ${f0(nu("P"))} · K ${f0(nu("K"))}</b> кг/га · вода ${f0(wn)} мм`);
   st("w",!okw?"формула Дюваля":a<=bw?`зерно сухе · ${f2(m2)} при ${f1(bw)}%`:`усушка <b>${f2(X)}%</b> · ${f2(m1)} → ${f2(m2)}`);
-  const eh=$("#ceh");if(eh)eh.innerHTML=`${esc(h.name)} · ${f1(num("area"))} га · насіння ${num("price")?f0(sc)+" ₴/га":"без ціни"} — змінити в «Нормі висіву».`;
+  const eh=$("#ceh");if(eh)eh.innerHTML=`Площа ${f1(ar)} га — з «Норми висіву».${cl?` Опади — норма за 10 років, ${esc(cl.src)}.`:""}${h.pot?` Потенціал ${esc(short(h.name))} — до ${f1(h.pot)} т/га.`:""}`;
 }
 
 // ---------- База знань (mais-seeds.com, «Технологія вирощування») ----------
