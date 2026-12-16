@@ -1603,7 +1603,7 @@ async function orderSend(F){
   if(name.length<2)return err("Вкажіть ім'я або назву господарства.");
   if(!phone)return err("Перевірте номер телефону: потрібен український номер, наприклад 067 123 45 67.");
   if(!F.elements.ok.checked)return err("Підтвердьте згоду на обробку даних для зворотного дзвінка.");
-  if(!FB)return err(FB_ON?"Немає з'єднання з сервером. Спробуйте ще раз за хвилину або зателефонуйте на гарячу лінію "+HOTLINE+".":"У цій версії заявки не надсилаються. Відкрийте застосунок за посиланням martsynr.github.io або зателефонуйте на гарячу лінію "+HOTLINE+".");
+  if(!FB)return err(FB_ON?"Немає з'єднання з сервером. Спробуйте ще раз за хвилину або зателефонуйте на гарячу лінію "+HOTLINE+".":"У цій версії заявки не надсилаються. Відкрийте застосунок за посиланням maister.mais-seeds.com або зателефонуйте на гарячу лінію "+HOTLINE+".");
   if(!navigator.onLine)return err("Немає інтернету. Заявку буде можна надіслати, щойно з'явиться зв'язок.");
   const qn=parseInt(F.elements.qty.value,10),an=parseFloat(String(F.elements.area.value).replace(",","."));
   const d={hybrid:h?h.name:"Консультація",fao:h?h.fao:0,qty:qn>0&&qn<1e6?qn:null,area:an>0&&an<1e6?an:null,name,phone,obl:F.elements.obl.value,place:F.elements.place.value.trim().slice(0,80),comment:F.elements.comment.value.trim().slice(0,500),
@@ -1742,7 +1742,7 @@ function review(){
   if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>Дякуємо за відгук!</h2>
     <p>Після перевірки менеджером відгук з'явиться в картці гібрида, а вам буде нараховано <b>${fmtPts(PTS.review)} балів</b>.</p>
     <div class="acts">${o.h?`<button class="btn" data-h2="${esc(o.h)}">До гібрида</button>`:""}<a class="btn alt" href="#profile">Мої бали</a></div></div>`;return}
-  if(!FB){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card"><b>Відгуки</b><p class="sub">Залишити відгук можна в застосунку на сайті martsynr.github.io після входу через Google.</p></div>`;return}
+  if(!FB){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card"><b>Відгуки</b><p class="sub">Залишити відгук можна в застосунку на сайті maister.mais-seeds.com після входу через Google.</p></div>`;return}
   if(!USER){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Увійдіть, щоб залишити відгук</b></div>
     <p class="sub">Відгук підписується вашим ім'ям, а бали нараховуються на ваш обліковий запис: +${fmtPts(PTS.signup)} за реєстрацію і +${fmtPts(PTS.review)} за відгук.</p><button class="gbtn" data-signin>${GLOGO}Увійти через Google</button></div>`;return}
   const hs=[...H].sort((a,b)=>a.fao-b.fao),obl=ME.obl||(LOC&&LOC.obl)||"";
