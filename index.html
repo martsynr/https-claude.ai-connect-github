@@ -431,7 +431,10 @@ const short=n=>n.replace(/^ДМС?\s+/,"");
 for(const h of H)h.short=short(h.name);
 const inCat=s=>H.find(h=>h.short===s);
 // для кожного полігону: середня врожайність і місце кожного гібрида
-for(const d of DEMO)for(const k of Object.keys(d.r))if(HIDE.has(k))delete d.r[k];
+// «Врожай» — лише гібриди з каталогу mais-seeds.com; полігони без них прибираємо
+{const OK=new Set(H.map(h=>h.short||h.name.replace(/^ДМС?\s+/,"")));
+for(const d of DEMO)for(const k of Object.keys(d.r))if(HIDE.has(k)||!OK.has(k))delete d.r[k];
+for(let i=DEMO.length-1;i>=0;i--)if(!Object.keys(DEMO[i].r).length)DEMO.splice(i,1);}
 for(const d of DEMO){
   const e=Object.entries(d.r).filter(([,v])=>v[0]>0).sort((a,b)=>b[1][0]-a[1][0]);
   d.n=e.length;d.avg=e.reduce((s,[,v])=>s+v[0],0)/(e.length||1);
