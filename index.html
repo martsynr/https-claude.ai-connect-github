@@ -670,7 +670,7 @@ const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r
 const oblBy=n=>OBL.find(o=>o[0]===n);
 let LOC=null;try{LOC=JSON.parse(localStorage.getItem("agro-loc"))}catch(e){}
 if(LOC&&!oblBy(LOC.obl))LOC=null;
-function setLoc(l){LOC=l;ui.locEdit=false;ui.zone=oblBy(l.obl)[3];try{localStorage.setItem("agro-loc",JSON.stringify(l));localStorage.setItem("agro-zone",ui.zone)}catch(e){}}
+function setLoc(l){LOC=l;if(ui.calcGps){CALC.loc="loc";ui.calcGps=0}ui.locEdit=false;ui.zone=oblBy(l.obl)[3];try{localStorage.setItem("agro-loc",JSON.stringify(l));localStorage.setItem("agro-zone",ui.zone)}catch(e){}}
 function recommend(){
   if(!LOC)return [];
   const o=oblBy(LOC.obl),lat=LOC.lat??o[1],lon=LOC.lon??o[2],z=o[3],[f0,f1]=FAOWIN[z];
@@ -1385,10 +1385,12 @@ function calcLocUI(){
   const c=CALC,v=c.loc||"",fs=S.fields||[];
   return `<label>Де плануєте врожай<select name="loc"${v?"":' class="need"'}>
     <option value="" ${v?"":"selected"}>— оберіть поле або локацію —</option>
+    <option value="gps">📍 Визначити за GPS</option>
     ${fs.length?`<optgroup label="Мої поля">${fs.map(f=>`<option value="f:${esc(f.id)}" ${v==="f:"+f.id?"selected":""}>${esc(f.name)}${+f.area>0?" · "+esc(f.area)+" га":""}</option>`).join("")}</optgroup>`:""}
     ${LOC&&LOC.obl?`<option value="loc" ${v==="loc"?"selected":""}>Моя локація: ${esc(LOC.place||LOC.obl+" обл.")}</option>`:""}
     <option value="obl" ${v==="obl"?"selected":""}>Обрати область і населений пункт</option>
     <option value="new">+ Додати поле${NET?" на супутниковій мапі":""}</option></select></label>
+  ${(()=>{if(!ui.calcGps)return "";if(ui.locMsg){const m=ui.locMsg;ui.calcGps=0;return `<p class="err" role="alert">${esc(m)}</p>`}return `<p class="hint" id="locst" aria-live="polite">Визначаю місце…</p>`})()}
   ${v==="obl"?`<div class="g2"><label>Область<select name="lobl"><option value="">—</option>${OBL.map(o=>`<option ${c.lobl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select></label><label>Місто чи село<input name="lpl" maxlength="60" value="${esc(c.lpl||"")}" placeholder="необов'язково"></label></div>`:""}`;
 }
 const NUTR={N:28,P:12,K:30,Mg:6,S:3},WPT=500;
@@ -1433,7 +1435,7 @@ function calc(el){
     <p class="hint">Формула Дюваля: усушка X = 100 × (a − b) / (100 − b), де a — фактична вологість, b — базова (для кукурудзи зазвичай 14%). Маса після сушіння = маса × (100 − a) / (100 − b).</p>`)}
   </form>`;
   const F=$("#calc");
-  F.oninput=e=>{const n=e.target.name;if(n==="loc"||n==="lobl"){c[n]=e.target.value;if(n==="loc"&&e.target.value==="new"){c.loc="";ui.calcAddF=1;fieldForm();return}calc(el);return}if(n==="lpl"){c.lpl=e.target.value;calcOut();return}if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));calc(el);return}c[n]=e.target.value;calcOut()};
+  F.oninput=e=>{const n=e.target.name;if(n==="loc"||n==="lobl"){c[n]=e.target.value;if(n==="loc"&&e.target.value==="new"){c.loc="";ui.calcAddF=1;fieldForm();return}if(n==="loc"&&e.target.value==="gps"){c.loc="";ui.calcGps=1;ui.locMsg="";calc(el);locate();return}calc(el);return}if(n==="lpl"){c.lpl=e.target.value;calcOut();return}if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));calc(el);return}c[n]=e.target.value;calcOut()};
   F.onclick=e=>{const b=e.target.closest("[data-cx]");if(!b)return;const k=b.dataset.cx,on=!op[k];op[k]=on;b.parentNode.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
   calcOut();
 }
