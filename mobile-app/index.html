@@ -233,6 +233,7 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .calc .hint{margin:8px 0 0}
 .cx{padding:0;overflow:hidden;margin:0 0 8px}.cxh{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}.cxh:focus-visible{outline:2px solid var(--corn);outline-offset:-2px;border-radius:inherit}.cxt{flex:1;min-width:0}.cxt>b{display:block}.cxt .sub{display:block;font-size:13px;margin-top:2px}.cxt .sub .pos{color:light-dark(var(--deep),#9fd3a9)}.cxt .sub .neg{color:var(--red)}.cx .chev{font-size:24px;color:var(--mut);padding-left:8px;transition:transform .2s}.cx.on .chev{transform:rotate(90deg)}.wbal{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel);color:var(--mut);font-size:13px;line-height:1.35}.wbal b{display:block;font:800 17px Montserrat,sans-serif;margin-bottom:2px}.wbal span{display:block}.wbal.neg{background:var(--red);color:#fff}.wbal.pos{background:var(--deep);color:#cfe0c6}.wbal.pos b{color:#fff}
 .fk .hs{color:var(--red);background:light-dark(#fdebe6,#3a1d16)}.fkl{margin:0;padding-left:18px;font-size:14px;line-height:1.45}.fkl li{margin:0 0 6px}
+.satl{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:left}.satl svg{width:24px;height:24px;flex:none;color:var(--leaf)}.satl b{color:var(--ink)}.sath{display:flex;align-items:center;gap:8px}.sath svg{width:26px;height:26px;flex:none;color:var(--leaf)}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
@@ -881,6 +882,14 @@ function hybrid(h){
 }
 
 // ---------- Поля ----------
+function satLine(f){
+  let t;
+  if(!f.geo)t="Супутникові дані: окресліть поле на мапі";
+  else{const cy=satYr();let c=null,y;for(y=cy;y>=cy-3&&!(c=satGet(f,y))?.s?.length;y--);
+    if(c&&c.s&&c.s.length){const x=c.s[c.s.length-1];t=`NDVI <b>${x.m.toFixed(2).replace(".",",")}</b> · знімок ${+x.d.slice(6)}.${x.d.slice(4,6)}.${y} · Sentinel-2`}
+    else t="Супутникові дані: завантажте знімки Sentinel-2"}
+  return `<div class="satl">${HICO.sat}<span>${t}</span></div>`;
+}
 function fields(){
   app.innerHTML=`${seg("fields",[["fields","Поля"],["log","Щоденник"]])}
   <div class="acts" style="margin:0 0 12px"><button class="btn alt" data-newfield>+ Додати поле</button></div>
@@ -890,7 +899,7 @@ function fields(){
     return `<button class="card" data-f="${esc(f.id)}"><span class="fl"><span><h3>${esc(f.name)}</h3>
       <span class="sub">${esc(f.area)} га · ${esc(f.place||"")} · ${esc(ZONES[f.zone]||"")}</span></span>
       <span class="pot"><b style="font-size:18px">${esc(sow?sow.hybrid:"—")}</b><small>гібрид</small></span></span>
-      ${last?`<div class="last">Остання робота: ${esc(OPS[last.type].n)}, ${esc(fmtD(last.date))}</div>`:""}</button>`}).join("")||`<p class="empty">Поки немає полів</p>`}</div>
+      ${last?`<div class="last">Остання робота: ${esc(OPS[last.type].n)}, ${esc(fmtD(last.date))}</div>`:""}${satLine(f)}</button>`}).join("")||`<p class="empty">Поки немає полів</p>`}</div>
   ${S.fields.some(f=>f.sample)?`<p class="note">Поля «Поле за фермою» і «Біля траси» — приклад, їх можна видалити.</p>`:""}`;
 }
 function field(f){
@@ -1287,7 +1296,7 @@ async function satPhoto(f,yr,i){ // справжні кольори (TCI) для
 function satField(f){
   if(!NET)return `<p class="note">Супутникова мапа працює у встановленому застосунку.</p>`;
   const g=geoOf(f);
-  if(!g)return `<div class="card satc"><h4>Поле на супутниковій мапі</h4>
+  if(!g)return `<div class="card satc"><h4 class="sath">${HICO.sat}Супутникові дані</h4>
     <p class="note">Окресліть межі поля на знімку — застосунок порахує площу і покаже, як розвивалися рослини (NDVI) за сезон.</p>
     <button class="btn" data-geo>Окреслити поле на мапі</button></div>`;
   const cur=satYr(),yr=+(ui.nyr||cur),c=satGet(f,yr),run=SATRUN&&SATRUN.k===f.id+"|"+yr;
@@ -1310,7 +1319,7 @@ function satField(f){
     <p class="note">Велика різниця між слабшими й сильнішими ділянками — ознака неоднорідного поля (вологи, ґрунту, густоти). Плитка ${esc(c.tile)}.</p>
     ${!c.done||(yr===cur&&Date.now()-c.t>3*864e5&&new Date().getMonth()<10)?`<button class="btn alt sm" data-satrun>Оновити знімки</button>`:""}`;
   }
-  return `<div class="card satc"><div class="fl"><h4>Поле з космосу</h4><span class="note">${geoArea(g).toFixed(1)} га за обрисом</span></div>
+  return `<div class="card satc"><div class="fl"><h4 class="sath">${HICO.sat}Супутникові дані</h4><span class="note">${geoArea(g).toFixed(1)} га за обрисом</span></div>
   <div class="chips" role="group" aria-label="Сезон" style="margin-top:8px">${yrs}</div>${body}
   <div class="acts" style="margin-top:8px"><button class="btn alt sm" data-geo>Змінити обрис</button></div></div>`;
 }
@@ -1319,6 +1328,7 @@ function satField(f){
 const HICO={
  cat:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 14.6C7.6 13.2 7.4 11 7.4 9.2 7.4 5.1 9.3 2 12 2s4.6 3.1 4.6 7.2c0 1.8-.2 4-.8 5.4"/><path d="M12 2.5v9.5M7.6 6.7h8.8M7.5 10.4h9"/><path d="M12 22c-4.4-1-7.4-5-7.9-10 3.5 1.2 6.3 4 7.9 7.5M12 22c4.4-1 7.4-5 7.9-10-3.5 1.2-6.3 4-7.9 7.5"/></svg>`,
  calc:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7v3h-7z"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/></svg>`,
+ sat:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 8.2L5.6 14.5h15.6z" fill="currentColor" fill-opacity=".25" stroke="none"/><path d="M10.6 8.2L5.6 14.5M10.6 8.2l10.6 6.3" stroke-dasharray="1.3 1.6" stroke-width="1.4"/><g transform="rotate(-35 9.5 5.5)"><rect x="8.1" y="4" width="2.8" height="3" rx=".6"/><path d="M3.9 4.3h3.2v2.4H3.9zM11.9 4.3h3.2v2.4h-3.2zM7.1 5.5h1M10.9 5.5h1"/></g><path d="M5.6 14.5h15.6l-2.6 6H3z"/><path d="M10.4 14.5l-2.5 6M15.6 14.5l-2.5 6"/></svg>`,
  fld:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>`,
  kb:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z"/><path d="M7 7.5h1.5M7 11h1.5M15.5 7.5H17M15.5 11H17"/></svg>`,
  crop:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c4.5 0 7.5 2.1 7.9 5.6.4 3.3-1 7.2-2.5 10.4-.6 1.2-1.6 1.6-2.7 2.2L12 22l-2.7-1.3c-1.1-.6-2.1-1-2.7-2.2C5.1 15.3 3.7 11.4 4.1 8.1 4.5 4.6 7.5 2.5 12 2.5z"/><path d="M5.2 14c1.6-.5 2.6-1.6 3.1-3.1.6-1.7 1.8-2.8 3.7-2.8s3.1 1.1 3.7 2.8c.5 1.5 1.5 2.6 3.1 3.1"/></svg>`,
@@ -1328,7 +1338,7 @@ function home(){
   app.innerHTML=`<div class="hgrid">
     <a class="htile" href="#catalog"><span class="hi">${HICO.cat}</span><b>Каталог гібридів</b><span>Підбір за ФАО та регіоном</span></a>
     <a class="htile" href="#useful"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.2v.2h6v-.2c0-.8.3-1.6 1-2.2a6.5 6.5 0 0 0-4-11.6z"/></svg></span><b>Корисне</b><span>Калькулятори і поради</span></a>
-    <a class="htile" href="#fields"><span class="hi">${HICO.fld}</span><b>Мої поля</b><span>Умови та результати</span></a>
+    <a class="htile" href="#fields"><span class="hi">${HICO.sat}</span><b>Мої поля</b><span>Роботи і супутникові дані</span></a>
     <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Технології вирощування</span></a>
   </div>
   <div class="hmore">
@@ -1833,7 +1843,7 @@ function contact(){
 }
 
 // ---------- Маршрути ----------
-const TITLES={home:["Maister","вирощування кукурудзи"],calc:["Калькулятор","Норма висіву та економіка гібрида"],useful:["Корисне","Калькулятори, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],review:["Відгук про гібрид","+1000 балів після перевірки"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Результати врожайності гібридів"]};
+const TITLES={home:["Maister","вирощування кукурудзи"],calc:["Калькулятор","Норма висіву та економіка гібрида"],useful:["Корисне","Калькулятори, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],review:["Відгук про гібрид","+1000 балів після перевірки"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com і демо-полігони"],fields:["Мої поля","Роботи і супутникові дані по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Результати врожайності гібридів"]};
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"home"}
 const NAVOF={fields:"home",log:"home",demo:"useful",order:"contact",orders:"profile",calc:"useful",kb:"useful",review:"catalog"};
 function route(){
