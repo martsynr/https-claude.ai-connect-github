@@ -128,7 +128,7 @@ textarea{height:80px;padding:10px 12px}
 .hero.wp{padding-top:0}.hero.wp::after{display:none}.hph{position:relative;margin:0 -18px 16px;aspect-ratio:16/11;overflow:hidden;background:#1c4a36}.hph img{display:block;width:100%;height:100%;object-fit:cover}.hph.ct{background:#fff}.hph.ct img{object-fit:contain}
 .hsheet{position:absolute;right:12px;bottom:12px;border:0;border-radius:99px;padding:8px 14px;background:rgba(11,59,41,.88);color:#fff;font:700 13px Montserrat,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
 .fao.ph{background-size:cover;background-position:center;align-content:end;padding-bottom:5px}.fao.ph b{background:rgba(11,59,41,.88);color:#fff;border-radius:7px;padding:1px 6px;font-size:15px;line-height:1.3}.fao.ph small{display:none}
-.sheetimg{display:block;width:100%;height:auto;border-radius:10px}.sowl{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#eef4e2,#1f3a26);font-size:14px}.sowl .hs{font-size:20px;line-height:1.2;background:none;width:auto;height:auto;flex:none}.soilnow{display:block;margin-top:4px;font-size:14px}.soilnow b{color:var(--leaf)}.hdesc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.hdesc.on{display:block}.hxb{margin:22px 0 0}
+.sheetimg{display:block;width:100%;height:auto;border-radius:10px}.sowl{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#eef4e2,#1f3a26);font-size:14px}.sowl .sowi{width:28px;height:28px;margin:0;vertical-align:0;color:light-dark(var(--deep),var(--lime))}.soilnow{display:block;margin-top:4px;font-size:14px}.soilnow b{color:var(--leaf)}.hdesc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.hdesc.on{display:block}.hxb{margin:22px 0 0}
 .rec5{display:grid;gap:6px}.rec5 button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 15px system-ui,sans-serif;text-align:start;cursor:pointer}
 .rec5 b{min-width:44px;text-align:center;font:800 15px Montserrat,sans-serif;color:var(--deep);background:var(--corn);border-radius:8px;padding:3px 6px}.rec5 span:nth-child(2){flex:1}.rec5 .chev{color:var(--mut)}
 .umap{display:block;width:100%;height:auto;margin:8px 0 4px}
@@ -734,7 +734,7 @@ function sowLine(){
   const n=cl.w.n,mo=new Date().getMonth()+1,spring=mo>=3&&mo<=5;
   if(spring)soilLoad();
   const k=LOC.lat!=null?LOC.lat.toFixed(2)+","+LOC.lon.toFixed(2):LOC.obl,S=SOIL&&SOIL.k===k&&SOIL.d?SOIL.d:null;
-  return `<div class="sowl"><span class="hs" aria-hidden="true">🌱</span><span><b>Сівба: ґрунт +10°C ${n.sx?"орієнтовно":"зазвичай"} ~${esc(doyStr(n.s))}</b>
+  return `<div class="sowl"><i class="ico start sowi" aria-hidden="true"></i><span><b>Сівба: ґрунт +10°C ${n.sx?"орієнтовно":"зазвичай"} ~${esc(doyStr(n.s))}</b>
     <span class="sub" style="display:block">За 10 років — від ${esc(doyStr(n.s0))} до ${esc(doyStr(n.s1))}. Глибина 0–7 см, стійкий прогрів.${n.sx&&LOC.lat==null?" Оцінка за температурою повітря — точніше для вашої точки за GPS.":""}</span>
     ${S?`<span class="soilnow">Зараз ґрунт <b>${S.now.toFixed(1).replace(".",",")}°C</b>${S.now>=10?" — уже прогрівся до +10°C":S.at?` · за прогнозом +10°C з ~${esc(new Date(S.at).toLocaleDateString("uk-UA",{day:"numeric",month:"long"}))}`:" · за 10 днів +10°C не очікується"}</span>`:""}</span></div>`;
 }
