@@ -111,6 +111,14 @@ textarea{height:80px;padding:10px 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .acct{margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.acct.row{flex-direction:row;align-items:center;gap:12px}
 .acct .sub{font-size:13px;color:var(--mut)}
+.acct .phl,.nmreq label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);font-weight:600}
+.acct .phl input,.nmreq input{height:48px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--card)}
+.acct #phc{letter-spacing:.4em;text-align:center;font-size:22px}
+.acct .or{align-self:center;font-size:13px;color:var(--mut)}
+.acct .lnk{background:none;border:0;color:var(--leaf);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px 0;align-self:flex-start}
+.pherr{color:var(--red);font-size:14px;font-weight:600;margin:0}
+.nmreq{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;border:2px solid var(--lime)}
+.nmreq .sub{font-size:13px;color:var(--mut)}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:12px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font-weight:600;font-size:15px;cursor:pointer}
 .ava{flex:none;width:40px;height:40px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
 .btn.sm{height:38px;padding:0 14px;flex:none}
@@ -505,7 +513,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.fields)){S=sample()}
 if(!S.del)S.del={};
-let pushT,FB=null,USER=null,SYNC="",lastPull=0;
+let pushT,FB=null,USER=null,SYNC="",lastPull=0,PROF,CONF=null,RCV=null;
 function save(local){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(!local&&USER){clearTimeout(pushT);pushT=setTimeout(cloudPush,1200)}}
 save();
@@ -1507,7 +1515,7 @@ function kb(){
 
 // ---------- Профіль ----------
 function profile(){
-  app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default"><b>Обліковий запис</b><span class="sub">Вхід через Google доступний у застосунку на сайті.</span></div>`}
+  app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default"><b>Обліковий запис</b><span class="sub">Вхід доступний у застосунку на сайті.</span></div>`}
   ${MGR?`<a class="card row mgrl" href="#orders"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Заявки клієнтів</b><span class="sub" style="display:block">${ORDERS?ORDERS.filter(o=>o.status==="new").length+" нових · "+ORDERS.length+" усього":"Завантажую…"}</span></span><span class="go">›</span></a>`:""}
   ${inboxBlock()}
   ${loyCard()}
@@ -1587,7 +1595,7 @@ function order(){
     <label class="chk"><input type="checkbox" name="ok" ${ME.phone?"checked":""}><span>Погоджуюсь на обробку моїх даних для зворотного дзвінка (<a href="privacy.html" target="_blank" rel="noopener">політика конфіденційності</a>)</span></label>
   </div>
   ${o.photo?"":PHC}
-  ${o.photo||!FB?"":USER?(LOY&&LOY.bal>0?`<div class="card loy"><label class="chk"><input type="checkbox" name="pts" ${val("pts",false)?"checked":""}><span>Використати бали — на рахунку <b class="ptsv">${fmtPts(LOY.bal)}</b>, це <b><span class="ptsv">${fmtPts(LOY.bal)}</span> ₴</b> знижки (1 бал = 1 ₴). Менеджер відніме її від суми рахунку.</span></label><p class="sub" style="margin:6px 0 0">За покупку — +${PTS.bag} балів за кожен мішок.</p></div>`:`<p class="note">🎁 За покупку — +${PTS.bag} балів за кожен мішок на ваш бонусний рахунок.</p>`):`<p class="note">🎁 <a href="#profile">Увійдіть через Google</a> — отримаєте ${fmtPts(PTS.signup)} балів і +${PTS.bag} за кожен куплений мішок.</p>`}
+  ${o.photo||!FB?"":USER?(LOY&&LOY.bal>0?`<div class="card loy"><label class="chk"><input type="checkbox" name="pts" ${val("pts",false)?"checked":""}><span>Використати бали — на рахунку <b class="ptsv">${fmtPts(LOY.bal)}</b>, це <b><span class="ptsv">${fmtPts(LOY.bal)}</span> ₴</b> знижки (1 бал = 1 ₴). Менеджер відніме її від суми рахунку.</span></label><p class="sub" style="margin:6px 0 0">За покупку — +${PTS.bag} балів за кожен мішок.</p></div>`:`<p class="note">🎁 За покупку — +${PTS.bag} балів за кожен мішок на ваш бонусний рахунок.</p>`):`<p class="note">🎁 <a href="#profile">Увійдіть</a> — отримаєте ${fmtPts(PTS.signup)} балів і +${PTS.bag} за кожен куплений мішок.</p>`}
   ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:""}
   <button class="btn big" type="submit" id="ordbtn">${o.fake?"Надіслати повідомлення":o.photo?"Надіслати менеджеру":"Замовити дзвінок менеджера"}</button>
   ${o.photo?"":`<p class="note" style="text-align:center">Онлайн-оплати немає: менеджер зателефонує, підтвердить замовлення і виставить рахунок.<br>Гаряча лінія: <a href="tel:0800302215">${HOTLINE}</a></p>`}
@@ -1691,13 +1699,13 @@ async function loyInit(){
 function loyUpd(){const t=tab();if(t==="profile"&&!dlg.open)profile();else if(t==="home")home();else if(t==="order"&&ui.ord&&!ui.ord.sent){document.querySelectorAll(".ptsv").forEach(e=>e.textContent=fmtPts(LOY.bal))}}
 const GIFT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`;
 const loyRules=()=>`<ul class="loyr">
-  <li><b>+${fmtPts(PTS.signup)}</b><span>за реєстрацію — вхід через Google</span></li>
+  <li><b>+${fmtPts(PTS.signup)}</b><span>за реєстрацію — вхід через Google або номер телефону</span></li>
   <li><b>+${PTS.bag}</b><span>за кожен куплений мішок насіння (посівну одиницю)</span></li>
   <li><b>+${fmtPts(PTS.review)}</b><span>за відгук про гібрид — після перевірки</span></li>
   <li class="eq"><b>1 бал</b><span>= 1 ₴ знижки на насіння</span></li></ul>`;
 function loyCard(){
-  if(!FB)return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Бонусна програма</b></div>${loyRules()}<p class="sub">Бали доступні в застосунку на сайті після входу через Google.</p></div>`;
-  if(!USER)return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Отримайте ${fmtPts(PTS.signup)} балів</b></div>${loyRules()}<button class="gbtn" data-signin>${GLOGO}Увійти через Google</button></div>`;
+  if(!FB)return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Бонусна програма</b></div>${loyRules()}<p class="sub">Бали доступні в застосунку на сайті після входу.</p></div>`;
+  if(!USER)return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Отримайте ${fmtPts(PTS.signup)} балів</b></div>${loyRules()}<button class="btn" data-signin>Увійти</button></div>`;
   const tx=LOY?LOY.tx:[];
   return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Мої бали</b></div>
     <div class="loyb"><b>${LOY&&LOY.bal!=null?fmtPts(LOY.bal):"…"}</b><span>балів</span></div>
@@ -1742,9 +1750,9 @@ function review(){
   if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>Дякуємо за відгук!</h2>
     <p>Після перевірки менеджером відгук з'явиться в картці гібрида, а вам буде нараховано <b>${fmtPts(PTS.review)} балів</b>.</p>
     <div class="acts">${o.h?`<button class="btn" data-h2="${esc(o.h)}">До гібрида</button>`:""}<a class="btn alt" href="#profile">Мої бали</a></div></div>`;return}
-  if(!FB){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card"><b>Відгуки</b><p class="sub">Залишити відгук можна в застосунку на сайті maister.mais-seeds.com після входу через Google.</p></div>`;return}
+  if(!FB){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card"><b>Відгуки</b><p class="sub">Залишити відгук можна в застосунку на сайті maister.mais-seeds.com після входу.</p></div>`;return}
   if(!USER){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Увійдіть, щоб залишити відгук</b></div>
-    <p class="sub">Відгук підписується вашим ім'ям, а бали нараховуються на ваш обліковий запис: +${fmtPts(PTS.signup)} за реєстрацію і +${fmtPts(PTS.review)} за відгук.</p><button class="gbtn" data-signin>${GLOGO}Увійти через Google</button></div>`;return}
+    <p class="sub">Відгук підписується вашим ім'ям, а бали нараховуються на ваш обліковий запис: +${fmtPts(PTS.signup)} за реєстрацію і +${fmtPts(PTS.review)} за відгук.</p><button class="btn" data-signin>Увійти</button></div>`;return}
   const hs=[...H].sort((a,b)=>a.fao-b.fao),obl=ME.obl||(LOC&&LOC.obl)||"";
   app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button>
   <form id="revf" class="calc" novalidate><div class="card">
@@ -2040,8 +2048,13 @@ app.addEventListener("click",e=>{
   else if(g("data-inbclr"))inboxClear();
   else if(g("data-pushon"))pushOn();
   else if(g("data-pushoff"))pushOff();
-  else if(g("data-signin"))signIn();
-  else if(g("data-signout")){FB.auth.signOut();toast("Ви вийшли. Записи лишилися на цьому телефоні")}
+  else if(g("data-signin"))goSignIn();
+  else if(g("data-gsign"))signIn();
+  else if(g("data-phsend"))phSend();
+  else if(g("data-phcode"))phCode();
+  else if(g("data-phback")){ui.ph={num:ui.ph&&ui.ph.num||""};CONF=null;route()}
+  else if(g("data-nmsave"))nameSave();
+  else if(g("data-signout")){FB.auth.signOut();PROF=undefined;toast("Ви вийшли. Записи лишилися на цьому телефоні")}
   else if(g("data-locate"))locate();
   else if(b=g("data-kbid")){e.preventDefault();if(tab()==="kb"){ui.kb=b.dataset.kbid;kb();scrollTo(0,0)}else{ui.kbNext=b.dataset.kbid;location.hash="#kb"}}
   else if(g("data-kbback")){ui.kb=null;kb();scrollTo(0,0)}
@@ -2116,10 +2129,10 @@ async function fbInit(){
   try{
     for(const n of ["app","auth","firestore"])await loadJs("vendor/firebase-"+n+"-compat.js");
     firebase.initializeApp(FB_CONFIG);
-    FB={auth:firebase.auth(),db:firebase.firestore()};
+    FB={auth:firebase.auth(),db:firebase.firestore()};FB.auth.languageCode="uk";
     if(tab()==="catalog"&&!ui.hyb&&!dlg.open)route();
     if(PUSH)msgInit().then(m=>swReg().then(reg=>m.getToken({serviceWorkerRegistration:reg}))).then(t=>{if(t){try{localStorage.setItem("agro-push-t",t)}catch(e){}if(USER)pushSaveToken(t)}}).catch(()=>{});
-    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(onAcctTab()&&!(tab()==="order"&&ui.ord&&ui.ord.sent))route();mgrCheck();loyInit();if(u){cloudPull();if(PUSH)try{pushSaveToken(localStorage.getItem("agro-push-t"))}catch(e){}}});
+    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(u){profLoad();CONF=null;ui.ph=null;if(ui.after){const h=ui.after;ui.after=null;if(location.hash!==h){location.hash=h}}}else PROF=undefined;if(onAcctTab()&&!(tab()==="order"&&ui.ord&&ui.ord.sent))route();mgrCheck();loyInit();if(u){cloudPull();if(PUSH)try{pushSaveToken(localStorage.getItem("agro-push-t"))}catch(e){}}});
     addEventListener("online",()=>USER&&cloudPush());
     document.addEventListener("visibilitychange",()=>{if(USER&&document.visibilityState==="visible"&&Date.now()-lastPull>60000)cloudPull()});
   }catch(e){FB=null}
@@ -2153,7 +2166,7 @@ async function cloudPull(){
     if(changed&&!dlg.open)route();
     await cloudPush();
     const uref=FB.db.doc("users/"+USER.uid),us=await uref.get(),ts=firebase.firestore.FieldValue.serverTimestamp();
-    await uref.set({name:USER.displayName||"",email:USER.email||"",obl:LOC?LOC.obl:"",fields:S.fields.length,ha:Math.round(S.fields.reduce((t,f)=>t+(+String(f.area).replace(",",".")||0),0)),last:ts,...(us.exists?{}:{created:ts})},{merge:true});
+    await uref.set({name:USER.displayName||"",email:USER.email||"",phone:USER.phoneNumber||"",obl:LOC?LOC.obl:"",fields:S.fields.length,ha:Math.round(S.fields.reduce((t,f)=>t+(+String(f.area).replace(",",".")||0),0)),last:ts,...(us.exists?{}:{created:ts})},{merge:true});
   }catch(e){SYNC="err";acctUpd()}
 }
 async function cloudPush(){
@@ -2165,15 +2178,81 @@ async function cloudPush(){
 const SYNCTXT={sync:"Синхронізація…",ok:"Збережено в хмарі",err:"Немає зв'язку — записи збережено на телефоні, синхронізуємо пізніше"};
 function acctUpd(){const el=document.getElementById("syncst");if(el)el.textContent=SYNCTXT[SYNC]||""}
 const GLOGO=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+// ---------- Вхід за номером телефону і ПІБ ----------
+function goSignIn(){
+  if(tab()!=="profile"){ui.after=location.hash;location.hash="#profile";setTimeout(goSignIn,150);return}
+  const a=document.getElementById("acct");if(a){a.scrollIntoView({behavior:"smooth",block:"start"});const i=document.getElementById("phn");if(i)setTimeout(()=>i.focus({preventScroll:true}),300)}
+}
+const PHERR={"auth/invalid-phone-number":"Неправильний номер телефону","auth/too-many-requests":"Забагато спроб. Спробуйте пізніше або увійдіть через Google","auth/quota-exceeded":"Ліміт SMS вичерпано. Спробуйте пізніше","auth/captcha-check-failed":"Не вдалося перевірити, що ви не робот. Спробуйте ще раз","auth/operation-not-allowed":"Вхід за номером ще не увімкнено","auth/network-request-failed":"Немає інтернету","auth/invalid-verification-code":"Неправильний код","auth/code-expired":"Код застарів — надішліть новий","auth/missing-verification-code":"Введіть код з SMS"};
+const phErr=e=>PHERR[e&&e.code]||"Не вдалося ("+((e&&e.code)||"помилка")+")";
+function rcvReset(){try{RCV&&RCV.clear()}catch(e){}RCV=null;const o=document.getElementById("rcpt");if(o)o.remove()}
+function rcvGet(){
+  if(RCV)return RCV;
+  let d=document.getElementById("rcpt");if(!d){d=document.createElement("div");d.id="rcpt";document.body.appendChild(d)}
+  return RCV=new firebase.auth.RecaptchaVerifier(d,{size:"invisible"});
+}
+async function phSend(){
+  const inp=document.getElementById("phn"),num=normPhone(inp&&inp.value);
+  ui.ph={num:num||(inp?inp.value:"")};
+  if(!num){ui.ph.err="Введіть український номер: +380 XX XXX XX XX";return route()}
+  ui.ph.busy=1;route();
+  try{
+    CONF=await FB.auth.signInWithPhoneNumber(num,rcvGet());
+    ui.ph={num,sent:1};route();setTimeout(()=>{const c=document.getElementById("phc");c&&c.focus()},100);
+  }catch(e){console.warn("phone",e);rcvReset();ui.ph={num,err:phErr(e)};route()}
+}
+async function phCode(){
+  const code=((document.getElementById("phc")||{}).value||"").replace(/\D/g,"");
+  if(!CONF){ui.ph={num:ui.ph&&ui.ph.num,err:"Надішліть код ще раз"};return route()}
+  if(code.length!==6){ui.ph.err="Введіть 6 цифр з SMS";return route()}
+  ui.ph.busy=1;ui.ph.err="";route();
+  try{await CONF.confirm(code);rcvReset();toast("Вітаємо! Ви увійшли")}
+  catch(e){ui.ph.busy=0;ui.ph.err=phErr(e);route()}
+}
+async function profLoad(){
+  const uid=USER.uid;try{const c=JSON.parse(localStorage.getItem("agro-prof-"+uid)||"null");if(c)PROF=c}catch(e){}
+  try{const d=await FB.db.doc("users/"+uid).get();if(!USER||USER.uid!==uid)return;const x=d.exists?d.data():{};PROF={fn:x.fn||"",ln:x.ln||""};try{localStorage.setItem("agro-prof-"+uid,JSON.stringify(PROF))}catch(e){}if(tab()==="profile"&&!dlg.open)route()}catch(e){if(PROF===undefined)PROF=null}
+}
+const needName=()=>USER&&PROF!==undefined&&!(PROF&&PROF.fn&&PROF.ln);
+function nameBlock(){
+  if(!needName())return "";
+  const p=(USER.displayName||"").trim().split(/\s+/),fn=p.length>1?p[0]:(p[0]||""),ln=p.length>1?p.slice(1).join(" "):"";
+  return `<div class="card nmreq" id="nmreq"><b>Як до вас звертатися?</b><span class="sub">Вкажіть прізвище та ім'я — так менеджер знатиме, хто ви, а відгуки будуть підписані.</span>
+    <label>Прізвище<input id="nmln" autocomplete="family-name" maxlength="40" value="${esc(ui.nmLn!=null?ui.nmLn:ln)}"></label>
+    <label>Ім'я<input id="nmfn" autocomplete="given-name" maxlength="40" value="${esc(ui.nmFn!=null?ui.nmFn:fn)}"></label>
+    ${ui.nmErr?`<p class="pherr">${esc(ui.nmErr)}</p>`:""}
+    <button class="btn" type="button" data-nmsave>Зберегти</button></div>`;
+}
+async function nameSave(){
+  const cl=v=>String(v||"").trim().replace(/\s+/g," "),ln=cl(document.getElementById("nmln").value),fn=cl(document.getElementById("nmfn").value);
+  ui.nmLn=ln;ui.nmFn=fn;
+  const ok=v=>/^[A-Za-zА-Яа-яЁёІіЇїЄєҐґ'’ʼ\- ]{2,40}$/.test(v);
+  if(!ok(ln)||!ok(fn)){ui.nmErr="Вкажіть прізвище та ім'я літерами (від 2 символів)";return route()}
+  ui.nmErr="";const full=fn+" "+ln,uid=USER.uid;
+  try{
+    await USER.updateProfile({displayName:full});
+    await FB.db.doc("users/"+uid).set({fn,ln,name:full,phone:USER.phoneNumber||""},{merge:true});
+    PROF={fn,ln};ui.nmLn=ui.nmFn=null;try{localStorage.setItem("agro-prof-"+uid,JSON.stringify(PROF))}catch(e){}
+    if(!ME.name){ME.name=full;if(!ME.phone&&USER.phoneNumber)ME.phone=USER.phoneNumber;try{localStorage.setItem("agro-me",JSON.stringify(ME))}catch(e){}}
+    toast("Збережено. Дякуємо, "+fn+"!");route();
+  }catch(e){ui.nmErr=navigator.onLine?"Не вдалося зберегти, спробуйте ще раз":"Немає інтернету";route()}
+}
 function acctBlock(){
   if(!FB)return "";
-  if(!USER)return `<div class="card acct" style="cursor:default"><b>Збережіть щоденник у хмарі</b>
-    <span class="sub">Увійдіть через Google — записи не загубляться при зміні телефона і будуть доступні на інших пристроях.</span>
-    <button class="gbtn" data-signin>${GLOGO}Увійти через Google</button>
-    <a class="sub" href="privacy.html" target="_blank" rel="noopener">Політика конфіденційності</a></div>`;
-  const nm=USER.displayName||USER.email||"Користувач";
-  return `<div class="card acct row" style="cursor:default"><span class="ava" aria-hidden="true">${esc(nm.trim()[0].toUpperCase())}</span>
-    <span style="flex:1;min-width:0"><b>${esc(nm)}</b><span class="sub" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(USER.email||"")}</span><span class="sub" id="syncst" style="display:block">${esc(SYNCTXT[SYNC]||"")}</span></span>
+  if(!USER){const ph=ui.ph||{};return `<div class="card acct" id="acct" style="cursor:default"><b>Увійдіть у Maister</b>
+    <span class="sub">Записи щоденника не загубляться при зміні телефона, а за реєстрацію ви отримаєте ${fmtPts(PTS.signup)} балів.</span>
+    ${ph.sent?`<label class="phl">Код з SMS на ${esc(fmtPhone(ph.num))}<input id="phc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
+    <button class="btn" type="button" data-phcode ${ph.busy?"disabled":""}>${ph.busy?"Перевіряю…":"Увійти"}</button>
+    <button class="lnk" type="button" data-phback>Змінити номер або надіслати код ще раз</button>`
+    :`<label class="phl">Номер телефону<input id="phn" type="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" value="${esc(ph.num?fmtPhone(ph.num):"")}"></label>
+    <button class="btn" type="button" data-phsend ${ph.busy?"disabled":""}>${ph.busy?"Надсилаю код…":"Отримати код SMS"}</button>
+    <span class="or">або</span>
+    <button class="gbtn" type="button" data-gsign>${GLOGO}Увійти через Google</button>`}
+    ${ph.err?`<p class="pherr">${esc(ph.err)}</p>`:""}
+    <a class="sub" href="privacy.html" target="_blank" rel="noopener">Політика конфіденційності</a></div>`}
+  const nm=USER.displayName||fmtPhone(USER.phoneNumber||"")||USER.email||"Користувач";
+  return `${nameBlock()}<div class="card acct row" style="cursor:default"><span class="ava" aria-hidden="true">${/\p{L}/u.test(nm.trim()[0])?esc(nm.trim()[0].toUpperCase()):"☺"}</span>
+    <span style="flex:1;min-width:0"><b>${esc(nm)}</b><span class="sub" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(USER.email||(USER.displayName?fmtPhone(USER.phoneNumber||""):"Вхід за номером телефону"))}</span><span class="sub" id="syncst" style="display:block">${esc(SYNCTXT[SYNC]||"")}</span></span>
     <button class="btn alt sm" data-signout>Вийти</button></div>`;
 }
 
