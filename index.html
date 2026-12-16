@@ -1518,6 +1518,7 @@ function profile(){
     <div class="acts" style="margin:0"><a class="btn alt sm" href="#fields">Мої поля</a><a class="btn alt sm" href="#log">Щоденник</a><button class="btn alt sm" data-csv>Скопіювати CSV</button></div></div>
   <div class="list plinks">
     <a class="card row" href="https://mais-seeds.com/" target="_blank" rel="noopener"><span style="flex:1"><b>Сайт Компанії Маїс</b><span class="sub" style="display:block">mais-seeds.com</span></span><span class="go">›</span></a>
+    ${ANDR&&!STANDALONE?`<a class="card row" href="install.html" target="_blank" rel="noopener"><span style="flex:1"><b>Застосунок для Android</b><span class="sub" style="display:block">Завантажити і встановити на телефон</span></span><span class="go">›</span></a>`:""}
     <a class="card row" href="privacy.html" target="_blank" rel="noopener"><span style="flex:1"><b>Політика конфіденційності</b></span><span class="go">›</span></a>
   </div>
   ${USER?`<p class="note uidn">ID користувача: <span>${esc(USER.uid)}</span></p>`:""}`;
@@ -2177,7 +2178,7 @@ function acctBlock(){
 }
 
 // ---------- Пуш-сповіщення (Firebase Cloud Messaging) ----------
-const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),ANDR=/Android/.test(navigator.userAgent)&&!document.referrer.startsWith("android-app://"),STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const PUSH_OK=FB_ON&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 let PUSH=false,MSG=null;try{PUSH=localStorage.getItem("agro-push")==="1"&&PUSH_OK&&Notification.permission==="granted"}catch(e){}
 async function msgInit(){
