@@ -1351,6 +1351,7 @@ function calcDefaults(h,z){return {dens:densMid(h,z)||60,price:PRICE[short(h.nam
 function calc(){
   const hs=[...H].sort((a,b)=>a.fao-b.fao);
   if(!CALC.h||!byId(CALC.h)){const r=hs.find(h=>short(h.name)==="Юніті")||hs[0];CALC={h:r.id,z:ui.zone,ins:16,area:100,tkw:280,gp:8000,oc:22000,...calcDefaults(r,ui.zone)}}
+  if(CALC.w1==null)Object.assign(CALC,{dm:10,w1:22,w2:14});
   const c=CALC,h=byId(c.h);
   const inp=(k,l,u,x="")=>`<label>${l}${u?", "+u:""}<input name="${k}" inputmode="decimal" value="${esc(String(c[k]??""))}" ${x}></label>`;
   app.innerHTML=`<form id="calc" class="calc" onsubmit="return false">
@@ -1369,6 +1370,12 @@ function calc(){
     ${inp("oc","Інші витрати на 1 га","₴/га")}
     <p class="hint">Добрива, засоби захисту, пальне, техніка, оренда, сушіння — без насіння.</p>
     <div class="res3" id="cr2"></div>
+  </div>
+  <div class="card"><h3 class="sect" style="margin-top:0">Перерахунок вологи</h3>
+    ${inp("dm","Маса зерна при збиранні","т або т/га")}
+    <div class="g2">${inp("w1","Вологість фактична","%")}${inp("w2","Вологість базова","%")}</div>
+    <div class="res3" id="cr3"></div>
+    <p class="hint">Формула Дюваля: усушка X = 100 × (a − b) / (100 − b), де a — фактична вологість, b — базова (для кукурудзи зазвичай 14%). Маса після сушіння = маса × (100 − a) / (100 − b).</p>
   </div>
   <button class="btn big" type="button" data-order="calc">Замовити цей гібрид</button>
   <p class="note">Посівна одиниця — 80 тис. насінин. Ціни на насіння — mais-seeds.com станом на 1 грудня 2025; густота і надбавка — за рекомендаціями «Технологія вирощування» (Крок 7). Розрахунок орієнтовний.</p>
@@ -1390,6 +1397,12 @@ function calcOut(){
   $("#cr2").innerHTML=`<div><b>${f0(rev)}</b>₴/га виручка</div><div><b>${f0(cost)}</b>₴/га витрати</div><div class="${mar<0?"neg":"pos"}"><b>${f0(mar)}</b>₴/га маржа</div>
     <div class="w ${mar<0?"neg":"pos"}"><b>${f0(mar*num("area"))} ₴</b>маржа на ${f1(num("area"))} га</div>
     <div class="w"><b>${be?f2(be)+" т/га":"—"}</b>беззбиткова врожайність${h.pot?` · потенціал гібрида ${f1(h.pot)} т/га`:""}</div>`;
+  // Формула Дюваля: усушка X = 100(a−b)/(100−b); маса після сушіння m2 = m1(100−a)/(100−b)
+  const m1=num("dm"),a=num("w1"),bw=num("w2"),okw=a>0&&a<100&&bw>=0&&bw<100;
+  const X=okw?100*(a-bw)/(100-bw):0,m2=okw?m1*(100-a)/(100-bw):0;
+  $("#cr3").innerHTML=!okw?`<div class="w"><b>—</b>вкажіть вологість від 0 до 100%</div>`:a<=bw?`<div class="w"><b>${f2(m2)}</b>маса при базовій вологості ${f1(bw)}% — зерно вже сухе, сушіння не потрібне</div>`
+    :`<div><b>${f2(X)}%</b>усушка</div><div><b>${f2(m2)}</b>маса при ${f1(bw)}%</div><div class="neg"><b>−${f2(m1-m2)}</b>втрата маси</div>
+    <div class="w"><b>${f1(a-bw)} п. п.</b>треба зняти вологи: з ${f1(a)}% до ${f1(bw)}%</div>`;
 }
 
 // ---------- База знань (mais-seeds.com, «Технологія вирощування») ----------
