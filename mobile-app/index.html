@@ -685,8 +685,8 @@ function recommend(){
     if(!h.demo.n&&h.extra)sc-=10;
     if(h.site&&h.site.rec[z]===false)sc-=12;
     const why=[];
-    if(near)why.push(`${near} ${near===1?"полігон":near<5?"полігони":"полігонів"} поблизу (${nl.slice(0,2).join(", ")}${nl.length>2?"…":""}): ${fmtIdx(loc)} до середнього`);
-    else if(h.demo.n)why.push(`полігони по Україні: ${fmtIdx(h.demo.idx)} до середнього`);
+    if(near)why.push(`${near} ${near===1?"полігон":near<5?"полігони":"полігонів"} поблизу (${nl.slice(0,2).join(", ")}${nl.length>2?"…":""})`);
+    else if(h.demo.n)why.push(`демо-полігони по Україні: ${h.demo.n}`);
     why.push(`ФАО ${h.fao} підходить для зони «${ZONES[z]}»`);
     if(dry>=9)why.push("посухостійкість 9 балів"+(dw>1.5?" — важливо: тут посушливо":""));
     if(h.dens[z])why.push(`густота ${h.dens[z]} тис./га`);
@@ -807,12 +807,12 @@ function catalog(){
   <div class="lbl">Моя зона — для густоти посіву</div>
   <div class="chips" role="group" aria-label="Зона">${ZONES.map((z,i)=>`<button class="chip sm" data-zone="${i}" aria-pressed="${ui.zone===i}">${z}</button>`).join("")}
    <span style="flex:none;width:8px"></span>
-   ${[["fao","За ФАО"],["pot","За потенціалом"],["demo","Кращі на полігонах"],["dry","Посухостійкі"]].map(([k,n])=>`<button class="chip sm" data-sort="${k}" aria-pressed="${ui.sort===k}">${n}</button>`).join("")}</div>
+   ${[["fao","За ФАО"],["pot","За потенціалом"],["dry","Посухостійкі"]].map(([k,n])=>`<button class="chip sm" data-sort="${k}" aria-pressed="${ui.sort===k}">${n}</button>`).join("")}</div>
   <div class="list">${list.map(h=>`<button class="card hy" data-h="${h.id}">
     <span class="fao${HPH.has(h.id)?" ph":""}"${HPH.has(h.id)?` style="background-image:url(img/hy/${h.id}-s.jpg)"`:""}><b>${h.fao}</b><small>ФАО</small></span>
     <span><h3>${esc(h.name)}${EU.has(h.short)?`<i class="icoc eu" title="Зареєстрований в ЄС" style="width:18px;height:18px;margin:0 0 0 6px;vertical-align:-3px"></i>`:""}${tagHTML(h)}</h3>
     <span class="sub">${esc(h.grp)}${h.extra?"":` · ${esc(ZONES[ui.zone])}: ${esc(h.dens[ui.zone]||"—")} тис./га`}</span>
-    ${h.demo.n?`<span class="dm">Полігони: ${h.demo.n}, ${fmtIdx(h.demo.idx)} до середнього</span>`:""}</span>
+    ${h.demo.n?`<span class="dm">Демо-полігони: ${h.demo.n}</span>`:""}</span>
     <span class="pot">${h.pot?`<b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small>`:h.demo.avg?`<b style="font-size:18px">${h.demo.avg.toFixed(1)}</b><small>т/га сер. на полігонах</small>`:""}</span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>`}
   <p class="note">Характеристики — з карток гібридів на mais-seeds.com (грудень 2026), решта — з каталогу гібридів 2025 і списку гібридів для полігонів. Перед використанням звірте з офіційним каталогом.</p>`;
   const ob=$("#obl");if(ob)ob.onchange=()=>{if(ob.value){ui.locMsg="";ui.pres=null;LIVE=null;setLoc({obl:ob.value})}catalog()};
@@ -863,15 +863,12 @@ function hybrid(h){
   ${spec.length?`<button class="wxbtn hxb" data-hx="spec" aria-expanded="${ui.hx==="spec"}"><span>Характеристики гібрида</span><span class="chev" aria-hidden="true">${ui.hx==="spec"?"⌃":"⌄"}</span></button>${ui.hx!=="spec"?"":`<dl class="spec">${spec.map(([k,v])=>`<div><dt>${k==="Рядів зерен у качані"?`<i class="icoc rows" aria-hidden="true"></i>`:k==="Реєстрація"?`<i class="icoc eu" aria-hidden="true"></i>`:k==="Тип зерна"&&/зуб/i.test(v)?`<i class="icoc dent" aria-hidden="true"></i>`:k.startsWith("Тип рослини")&&/Сухий/.test(v)?`<i class="icoc dleaf" aria-hidden="true"></i>`:k.startsWith("Тип рослини")&&/Живий/.test(v)?`<i class="icoc lleaf" aria-hidden="true"></i>`:""}${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>`}`:""}
   ${S1?`<p class="note">Джерело — <a href="https://mais-seeds.com${esc(S1.u)}" target="_blank" rel="noopener">сторінка гібрида на mais-seeds.com</a>.</p>`:""}`}
   <h3 class="sect">Демо-полігони 2025–2026</h3>
-  ${h.demo.n?`<div class="acts" style="margin:0 0 10px"><button class="btn alt" data-hmap="${esc(h.short)}">Показати на карті</button></div><div class="dsum">
-    <div class="kpi"><b>${fmtIdx(h.demo.idx)}</b><span>до середнього на полігоні</span></div>
-    <div class="kpi"><b>${h.demo.top3} з ${h.demo.ncmp}</b><span>разів у трійці кращих</span></div>
-    <div class="kpi"><b>${h.demo.moist?h.demo.moist.toFixed(1)+"%":"—"}</b><span>сер. вологість зерна</span></div></div>
+  ${h.demo.n?`<div class="acts" style="margin:0 0 10px"><button class="btn alt" data-hmap="${esc(h.short)}">Показати на карті</button></div>
     <div class="list">${[...h.demo.list].sort((a,b)=>b.d.yr-a.d.yr||b.y-a.y).slice(0,ui.hx==="demo"?999:3).map(x=>`<button class="card fl" data-site="${DEMO.indexOf(x.d)}">
       <span><h3 style="font-size:16px">${esc(x.d.p)}</h3><span class="sub">${x.d.yr} · ${esc(x.d.o)} обл.${x.m?" · волога "+x.m+"%":""}</span></span>
-      <span class="pot"><b style="font-size:20px">${x.y}</b><small>т/га ${x.d.n>=3?`<span class="place ${x.rk===1?"g":""}">${x.rk}/${x.d.n}</span>`:""}</small></span></button>`).join("")}</div>
+      <span class="pot"><b style="font-size:20px">${x.y}</b><small>т/га</small></span></button>`).join("")}</div>
     ${h.demo.list.length>3?`<button class="btn alt sm" data-hx="demo" style="margin-top:8px">${ui.hx==="demo"?"Згорнути":"Усі полігони ("+h.demo.list.length+")"}</button>`:""}
-    <p class="note">Місце — серед усіх гібридів на тому ж полігоні. «До середнього» — наскільки врожай вищий чи нижчий за середній по полігону (лише полігони з 3+ гібридами).</p>`
+    `
   :`<p class="note">Цього гібрида не було на демо-полігонах 2025–2026.</p>`}
   ${revBlock(h)}
   <h3 class="sect">Мої поля з цим гібридом</h3>
@@ -965,7 +962,7 @@ function siteHTML(d,full){
   const meta=[d.yr,d.o+" обл.",d.d&&"густота "+d.d+" тис./га",d.s&&"посів "+d.s,d.pr&&"попередник: "+d.pr].filter(Boolean).join(" · ");
   return `<h3>${esc(d.p)}</h3><span class="sub">${esc(meta)}</span>
   ${e.map(([k,[y,m]])=>{const c=inCat(k);return `<div class="row d ${c?"":"o"} ${ui.hyb&&byId(ui.hyb)?.short===k?"me":""}"><span>${c?`<a href="#catalog" data-hh="${c.id}">${esc(k)}</a>`:esc(k)}</span><span class="track"><i style="width:${y/mx*100}%"></i></span><b>${y}${m?" · "+m+"%":""}</b></div>`}).join("")}
-  <span class="sub">Середнє: ${d.avg.toFixed(2)} т/га. Натисніть назву гібрида, щоб відкрити його картку.</span>
+  <span class="sub">Урожай, т/га · вологість зерна. Натисніть назву гібрида, щоб відкрити його картку.</span>
   ${satHTML(d)}
   ${ndviHTML(d)}
   ${(()=>{const a=wxSeason(d.o,d.yr);return a?`<div class="hint" style="margin-top:6px">Погода сезону ${d.yr} (${esc(d.o)} обл., обл. центр): сума ефективних температур ${a.g} (${sgn(a.g-a.n.g)}), опади ${a.p} мм (${sgn(a.p-a.n.p," мм")} до норми), баланс вологи ${sgn(a.p-a.e," мм")}, днів ≥32°C: ${a.h} (норма ${a.n.h}).</div>`:""})()}`;
@@ -984,13 +981,9 @@ function demo(){
   <div class="chips" role="group" aria-label="Рік">${[["all","Усі роки"],["2026","2026"],["2025","2025"]].map(([k,n])=>`<button class="chip" data-dyr="${k}" aria-pressed="${String(ui.dyr)===k}">${n}</button>`).join("")}</div>
   <div class="bar"><select class="search" id="dob" aria-label="Область"><option value="all">Усі області</option>${obls.map(o=>`<option ${o===ui.dob?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
   ${mapBlock(list)}
-  ${top.length?`<div class="card site" style="cursor:default"><h3>Рейтинг гібридів</h3><span class="sub">Урожай відносно середнього на полігоні, ${list.length} полігонів у вибірці (гібриди, що були на 3+ полігонах)</span>
-   ${(ui.dAllR?top:top.slice(0,8)).map(([k,v,n])=>`<div class="row d ${inCat(k)?"":"o"}"><span>${inCat(k)?`<a href="#catalog" data-hh="${inCat(k).id}">${esc(k)}</a>`:esc(k)}</span><span class="track"><i style="width:${Math.max(0,Math.min(100,(v-80)/40*100))}%"></i></span><b>${fmtIdx(v)} · ${n}</b></div>`).join("")}
-   ${top.length>8?`<button class="btn alt sm" data-dall="R" style="margin:8px 0">${ui.dAllR?"Згорнути":"Усі гібриди ("+top.length+")"}</button>`:""}
-    <span class="sub">Шкала від −20% до +20%. Число після відсотка — кількість полігонів.</span></div>`:""}
   <h4>Полігони (${list.length})</h4>
-  <div class="list">${(ui.dAllP?list:list.slice(0,6)).map(d=>{const b=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0])[0];return `<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} гібр. · сер. ${d.avg.toFixed(1)} т/га</span></span>
-   <span class="pot"><b style="font-size:16px">${esc(b[0])}</b><small>кращий, ${b[1][0]} т/га</small></span></button>`}).join("")}</div>
+  <div class="list">${(ui.dAllP?list:list.slice(0,6)).map(d=>`<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}</span></span>
+   <span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
   ${list.length>6?`<button class="btn alt" data-dall="P" style="width:100%;margin-top:8px">${ui.dAllP?"Згорнути":"Показати всі полігони ("+list.length+")"}</button>`:""}
   <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>`;
   const s=$("#dob");s.onchange=()=>{ui.dob=s.value;ui.msel=null;demo()};
@@ -1023,7 +1016,9 @@ function drawHeat(){
   cx.putImageData(im,0,0);img.setAttribute("href",cv.toDataURL());
 }
 function mapBlock(list){
-  const hy=ui.mh||"",rel=!!hy&&ui.mm==="rel";
+  const cnt={};for(const d of list)for(const k in d.r)cnt[k]=(cnt[k]||0)+1;
+  const hys=Object.entries(cnt).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const hy=ui.mh&&cnt[ui.mh]?ui.mh:(hys[0]||Object.entries(cnt)[0]||[""])[0],rel=false;
   const bins=rel?[-10,-3,3,10]:[4,6,8,10];
   const val=d=>{if(!hy)return d.avg;const v=d.r[hy];if(!v||!v[0])return null;if(rel)return d.n>=3?(v[0]/d.avg-1)*100:null;return v[0]};
   const cls=v=>{let i=0;while(i<4&&v>=bins[i])i++;return i};
@@ -1040,8 +1035,6 @@ function mapBlock(list){
     const cx=(x0+x1)/2,cy=(y0+y1)/2;vb=[cx-w/2,cy-h/2,w,h]}
   const rr=(5*Math.max(.55,vb[2]/UAMAP.w)*(ui.mv==="heat"?.6:1)).toFixed(2);
   const fmt=v=>rel?(v>=0?"+":"−")+Math.abs(v).toFixed(0)+"%":v.toFixed(1)+" т/га";
-  const cnt={};for(const d of list)for(const k in d.r)cnt[k]=(cnt[k]||0)+1;
-  const hys=Object.entries(cnt).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const LBL=rel?["≤ −10%","−10…−3%","±3%","+3…+10%","≥ +10%"]:["до 4","4–6","6–8","8–10","10+ т/га"];
   const sel=pts.find(q=>q.i===ui.msel);
   const what=!hy?"Середній урожай гібридів на полігоні":rel?`${esc(hy)}: відхилення від середнього на полігоні`:`Урожай ${esc(hy)}, т/га`;
@@ -1049,11 +1042,10 @@ function mapBlock(list){
   HEAT=heat?{pts:pts.map(q=>({x:q.p.x,y:q.p.y,v:q.v})),bins,vb:null}:null;
   let info="";
   if(sel){const d=sel.d,b=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0])[0];
-    info=`<div class="minfo"><span><b>${esc(d.p)}</b> · ${d.yr} · ${esc(d.o)} обл.${sel.p.ap?" (≈ на карті)":""}<br>${hy?`${esc(hy)}: <b>${d.r[hy][0]} т/га</b>${d.n>=3?` (${pct(d.r[hy][0]/d.avg*100-100)} до середнього)`:""}`:`Середній: <b>${d.avg.toFixed(1)} т/га</b>`} · кращий ${esc(b[0])} ${b[1][0]}</span>
+    info=`<div class="minfo"><span><b>${esc(d.p)}</b> · ${d.yr} · ${esc(d.o)} обл.${sel.p.ap?" (≈ на карті)":""}<br>${hy?`${esc(hy)}: <b>${d.r[hy][0]} т/га</b>${d.r[hy][1]?` · волога ${d.r[hy][1]}%`:""}`:""} · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}</span>
       <button class="btn alt sm" data-site="${sel.i}">Полігон →</button></div>`}
   return `<div class="card site" style="cursor:default"><h3>Карта врожайності</h3>
-    <div class="bar" style="margin:8px 0 0"><select class="search" id="mh" aria-label="Гібрид на карті"><option value="">Усі гібриди — середній урожай</option>${hys.map(([k,n])=>`<option value="${esc(k)}" ${k===hy?"selected":""}>${esc(k)} (${n})</option>`).join("")}</select></div>
-    ${hy?`<div class="chips" role="group" aria-label="Показник" style="margin-top:8px"><button class="chip sm" data-mm="abs" aria-pressed="${!rel}">Урожай, т/га</button><button class="chip sm" data-mm="rel" aria-pressed="${rel}">± до середнього</button></div>`:""}
+    <div class="bar" style="margin:8px 0 0"><select class="search" id="mh" aria-label="Гібрид на карті">${hys.map(([k,n])=>`<option value="${esc(k)}" ${k===hy?"selected":""}>${esc(k)} (${n})</option>`).join("")}</select></div>
     <span class="sub" style="display:block;margin-top:6px">${what} · ${pts.length} ${pts.length===1?"полігон":pts.length<5&&pts.length>0?"полігони":"полігонів"}</span>
     <div class="chips" role="group" aria-label="Вигляд карти" style="margin-top:8px"><button class="chip sm" data-mv="dots" aria-pressed="${!heat}">Точки</button><button class="chip sm" data-mv="heat" aria-pressed="${heat}">Теплова карта</button></div>
     <svg class="umap${heat?" heat":""}" data-umap viewBox="${vb.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="Карта України з полігонами: ${esc(what)}">
