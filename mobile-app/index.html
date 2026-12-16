@@ -209,8 +209,8 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .hs{width:40px;height:40px;border-radius:12px;background:var(--panel);color:var(--leaf);display:grid;place-items:center;margin-right:12px;flex:none}.hs svg{width:22px;height:22px}
 .go{font-size:24px;color:var(--mut);padding-left:8px}
 .seg{display:flex;background:var(--panel);border-radius:99px;padding:4px;margin:0 0 12px;border:1px solid var(--line)}
-.seg a{flex:1;text-align:center;padding:8px 0;border-radius:99px;text-decoration:none;color:var(--mut);font:700 14px Montserrat,sans-serif}
-.seg a[aria-current]{background:var(--deep);color:#fff}
+.seg a,.seg button{flex:1;border:0;background:none;cursor:pointer;text-align:center;padding:8px 0;border-radius:99px;text-decoration:none;color:var(--mut);font:700 14px Montserrat,sans-serif}
+.seg a[aria-current],.seg button[aria-current]{background:var(--deep);color:#fff}
 .calc label{display:block;font-size:13px;color:var(--mut);margin:8px 0 0}.calc label .u{opacity:.8}
 .calc input,.calc select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px system-ui,sans-serif}
 .calc .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc .g2 label{display:flex;flex-direction:column;justify-content:flex-end}
@@ -262,6 +262,13 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .ord{border-left:4px solid var(--line)}.ord.st-new{border-left-color:var(--corn)}.ord.st-work{border-left-color:#2e6aa3}.ord.st-done{border-left-color:#2f7d4f;opacity:.85}.ord.st-cancel{opacity:.6}
 .ord a{color:var(--leaf);font-weight:700}.ord a.btn{color:#fff;text-decoration:none;background:var(--deep)}.ord .btn{color:#fff}.ord .btn.alt{color:var(--ink)}
 .stb{font:700 11px Montserrat,sans-serif;padding:3px 9px;border-radius:99px;background:var(--panel);white-space:nowrap}.st-new .stb{background:var(--corn);color:var(--deep)}
+.loy .loyh{display:flex;align-items:center;gap:10px;font:700 17px Montserrat,sans-serif}.loy .hs svg,.loyhm .hs svg{width:22px;height:22px}
+.loyb{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px}.loyb b{font:800 40px/1 Montserrat,sans-serif;color:light-dark(var(--deep),var(--corn))}.loyb span{color:var(--mut)}
+.loyr{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.loyr li{display:flex;gap:10px;align-items:baseline;font-size:14px}.loyr b{min-width:58px;font:800 15px Montserrat,sans-serif;color:var(--leaf)}
+.loy .gbtn{margin-top:6px}.loyt>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.loyt small{display:block;color:var(--mut);font-size:12px}.loyt>div>span:last-child{text-align:right;white-space:nowrap}.loyt b{color:var(--leaf)}.loyt b.m{color:var(--red,#d9482b)}
+.loyn{font:800 14px Montserrat,sans-serif;color:var(--deep);background:var(--lime);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.loyo{margin:4px 0 0}.st{color:var(--corn);letter-spacing:1px}.revs-avg{margin:0 0 10px}.revs-avg .st{font-size:18px}.rev{cursor:default}.revt{margin:8px 0 0;white-space:pre-wrap;font-size:15px}
+.stars{display:flex;gap:6px;margin:0 0 12px}.stars button{font-size:34px;line-height:1;background:none;border:0;padding:2px;color:var(--line);cursor:pointer}.stars button.on{color:var(--corn)}
 .ocm{background:var(--panel);border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:14px;white-space:pre-wrap}
 .mgrl{display:flex;align-items:center;text-decoration:none;color:inherit;margin-bottom:12px}
 .uidn{font-size:11px;text-align:center}.uidn span{user-select:all;font-family:ui-monospace,monospace}
@@ -275,6 +282,7 @@ nav.tabs a{position:relative}nav.tabs a[data-badge]:not([data-badge=""])::after{
 .sect::after{width:min(100%,var(--lw,100%))}
 #sub::after{margin-top:10px;width:calc(100% + 92px)}
 .okc h2::after{width:60%;margin:10px auto 0}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}a.btn:not(.alt){color:#fff}a.btn.alt{color:var(--ink)}
 .btn{transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .btn:hover{filter:brightness(1.08)}
 .btn:active{transform:scale(.96);filter:brightness(.9)}
@@ -789,6 +797,7 @@ function hybrid(h){
       <span class="pot"><b style="font-size:20px">${x.y}</b><small>т/га ${x.d.n>=3?`<span class="place ${x.rk===1?"g":""}">${x.rk}/${x.d.n}</span>`:""}</small></span></button>`).join("")}</div>
     <p class="note">Місце — серед усіх гібридів на тому ж полігоні. «До середнього» — наскільки врожай вищий чи нижчий за середній по полігону (лише полігони з 3+ гібридами).</p>`
   :`<p class="note">Цього гібрида не було на демо-полігонах 2025–2026.</p>`}
+  ${revBlock(h)}
   <h3 class="sect">Мої поля з цим гібридом</h3>
   ${mine.length?`<div class="list">${mine.map(o=>opHTML(o,true)).join("")}</div>`:`<p class="note">Ще не сіяли. Додайте посів у щоденник.</p>`}
   <div class="acts"><button class="btn" data-sowh="${h.id}">Записати посів цього гібрида</button></div>`;
@@ -1250,6 +1259,7 @@ function home(){
   <div class="hmore">
     <a class="card row" href="#demo"><span class="hs">${HICO.crop}</span><span style="flex:1"><b>Врожай</b><span class="sub" style="display:block">Результати врожайності гібридів</span></span><span class="go" aria-hidden="true">›</span></a>
     <a class="card row" href="#log"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Щоденник агронома</b><span class="sub" style="display:block">${no?no+" "+plural(no,"запис","записи","записів")+" · "+nf+" "+plural(nf,"поле","поля","полів"):"Посів, удобрення, захист, збирання"}</span></span><span class="go" aria-hidden="true">›</span></a>
+    ${loyHome()}
   </div>
   ${LOC&&LOC.obl?`<p class="note" style="text-align:center;margin-top:14px">📍 ${esc(LOC.place||LOC.raion||LOC.obl+" обл.")} · ${esc(ZONES[ui.zone])}</p>`:""}`;
 }
@@ -1327,6 +1337,7 @@ function kb(){
 function profile(){
   app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default"><b>Обліковий запис</b><span class="sub">Вхід через Google доступний у застосунку на сайті.</span></div>`}
   ${MGR?`<a class="card row mgrl" href="#orders"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Заявки клієнтів</b><span class="sub" style="display:block">${ORDERS?ORDERS.filter(o=>o.status==="new").length+" нових · "+ORDERS.length+" усього":"Завантажую…"}</span></span><span class="go">›</span></a>`:""}
+  ${loyCard()}
   ${myOrders()}
   ${pushBlock()}
   <div class="card"><h4>Місцезнаходження</h4><p class="sub" style="margin:4px 0 10px">${LOC&&LOC.obl?`${esc([LOC.place,LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · зона «${esc(ZONES[ui.zone])}»`:"Не вказано — рекомендації гібридів показуються для зони Лісостеп."}</p>
@@ -1343,7 +1354,7 @@ function profile(){
 // ---------- Замовлення: заявка на дзвінок менеджера ----------
 const HOTLINE="0 800 30-22-15";
 const ORD_ST={new:"Нова",work:"В роботі",done:"Виконана",cancel:"Скасована"};
-let MGR=false,ORDERS=null,ORD_UNSUB=null;
+let MGR=false,ORDERS=null,ORD_UNSUB=null,REVS=null,REV_UNSUB=null;
 let ME={};try{ME=JSON.parse(localStorage.getItem("agro-me")||"{}")}catch(e){}
 let MYORD=[];try{MYORD=JSON.parse(localStorage.getItem("agro-myord")||"[]")}catch(e){}
 const normPhone=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("380"))d=d.slice(3);else if(d.startsWith("80"))d=d.slice(2);else if(d.startsWith("0"))d=d.slice(1);return d.length===9?"+380"+d:""};
@@ -1400,12 +1411,13 @@ function order(){
     <label class="chk"><input type="checkbox" name="ok" ${ME.phone?"checked":""}><span>Погоджуюсь на обробку моїх даних для зворотного дзвінка (<a href="privacy.html" target="_blank" rel="noopener">політика конфіденційності</a>)</span></label>
   </div>
   ${o.photo?"":PHC}
+  ${o.photo||!FB?"":USER?(LOY&&LOY.bal>0?`<div class="card loy"><label class="chk"><input type="checkbox" name="pts" ${val("pts",false)?"checked":""}><span>Використати бали — на рахунку <b id="ptsb">${fmtPts(LOY.bal)}</b>. Менеджер врахує їх у замовленні.</span></label><p class="sub" style="margin:6px 0 0">За покупку — +${PTS.bag} балів за кожен мішок.</p></div>`:`<p class="note">🎁 За покупку — +${PTS.bag} балів за кожен мішок на ваш бонусний рахунок.</p>`):`<p class="note">🎁 <a href="#profile">Увійдіть через Google</a> — отримаєте ${fmtPts(PTS.signup)} балів і +${PTS.bag} за кожен куплений мішок.</p>`}
   ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:""}
   <button class="btn big" type="submit" id="ordbtn">${o.photo?"Надіслати агроному":"Замовити дзвінок менеджера"}</button>
   ${o.photo?"":`<p class="note" style="text-align:center">Онлайн-оплати немає: менеджер зателефонує, підтвердить замовлення і виставить рахунок.<br>Гаряча лінія: <a href="tel:0800302215">${HOTLINE}</a></p>`}
   </form>`;
   const F=$("#ordf");
-  F.elements.h.onchange=()=>{for(const k of ["name","phone","comment","area"])o.v[k]=F.elements[k].value;o.h=F.elements.h.value;o.qty="";delete o.v.qty;order()};
+  F.elements.h.onchange=()=>{for(const k of ["name","phone","comment","area"])o.v[k]=F.elements[k].value;if(F.elements.pts)o.v.pts=F.elements.pts.checked;o.h=F.elements.h.value;o.qty="";delete o.v.qty;order()};
   picsBind();
   F.onsubmit=e=>{e.preventDefault();orderSend(F)};
 }
@@ -1420,6 +1432,7 @@ async function orderSend(F){
   const qn=parseInt(F.elements.qty.value,10),an=parseFloat(String(F.elements.area.value).replace(",","."));
   const d={hybrid:h?h.name:"Консультація",fao:h?h.fao:0,qty:qn>0&&qn<1e6?qn:null,area:an>0&&an<1e6?an:null,name,phone,obl:F.elements.obl.value,place:F.elements.place.value.trim().slice(0,80),comment:F.elements.comment.value.trim().slice(0,500),
     status:"new",uid:USER?USER.uid:null,src:"app",created:firebase.firestore.FieldValue.serverTimestamp()};
+  if(USER&&F.elements.pts&&F.elements.pts.checked)d.usePts=true;
   const b=$("#ordbtn");b.disabled=true;b.textContent="Надсилаю…";try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
   try{
     const tmo=(ms)=>new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),ms));
@@ -1438,31 +1451,191 @@ function myOrders(){
   return `<div class="card"><h4>Мої заявки</h4>${MYORD.slice(0,5).map(x=>`<p class="sub" style="margin:6px 0 0">${new Date(x.t).toLocaleDateString("uk-UA")} · <b>${esc(x.h)}</b>${x.q?` · ${x.q} п. о.`:""}</p>`).join("")}</div>`;
 }
 
+// ---------- Програма лояльності: бали ----------
+// 1000 — при першому вході через Google (нараховує сам застосунок, правила дозволяють лише раз),
+// 100 за мішок (посівну одиницю) — нараховує менеджер у заявці, 1000 за відгук — після схвалення менеджером.
+const PTS={signup:1000,bag:100,review:1000};
+const TX_N={signup:"Реєстрація",buy:"Купівля насіння",review:"Відгук про гібрид",spend:"Використано бали"};
+let LOY=null,LOY_UNSUB=[];
+const sts=()=>firebase.firestore.FieldValue.serverTimestamp();
+const loyRef=uid=>FB.db.doc("loyalty/"+uid);
+const fmtPts=n=>(n||0).toLocaleString("uk-UA");
+async function loyInit(){
+  LOY_UNSUB.forEach(f=>f());LOY_UNSUB=[];LOY=null;
+  if(!USER||!FB)return;
+  const uid=USER.uid,ref=loyRef(uid);
+  try{
+    const d=await ref.get();
+    if(!d.exists){const b=FB.db.batch();
+      b.set(ref,{bal:PTS.signup,name:(USER.displayName||"").slice(0,80),created:sts()});
+      b.set(ref.collection("tx").doc("signup"),{pts:PTS.signup,type:"signup",note:"Вітальні бали",created:sts()});
+      await b.commit();toast("🎁 Вам нараховано "+fmtPts(PTS.signup)+" балів за реєстрацію")}
+  }catch(e){}
+  if(!USER||USER.uid!==uid)return;
+  LOY={bal:null,tx:[]};
+  LOY_UNSUB.push(ref.onSnapshot(s=>{LOY.bal=s.exists?s.data().bal:0;loyUpd()},()=>{}));
+  LOY_UNSUB.push(ref.collection("tx").orderBy("created","desc").limit(30).onSnapshot(s=>{LOY.tx=s.docs.map(x=>({id:x.id,...x.data()}));loyUpd()},()=>{}));
+}
+function loyUpd(){const t=tab();if(t==="profile"&&!dlg.open)profile();else if(t==="home")home();else if(t==="order"&&ui.ord&&!ui.ord.sent){const el=$("#ptsb");if(el)el.textContent=fmtPts(LOY.bal)}}
+const GIFT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`;
+const loyRules=()=>`<ul class="loyr">
+  <li><b>+${fmtPts(PTS.signup)}</b><span>за реєстрацію — вхід через Google</span></li>
+  <li><b>+${PTS.bag}</b><span>за кожен куплений мішок насіння (посівну одиницю)</span></li>
+  <li><b>+${fmtPts(PTS.review)}</b><span>за відгук про гібрид — після перевірки</span></li></ul>`;
+function loyCard(){
+  if(!FB)return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Бонусна програма</b></div>${loyRules()}<p class="sub">Бали доступні в застосунку на сайті після входу через Google.</p></div>`;
+  if(!USER)return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Отримайте ${fmtPts(PTS.signup)} балів</b></div>${loyRules()}<button class="gbtn" data-signin>${GLOGO}Увійти через Google</button></div>`;
+  const tx=LOY?LOY.tx:[];
+  return `<div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Мої бали</b></div>
+    <div class="loyb"><b>${LOY&&LOY.bal!=null?fmtPts(LOY.bal):"…"}</b><span>балів</span></div>
+    ${loyRules()}
+    <p class="sub">Щоб використати бали, позначте це в заявці — менеджер врахує їх у замовленні.</p>
+    <div class="acts" style="margin:10px 0 0"><a class="btn sm" href="#catalog">Обрати гібрид</a><button class="btn alt sm" data-rev="">Залишити відгук</button></div>
+    ${tx.length?`<h4 style="margin:14px 0 4px">Історія</h4><div class="loyt">${tx.map(x=>{const d=x.created&&x.created.toDate?x.created.toDate():null;return `<div><span>${esc(TX_N[x.type]||x.type)}${x.note?`<small>${esc(x.note)}</small>`:""}</span><span><b class="${x.pts<0?"m":""}">${x.pts>0?"+":""}${fmtPts(x.pts)}</b><small>${d?d.toLocaleDateString("uk-UA"):""}</small></span></div>`}).join("")}</div>`:""}
+  </div>`;
+}
+function loyHome(){
+  if(!FB)return "";
+  const t=USER&&LOY&&LOY.bal!=null?`${fmtPts(LOY.bal)} ${plural(LOY.bal,"бал","бали","балів")}`:`+${fmtPts(PTS.signup)} балів за реєстрацію`;
+  return `<a class="card row loyhm" href="#profile"><span class="hs">${GIFT}</span><span style="flex:1"><b>Бонусна програма</b><span class="sub" style="display:block">${USER?"+"+PTS.bag+" за мішок · +"+fmtPts(PTS.review)+" за відгук":"Увійдіть через Google"}</span></span><span class="loyn">${t}</span></a>`;
+}
+
+// ---------- Відгуки про гібриди ----------
+const REVC={};
+const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+function revBlock(h){
+  setTimeout(()=>revLoad(h),0);
+  return `<h3 class="sect">Відгуки аграріїв</h3><div id="revs" data-rh="${esc(h.name)}">${FB?`<p class="note">Завантажую відгуки…</p>`:`<p class="note">Відгуки доступні в застосунку на сайті.</p>`}</div>
+  <div class="acts"><button class="btn alt" data-rev="${h.id}">Залишити відгук${FB?` · +${fmtPts(PTS.review)} балів`:""}</button></div>`;
+}
+async function revLoad(h){
+  if(!FB)return;
+  if(!REVC[h.name])try{const q=await FB.db.collection("reviews").where("hybrid","==",h.name).where("status","==","ok").limit(50).get();
+    REVC[h.name]=q.docs.map(d=>d.data()).sort((a,b)=>(b.created&&b.created.seconds||0)-(a.created&&a.created.seconds||0))}catch(e){REVC[h.name]=null}
+  const el=document.getElementById("revs");if(!el||el.dataset.rh!==h.name)return;
+  const r=REVC[h.name];
+  if(!r){el.innerHTML=`<p class="note">Не вдалося завантажити відгуки.</p>`;return}
+  if(!r.length){el.innerHTML=`<p class="note">Відгуків ще немає — будьте першим.</p>`;return}
+  const avg=r.reduce((s,x)=>s+x.rating,0)/r.length;
+  el.innerHTML=`<p class="revs-avg"><span class="st">${stars(Math.round(avg))}</span> <b>${avg.toFixed(1).replace(".",",")}</b> · ${r.length} ${plural(r.length,"відгук","відгуки","відгуків")}</p>
+  <div class="list">${r.map(x=>{const d=x.created&&x.created.toDate?x.created.toDate():null;return `<div class="card rev"><div class="fl"><b>${esc(x.name)}</b><span class="st">${stars(x.rating)}</span></div>
+    <p class="sub" style="margin:0">${esc([x.obl&&x.obl+" обл.",d&&d.toLocaleDateString("uk-UA")].filter(Boolean).join(" · "))}</p><p class="revt">${esc(x.text)}</p></div>`}).join("")}</div>`;
+}
+function revGo(hid){ui.revNext={h:hid||"",r:0,text:"",sent:false,err:""};location.hash="#review"}
+function review(){
+  const o=ui.rev||(ui.rev={h:"",r:0,text:"",sent:false,err:""});
+  if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>Дякуємо за відгук!</h2>
+    <p>Після перевірки менеджером відгук з'явиться в картці гібрида, а вам буде нараховано <b>${fmtPts(PTS.review)} балів</b>.</p>
+    <div class="acts">${o.h?`<button class="btn" data-h2="${esc(o.h)}">До гібрида</button>`:""}<a class="btn alt" href="#profile">Мої бали</a></div></div>`;return}
+  if(!FB){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card"><b>Відгуки</b><p class="sub">Залишити відгук можна в застосунку на сайті martsynr.github.io після входу через Google.</p></div>`;return}
+  if(!USER){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Увійдіть, щоб залишити відгук</b></div>
+    <p class="sub">Відгук підписується вашим ім'ям, а бали нараховуються на ваш обліковий запис: +${fmtPts(PTS.signup)} за реєстрацію і +${fmtPts(PTS.review)} за відгук.</p><button class="gbtn" data-signin>${GLOGO}Увійти через Google</button></div>`;return}
+  const hs=[...H].sort((a,b)=>a.fao-b.fao),obl=ME.obl||(LOC&&LOC.obl)||"";
+  app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button>
+  <form id="revf" class="calc" novalidate><div class="card">
+    <label>Гібрид<select name="h"><option value="">— оберіть гібрид —</option>${hs.map(x=>`<option value="${x.id}" ${x.id===o.h?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
+    <div class="lbl">Оцінка</div><div class="stars" role="radiogroup" aria-label="Оцінка">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="${o.r===i}" aria-label="${i} з 5" data-star="${i}" class="${i<=o.r?"on":""}">★</button>`).join("")}</div>
+    <label>Область<select name="obl"><option value="">—</option>${OBL.map(x=>`<option ${x[0]===obl?"selected":""}>${x[0]}</option>`).join("")}</select></label>
+    <label>Ваш досвід<textarea name="text" rows="6" maxlength="1000" placeholder="Площа і попередник, густота, як перезимували сходи і пережили посуху, урожайність і вологість на збиранні…">${esc(o.text)}</textarea></label>
+    <p class="hint">Від 20 символів. Відгук буде опубліковано з вашим ім'ям (${esc(revName())}) та областю — без телефону й пошти.</p>
+  </div>
+  ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:""}
+  <button class="btn big" type="submit" id="revbtn">Надіслати відгук · +${fmtPts(PTS.review)} балів</button></form>`;
+  const F=$("#revf");
+  F.onclick=e=>{const s=e.target.closest("[data-star]");if(s){o.h=F.elements.h.value;o.text=F.elements.text.value;o.r=+s.dataset.star;review()}};
+  F.onsubmit=e=>{e.preventDefault();revSend(F)};
+}
+const revName=()=>((USER&&USER.displayName)||"Аграрій").trim().split(/\s+/)[0].slice(0,40);
+async function revSend(F){
+  const o=ui.rev,h=byId(F.elements.h.value),text=F.elements.text.value.trim();o.text=text;o.h=F.elements.h.value;
+  const err=m=>{o.err=m;review();const p=$("#revf .err");p&&p.scrollIntoView({block:"center"})};
+  if(!h)return err("Оберіть гібрид.");
+  if(!o.r)return err("Поставте оцінку від 1 до 5 зірок.");
+  if(text.length<20)return err("Розкажіть трохи більше — щонайменше 20 символів.");
+  const b=$("#revbtn");b.disabled=true;b.textContent="Надсилаю…";
+  try{await Promise.race([FB.db.collection("reviews").add({uid:USER.uid,name:revName(),obl:F.elements.obl.value,hybrid:h.name,rating:o.r,text:text.slice(0,1000),status:"new",created:sts()}),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
+    o.sent=true;o.err="";review();scrollTo(0,0)}
+  catch(e){err("Не вдалося надіслати відгук ("+(e.code||e.message)+"). Спробуйте ще раз.")}
+}
+
+// ---------- Бали: дії менеджера ----------
+// Транзакція: запис операції з фіксованим id (buy_<заявка>, rev_<відгук>) не дає нарахувати двічі.
+async function loyAdd(uid,txid,tx,extra){
+  const ref=loyRef(uid),tref=txid?ref.collection("tx").doc(txid):ref.collection("tx").doc(),by=USER.displayName||USER.email||"";
+  return FB.db.runTransaction(async T=>{
+    const [d,t]=await Promise.all([T.get(ref),txid?T.get(tref):Promise.resolve(null)]);
+    if(t&&t.exists)throw new Error("Бали за це вже нараховано");
+    let bal=d.exists?d.data().bal||0:0;
+    if(!d.exists){bal=PTS.signup;T.set(ref.collection("tx").doc("signup"),{pts:PTS.signup,type:"signup",note:"Вітальні бали",by,created:sts()})}
+    bal+=tx.pts;if(bal<0)throw new Error("Недостатньо балів: на рахунку "+fmtPts(bal-tx.pts));
+    T.set(ref,{bal,upd:sts()},{merge:true});
+    T.set(tref,{...tx,by,created:sts()});
+    if(extra)extra(T);
+    return bal;
+  });
+}
+async function ordBuy(id){
+  const o=(ORDERS||[]).find(x=>x.id===id);if(!o||!o.uid)return;
+  const v=prompt(`Скільки мішків (посівних одиниць) купив клієнт?\nНарахую по ${PTS.bag} балів за мішок.`,o.qty||"");if(v==null)return;
+  const n=parseInt(v,10);if(!(n>0&&n<=100000))return toast("Вкажіть кількість мішків числом");
+  try{const bal=await loyAdd(o.uid,"buy_"+id,{pts:n*PTS.bag,type:"buy",note:`${o.hybrid}, ${n} ${plural(n,"мішок","мішки","мішків")}`,order:id,bags:n},
+      T=>T.update(FB.db.doc("orders/"+id),{bags:n,mgr:USER.displayName||USER.email||"",updated:sts()}));
+    toast(`Нараховано ${fmtPts(n*PTS.bag)} балів · баланс клієнта ${fmtPts(bal)}`)}
+  catch(e){toast("Не вдалося: "+(e.code||e.message))}
+}
+async function ordSpend(id){
+  const o=(ORDERS||[]).find(x=>x.id===id);if(!o||!o.uid)return;
+  let bal=0;try{const d=await loyRef(o.uid).get();bal=d.exists?d.data().bal||0:0}catch(e){return toast("Не вдалося прочитати баланс: "+(e.code||e.message))}
+  const v=prompt(`На рахунку клієнта ${fmtPts(bal)} балів.\nСкільки балів списати за це замовлення?`,String(bal));if(v==null)return;
+  const n=parseInt(v,10);if(!(n>0))return toast("Вкажіть кількість балів числом");
+  try{const left=await loyAdd(o.uid,null,{pts:-n,type:"spend",note:o.hybrid,order:id});toast(`Списано ${fmtPts(n)} балів · залишок ${fmtPts(left)}`)}
+  catch(e){toast("Не вдалося: "+(e.code||e.message))}
+}
+async function revSet(id,ok){
+  const r=(REVS||[]).find(x=>x.id===id);if(!r)return;
+  const upd=T=>T.update(FB.db.doc("reviews/"+id),{status:ok?"ok":"rej",mgr:USER.displayName||USER.email||"",upd:sts()});
+  try{if(ok){const bal=await loyAdd(r.uid,"rev_"+id,{pts:PTS.review,type:"review",note:r.hybrid,review:id},upd);toast(`Відгук опубліковано · +${fmtPts(PTS.review)} балів (баланс ${fmtPts(bal)})`);delete REVC[r.hybrid]}
+    else{await FB.db.runTransaction(async T=>upd(T));toast("Відгук відхилено")}}
+  catch(e){toast("Не вдалося: "+(e.code||e.message))}
+}
+function revsMgr(){
+  if(!REVS)return `<p class="note">Завантажую відгуки…</p>`;
+  return `<div class="list">${REVS.map(r=>{const d=odate(r);return `<div class="card ord st-new"><div class="fl"><b>${esc(r.hybrid)}</b><span class="st">${stars(r.rating)}</span></div>
+    <p class="sub" style="margin:2px 0 0">${esc([r.name,r.obl&&r.obl+" обл.",d&&d.toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})].filter(Boolean).join(" · "))}</p>
+    <p class="ocm">${esc(r.text)}</p>
+    <div class="acts" style="margin:8px 0 0"><button class="btn sm" data-rok="${r.id}">Схвалити · +${fmtPts(PTS.review)}</button><button class="btn alt sm" data-rno="${r.id}">Відхилити</button></div></div>`}).join("")||`<p class="note">Нових відгуків немає.</p>`}</div>
+  <p class="note">Схвалений відгук з'являється в картці гібрида, а автору нараховується ${fmtPts(PTS.review)} балів. Ім'я показується без прізвища.</p>`;
+}
+
 // ---------- Заявки для менеджера ----------
 async function mgrCheck(){
-  MGR=false;if(ORD_UNSUB){ORD_UNSUB();ORD_UNSUB=null;ORDERS=null}
+  MGR=false;if(ORD_UNSUB){ORD_UNSUB();ORD_UNSUB=null;ORDERS=null}if(REV_UNSUB){REV_UNSUB();REV_UNSUB=null;REVS=null}
   if(!USER||!FB)return;
   try{const d=await FB.db.doc("managers/"+USER.uid).get();MGR=d.exists}catch(e){MGR=false}
   if(MGR){ORD_UNSUB=FB.db.collection("orders").orderBy("created","desc").limit(300).onSnapshot(s=>{
-      ORDERS=s.docs.map(x=>({id:x.id,...x.data()}));mgrBadge();if(tab()==="orders")orders()},e=>{ORDERS=[];ui.ordErr=e.code||e.message;if(tab()==="orders")orders()})}
+      ORDERS=s.docs.map(x=>({id:x.id,...x.data()}));mgrBadge();if(tab()==="orders")orders()},e=>{ORDERS=[];ui.ordErr=e.code||e.message;if(tab()==="orders")orders()});
+    REV_UNSUB=FB.db.collection("reviews").where("status","==","new").limit(200).onSnapshot(s=>{REVS=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.created&&b.created.seconds||0)-(a.created&&a.created.seconds||0));mgrBadge();if(tab()==="orders")orders()},()=>{REVS=[]})}
   mgrBadge();if(tab()==="profile")profile();
 }
-function mgrBadge(){const n=ORDERS?ORDERS.filter(o=>o.status==="new").length:0,a=document.querySelector('nav.tabs a[data-t=profile]');if(a)a.dataset.badge=n?String(n):"";}
+function mgrBadge(){const n=(ORDERS?ORDERS.filter(o=>o.status==="new").length:0)+(REVS?REVS.length:0),a=document.querySelector('nav.tabs a[data-t=profile]');if(a)a.dataset.badge=n?String(n):"";}
 const odate=o=>o.created&&o.created.toDate?o.created.toDate():null;
 function orders(){
   if(!MGR){app.innerHTML=`<div class="card"><b>Немає доступу</b><p class="sub">Розділ доступний менеджерам компанії. Увійдіть у Профілі тим обліковим записом, якому надано доступ.</p></div>`;return}
   if(!ORDERS){app.innerHTML=`<p class="note">Завантажую заявки…</p>`;return}
+  const mseg=`<div class="seg" role="group"><button data-mtab="o" ${ui.mtab!=="r"?'aria-current="page"':""}>Заявки</button><button data-mtab="r" ${ui.mtab==="r"?'aria-current="page"':""}>Відгуки${REVS&&REVS.length?" · "+REVS.length:""}</button></div>`;
+  if(ui.mtab==="r"){app.innerHTML=mseg+revsMgr();return}
   const f=ui.ost||"new",cnt=k=>ORDERS.filter(o=>o.status===k).length;
   const list=ORDERS.filter(o=>f==="all"||o.status===f);
-  app.innerHTML=`<div class="chips" role="group" aria-label="Статус">${[...Object.keys(ORD_ST),"all"].map(k=>`<button class="chip" data-ost="${k}" aria-pressed="${f===k}">${k==="all"?"Усі "+ORDERS.length:{new:"Нові",work:"В роботі",done:"Виконані",cancel:"Скасовані"}[k]+" "+cnt(k)}</button>`).join("")}</div>
+  app.innerHTML=`${mseg}<div class="chips" role="group" aria-label="Статус">${[...Object.keys(ORD_ST),"all"].map(k=>`<button class="chip" data-ost="${k}" aria-pressed="${f===k}">${k==="all"?"Усі "+ORDERS.length:{new:"Нові",work:"В роботі",done:"Виконані",cancel:"Скасовані"}[k]+" "+cnt(k)}</button>`).join("")}</div>
   ${ui.ordErr?`<p class="err">Помилка доступу: ${esc(ui.ordErr)}</p>`:""}
   <div class="list">${list.map(o=>{const d=odate(o);return `<div class="card ord st-${esc(o.status)}">
     <div class="fl"><b>${esc(o.hybrid)}${o.qty?` · ${o.qty} п. о.`:""}${o.area?` · ${o.area} га`:""}</b><span class="stb">${ORD_ST[o.status]||esc(o.status)}</span></div>
     <p style="margin:6px 0 2px">${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(fmtPhone(o.phone))}</a></p>
     <p class="sub" style="margin:0">${esc([o.place,o.obl&&o.obl+" обл."].filter(Boolean).join(", "))}${d?` · ${d.toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</p>
     ${o.comment?`<p class="ocm">${esc(o.comment)}</p>`:""}
+    ${o.uid?`<p class="sub loyo">${o.bags?`🎁 Нараховано ${fmtPts(o.bags*PTS.bag)} балів за ${o.bags} ${plural(o.bags,"мішок","мішки","мішків")}`:"🎁 Клієнт у бонусній програмі"}${o.usePts?" · <b>хоче використати бали</b>":""}</p>`:""}
     ${o.note?`<p class="sub" style="margin:4px 0 0">📝 ${esc(o.note)}${o.mgr?` — ${esc(o.mgr)}`:""}</p>`:""}
-    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm" data-ophoto="${o.id}">📷 Фото (${o.photos})</button>`:""}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
+    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm" data-ophoto="${o.id}">📷 Фото (${o.photos})</button>`:""}${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
   <div class="acts"><button class="btn alt" data-oxls>Вивантажити в Excel</button></div>`;
 }
 async function orderSet(id,patch){
@@ -1536,9 +1709,9 @@ function contact(){
 }
 
 // ---------- Маршрути ----------
-const TITLES={home:["Maister","вирощування кукурудзи"],calc:["Калькулятор","Норма висіву та економіка гібрида"],useful:["Корисне","Калькулятор, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com, каталог 2025 і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Результати врожайності гібридів"]};
+const TITLES={home:["Maister","вирощування кукурудзи"],calc:["Калькулятор","Норма висіву та економіка гібрида"],useful:["Корисне","Калькулятор, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],review:["Відгук про гібрид","+1000 балів після перевірки"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com, каталог 2025 і демо-полігони"],fields:["Мої поля","Що, де і коли посіяно — по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Результати врожайності гібридів"]};
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"home"}
-const NAVOF={fields:"home",log:"home",demo:"useful",order:"contact",orders:"profile",calc:"useful",kb:"useful"};
+const NAVOF={fields:"home",log:"home",demo:"useful",order:"contact",orders:"profile",calc:"useful",kb:"useful",review:"catalog"};
 function route(){
   const t=tab();
   const nt=NAVOF[t]||t;document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.t===nt?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
@@ -1553,11 +1726,12 @@ function route(){
   else if(t==="kb")kb();
   else if(t==="order")order();
   else if(t==="orders")orders();
+  else if(t==="review")review();
   else if(t==="useful")useful();
   else if(t==="contact")contact();
   else profile();
 }
-addEventListener("hashchange",()=>{ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=ui.kbNext||null;ui.kbNext=null;if(tab()!=="order")ui.ord=null;route();scrollTo(0,0)});
+addEventListener("hashchange",()=>{ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=ui.kbNext||null;ui.kbNext=null;if(tab()!=="order")ui.ord=null;if(tab()!=="review")ui.rev=null;else if(ui.revNext){ui.rev=ui.revNext;ui.revNext=null}route();scrollTo(0,0)});
 
 app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
@@ -1576,6 +1750,13 @@ app.addEventListener("click",e=>{
   else if(b=g("data-fphoto")){const f=fieldOf(b.dataset.fphoto);if(f){const sw=S.ops.filter(o=>o.field===f.id&&o.type==="sow"&&o.hybrid).sort((a,b)=>b.date.localeCompare(a.date))[0];const hh=sw&&H.find(x=>x.name===sw.hybrid);
     orderGo(hh?hh.id:"","",{photo:true,area:f.area||"",comment:`Поле «${f.name}»${f.area?", "+f.area+" га":""}${f.place?", "+f.place:""}${sw?`. Посів ${sw.date}: ${sw.hybrid}${sw.density?", "+sw.density+" тис./га":""}`:""}.`.replace(/\.\./g,".").slice(0,500)})}}
   else if(b=g("data-ophoto"))orderPhotos(b.dataset.ophoto);
+  else if(b=g("data-obuy"))ordBuy(b.dataset.obuy);
+  else if(b=g("data-ospend"))ordSpend(b.dataset.ospend);
+  else if(b=g("data-mtab")){ui.mtab=b.dataset.mtab;orders()}
+  else if(b=g("data-rok"))revSet(b.dataset.rok,true);
+  else if(b=g("data-rno")){if(confirm("Відхилити відгук? Бали не буде нараховано."))revSet(b.dataset.rno,false)}
+  else if(b=g("data-rev"))revGo(b.dataset.rev);
+  else if(b=g("data-h2")){ui.pend=b.dataset.h2;location.hash="#catalog"}
   else if(b=g("data-oset"))orderSet(b.dataset.oset,{status:b.dataset.v});
   else if(b=g("data-onote")){const o=(ORDERS||[]).find(x=>x.id===b.dataset.onote),v=prompt("Нотатка до заявки",o&&o.note||"");if(v!=null)orderSet(b.dataset.onote,{note:v.trim().slice(0,500)})}
   else if(g("data-oxls"))ordersXLS();
@@ -1620,7 +1801,7 @@ fab.onclick=()=>opForm(null,ui.hyb?{type:"sow",hybrid:byId(ui.hyb).name}:{});
 const FB_CONFIG={apiKey:"AIzaSyAZ5jJwvA40SX68q9ZytcBTJAHpB8EZ4RI",authDomain:"mais-2a69b.firebaseapp.com",projectId:"mais-2a69b",storageBucket:"mais-2a69b.firebasestorage.app",messagingSenderId:"906195211407",appId:"1:906195211407:web:a1aaddf120722e24eb4cfa"};
 const FB_ON=!!FB_CONFIG&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude\.ai$|claudeusercontent/.test(location.hostname);
 const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
-const onAcctTab=()=>["profile","order"].includes(tab());
+const onAcctTab=()=>["profile","order","review"].includes(tab());
 async function fbInit(){
   if(!FB_ON)return;
   try{
@@ -1629,7 +1810,7 @@ async function fbInit(){
     FB={auth:firebase.auth(),db:firebase.firestore()};
     if(tab()==="catalog"&&!ui.hyb&&!dlg.open)route();
     if(PUSH)msgInit().then(m=>swReg().then(reg=>m.getToken({serviceWorkerRegistration:reg}))).then(t=>{if(t){try{localStorage.setItem("agro-push-t",t)}catch(e){}if(USER)pushSaveToken(t)}}).catch(()=>{});
-    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(onAcctTab()&&!(tab()==="order"&&ui.ord&&ui.ord.sent))route();mgrCheck();if(u){cloudPull();if(PUSH)try{pushSaveToken(localStorage.getItem("agro-push-t"))}catch(e){}}});
+    FB.auth.onAuthStateChanged(u=>{USER=u;SYNC=u?"sync":"";if(onAcctTab()&&!(tab()==="order"&&ui.ord&&ui.ord.sent))route();mgrCheck();loyInit();if(u){cloudPull();if(PUSH)try{pushSaveToken(localStorage.getItem("agro-push-t"))}catch(e){}}});
     addEventListener("online",()=>USER&&cloudPush());
     document.addEventListener("visibilitychange",()=>{if(USER&&document.visibilityState==="visible"&&Date.now()-lastPull>60000)cloudPull()});
   }catch(e){FB=null}
