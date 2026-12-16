@@ -92,6 +92,8 @@ textarea{height:80px;padding:10px 12px}
 :focus-visible{outline:3px solid var(--corn);outline-offset:2px}
 .dm{font-size:13px;color:var(--leaf);font-weight:500;display:block;margin-top:2px}
 .dsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.fh{padding:0;overflow:hidden}.fhh{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}.fhh .sub{display:block;font-size:13px;color:var(--mut)}.fh .pot{text-align:right}.fh .pot b{font-size:20px;display:block}.fh .pot small{font-size:12px;color:var(--mut)}
+.fhl{padding:0 16px 14px;display:grid;gap:6px}.fhl>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:6px}.fhl small{color:var(--mut)}.fhl .btn{justify-self:start;margin-top:6px}
 .site{display:grid;gap:6px}.site h3{margin:0;font-size:17px}.site .sub{font-size:13px;color:var(--mut)}
 .row.d .track i{background:var(--leaf)}.row.d.o .track i{background:light-dark(#b9c2b5,#4a5a4c)}.row.d.me{font-weight:700}.row.d.me .track i{background:var(--corn)}
 .row.d a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.row.d{grid-template-columns:7.5em minmax(0,1fr) 5.2em}.row.d b{font-weight:500;text-align:end;font-size:13px}
@@ -452,6 +454,11 @@ const HIDE=new Set(["Тріод","Куш","3015","Шатл"]);
 for(let i=H.length-1;i>=0;i--)if(HIDE.has(H[i].name.replace(/^ДМС?\s+/,"")))H.splice(i,1);
 // У каталозі — лише гібриди, що є в каталозі на mais-seeds.com
 for(let i=H.length-1;i>=0;i--)if(!H[i].site)H.splice(i,1);
+// Області для господарств, де на сайті вказано лише населений пункт
+{const PO={"Верхньодніпровськ":"Дніпропетровська","Котельва":"Полтавська","Сніжків":"Харківська","Кобелячок":"Полтавська","Денисівка":"Полтавська","Бутенки":"Полтавська","Сухорабівка":"Полтавська","Мальці":"Полтавська","Жуки":"Полтавська","Новоукраїнка":"Кіровоградська","Світловодськ":"Кіровоградська","Ольгопіль":"Вінницька","Томашпіль":"Вінницька","Баланівка":"Вінницька","Березовичі":"Волинська","П'ятидні":"Волинська","Подільськ":"Одеська","Звенигородка":"Черкаська","Жнятино":"Закарпатська"},m={};
+ for(const h of H)for(const x of h.site.f)if(x[1])(m[x[0]]=m[x[0]]||new Set).add(x[1]);
+ for(const [k,v] of Object.entries(m))if(v.size===1&&!PO[k])PO[k]=[...v][0];
+ for(const h of H)for(const x of h.site.f)if(!x[1]&&PO[x[0]])x[1]=PO[x[0]];}
 const byId=id=>H.find(h=>h.id===id);
 const tagHTML=h=>h.tag?`<span class="tag ${h.extra?"x":h.tag.startsWith("Нов")?"n":""}">${esc(h.tag)}</span>`:"";
 
@@ -1023,12 +1030,26 @@ function demo(){
   <div class="list">${(ui.dAllP?list:list.slice(0,6)).map(d=>`<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}</span></span>
    <span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
   ${list.length>6?`<button class="btn alt" data-dall="P" style="width:100%;margin-top:8px">${ui.dAllP?"Згорнути":"Показати всі полігони ("+list.length+")"}</button>`:""}
-  <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>`;
+  <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>
+  ${farmBlock()}`;
   const s=$("#dob");s.onchange=()=>{ui.dob=s.value;ui.msel=null;demo()};
   const mh=$("#mh");if(mh)mh.onchange=()=>{ui.mh=mh.value;ui.msel=null;demo()};
   drawHeat();
 }
 
+// Результати в господарствах зі сторінок гібридів на mais-seeds.com (з фільтром року й області)
+function farmBlock(){
+  const rows=[];for(const h of H)for(const x of h.site.f)if((ui.dyr==="all"||x[2]===+ui.dyr)&&(ui.dob==="all"||x[1]===ui.dob))rows.push({h,p:x[0],o:x[1],yr:x[2],y:x[3]});
+  if(!rows.length)return ui.dob==="all"&&ui.dyr==="all"?"":`<h4>Господарства</h4><p class="note">За цим фільтром результатів у господарствах на сайті немає.</p>`;
+  const g=new Map();for(const r of rows){if(!g.has(r.h))g.set(r.h,[]);g.get(r.h).push(r)}
+  const hs=[...g.entries()].map(([h,a])=>({h,a:a.sort((x,y)=>y.y-x.y),avg:a.reduce((s,r)=>s+r.y,0)/a.length})).sort((x,y)=>y.a.length-x.a.length||y.avg-x.avg);
+  const dec=v=>v.toFixed(1).replace(".",",");
+  return `<h4>Господарства (${rows.length} ${plural(rows.length,"результат","результати","результатів")})</h4>
+  <div class="list">${(ui.dAllF?hs:hs.slice(0,6)).map(({h,a,avg})=>`<div class="card fh${ui.dfh===h.id?" on":""}"><button class="fhh" data-dfh="${h.id}" aria-expanded="${ui.dfh===h.id}"><span><b>${esc(h.name)}</b><span class="sub">ФАО ${h.fao} · ${a.length} ${plural(a.length,"господарство","господарства","господарств")}</span></span><span class="pot"><b>${dec(avg)}</b><small>т/га сер.</small></span></button>
+    ${ui.dfh===h.id?`<div class="fhl">${a.map(r=>`<div><span>${esc(r.p)}<small>${ui.dob==="all"&&r.o?" · "+esc(r.o):""}</small></span><small>${r.yr}</small><b>${dec(r.y)} т/га</b></div>`).join("")}<button class="btn alt sm" data-h2="${esc(h.name)}">Сторінка гібрида</button></div>`:""}</div>`).join("")}</div>
+  ${hs.length>6?`<button class="btn alt" data-dall="F" style="width:100%;margin-top:8px">${ui.dAllF?"Згорнути":"Усі гібриди ("+hs.length+")"}</button>`:""}
+  <p class="note">Урожайність у господарствах у перерахунку на 14% вологості — зі сторінок гібридів на mais-seeds.com.</p>`;
+}
 
 // ---------- Карта врожайності полігонів ----------
 function plotXY(d){
@@ -1055,7 +1076,7 @@ function drawHeat(){
 }
 function mapBlock(list){
   const cnt={};for(const d of list)for(const k in d.r)cnt[k]=(cnt[k]||0)+1;
-  const hys=Object.entries(cnt).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const hys=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const hy=ui.mh&&cnt[ui.mh]?ui.mh:(hys[0]||Object.entries(cnt)[0]||[""])[0],rel=false;
   const bins=rel?[-10,-3,3,10]:[4,6,8,10];
   const val=d=>{if(!hy)return d.avg;const v=d.r[hy];if(!v||!v[0])return null;if(rel)return d.n>=3?(v[0]/d.avg-1)*100:null;return v[0]};
@@ -2079,6 +2100,7 @@ app.addEventListener("click",e=>{
   else if(b=g("data-sheet")){const h=byId(b.dataset.sheet);frm.onsubmit=null;frm.onclick=null;frm.onchange=null;
     frm.innerHTML=`<h3>${esc(h.name)}</h3><a href="img/hy/${h.id}-l.jpg" target="_blank" rel="noopener"><img class="sheetimg" src="img/hy/${h.id}-l.jpg" alt="Листівка гібрида ${esc(h.name)}"></a><p class="note">Листівка з сайту mais-seeds.com. Натисніть, щоб відкрити у повному розмірі.</p><div class="acts"><button class="btn" value="x">Закрити</button></div>`;dlg.showModal()}
   else if(g("data-revall")){ui.revAll=!ui.revAll;const h=byId(ui.hyb);if(h)revLoad(h)}
+  else if(b=g("data-dfh")){ui.dfh=ui.dfh===b.dataset.dfh?null:b.dataset.dfh;demo()}
   else if(b=g("data-dall")){ui["dAll"+b.dataset.dall]=!ui["dAll"+b.dataset.dall];demo()}
   else if(g("data-hx")){ui.hx=ui.hx===g("data-hx").dataset.hx?null:g("data-hx").dataset.hx;route()}
   else if(g("data-locedit")){ui.locEdit=!ui.locEdit;catalog()}
