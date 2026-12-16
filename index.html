@@ -420,6 +420,8 @@ for(const s of SITE){
 const EU=new Set(["Онікс","Трістан","Гільдія"]);
 const HIDE=new Set(["Тріод","Куш","3015","Шатл"]);
 for(let i=H.length-1;i>=0;i--)if(HIDE.has(H[i].name.replace(/^ДМС?\s+/,"")))H.splice(i,1);
+// У каталозі — лише гібриди, що є в каталозі на mais-seeds.com
+for(let i=H.length-1;i>=0;i--)if(!H[i].site)H.splice(i,1);
 const byId=id=>H.find(h=>h.id===id);
 const tagHTML=h=>h.tag?`<span class="tag ${h.extra?"x":h.tag.startsWith("Нов")?"n":""}">${esc(h.tag)}</span>`:"";
 
@@ -468,7 +470,7 @@ function sample(){
   return {fields:[f1,f2],ops:[
     {id:uid()+1,field:f1.id,type:"till",date:y+"-04-02",product:"Дискування, 12 см",note:"Попередник — озима пшениця"},
     {id:uid()+2,field:f1.id,type:"fert",date:y+"-04-10",product:"Аміачна селітра",rate:"150",unit:"кг/га"},
-    {id:uid()+3,field:f1.id,type:"sow",date:y+"-04-27",hybrid:"ДМС Тренд",density:"68",note:"Ґрунт +11 °C, глибина 5 см"},
+    {id:uid()+3,field:f1.id,type:"sow",date:y+"-04-27",hybrid:"ДМС Форсаж",density:"68",note:"Ґрунт +11 °C, глибина 5 см"},
     {id:uid()+4,field:f1.id,type:"herb",date:y+"-05-28",product:"Нікосульфурон + Пріма",rate:"1.0",unit:"л/га",note:"Фаза 4–5 листків"},
     {id:uid()+5,field:f2.id,type:"sow",date:y+"-04-30",hybrid:"ДМС Гонор",density:"72"},
     {id:uid()+6,field:f2.id,type:"obs",date:y+"-07-15",note:"Цвітіння, посіви рівні, шкідників не виявлено"}
@@ -1086,7 +1088,7 @@ function opForm(o,preset={}){
     <div class="two"><label>Поле<select name="field">${S.fields.map(x=>`<option value="${esc(x.id)}" ${x.id===f.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
     <label>Дата<input type="date" name="date" value="${esc(frm.date?.value||o.date)}" required></label></div>
     ${type==="sow"?`
-      <label>Гібрид<select name="hybrid"><option value="">— оберіть —</option>${H.map(x=>`<option ${x.name===(h&&h.name)?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <label>Гібрид<select name="hybrid"><option value="">— оберіть —</option>${(()=>{const v=frm.hybrid?.value||o.hybrid;return v&&!byName(v)?`<option selected>${esc(v)}</option>`:""})()}${H.map(x=>`<option ${x.name===(h&&h.name)?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
       ${h?`<div class="hint">${esc(h.name)}, ФАО ${h.fao}: рекомендована густота для зони «${esc(ZONES[f.zone])}» — <b>${esc(h.dens[f.zone]||"—")} тис./га</b></div>`:""}
       <label>Густота посіву, тис./га<input name="density" inputmode="decimal" value="${esc(o.density||"")}"></label>`:""}
     ${["fert","herb","till"].includes(type)?`
