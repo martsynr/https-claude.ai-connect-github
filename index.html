@@ -120,10 +120,10 @@ textarea{height:80px;padding:10px 12px}
 .mmap .pt{fill:var(--red);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}.mmap .halo{fill:var(--red);opacity:.18}
 .dr .drh{font-size:13px;color:var(--mut);margin-bottom:6px}.dr .drh b{font:800 26px/1 Montserrat,sans-serif;color:var(--ink);margin-right:2px}
 .drb{position:relative;height:70px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;align-items:end;border-bottom:1px solid var(--line)}
-.drb>div{height:100%;display:flex;align-items:flex-end}.drb i{display:block;width:100%;border-radius:4px 4px 0 0;background:light-dark(#9fc5a5,#3f7a4c)}.drb i.m{background:#e9a23b}.drb i.s{background:var(--red)}
+.drb>div{height:100%;display:flex;align-items:flex-end}.drb i{display:block;width:100%;border-radius:4px 4px 0 0;background:light-dark(var(--deep),#4f9a62)}.drb i.m{background:#e9a23b}.drb i.s{background:var(--red)}
 .drb .nl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mut);z-index:1}
 .dry{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center;font-size:11px;color:var(--mut);margin-top:3px}
-.drl{display:flex;gap:10px;font-size:11px;color:var(--mut);margin-top:4px}.drl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:#e9a23b}.drl i.s{background:var(--red)}
+.drl{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11px;color:var(--mut);margin-top:4px}.drl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:#e9a23b}.drl i.s{background:var(--red)}.drl i.ok{background:light-dark(var(--deep),#4f9a62)}
 .wxbtn{display:flex;width:100%;justify-content:space-between;align-items:center;margin:10px 0 0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:700 14px Montserrat,sans-serif;color:inherit;cursor:pointer}
 .wxd{padding-top:8px}.hdesc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.hdesc.on{display:block}.hxb{margin:22px 0 0}
 .rec5{display:grid;gap:6px}.rec5 button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 15px system-ui,sans-serif;text-align:start;cursor:pointer}
@@ -725,7 +725,7 @@ function drought(){
   return `<div class="dr"><div class="drh"><b>${cnt}</b> ${plural(cnt,"посуха","посухи","посух")} за 5 років</div>
     <div class="drb"><span class="nl" style="bottom:${(nd/mx*100).toFixed(1)}%"></span>${v.map(q=>`<div title="${q.y}: дефіцит вологи ${Math.round(q.d)} мм"><i class="${q.c}" style="height:${(Math.max(q.d,0)/mx*100).toFixed(1)}%"></i></div>`).join("")}</div>
     <div class="dry">${v.map(q=>`<span>’${q.y.slice(2)}</span>`).join("")}</div>
-    <div class="drl"><span><i class="s"></i>сильна</span><span><i class="m"></i>помірна</span></div></div>`;
+    <div class="drl"><span><i class="ok"></i>норма</span><span><i class="m"></i>помірна</span><span><i class="s"></i>сильна</span></div></div>`;
 }
 function wxBlock(){
   const cl=climate();if(!cl)return "";
