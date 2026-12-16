@@ -234,6 +234,7 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .cx{padding:0;overflow:hidden;margin:0 0 8px}.cxh{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}.cxh:focus-visible{outline:2px solid var(--corn);outline-offset:-2px;border-radius:inherit}.cxt{flex:1;min-width:0}.cxt>b{display:block}.cxt .sub{display:block;font-size:13px;margin-top:2px}.cxt .sub .pos{color:light-dark(var(--deep),#9fd3a9)}.cxt .sub .neg{color:var(--red)}.cx .chev{font-size:24px;color:var(--mut);padding-left:8px;transition:transform .2s}.cx.on .chev{transform:rotate(90deg)}.wbal{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel);color:var(--mut);font-size:13px;line-height:1.35}.wbal b{display:block;font:800 17px Montserrat,sans-serif;margin-bottom:2px}.wbal span{display:block}.wbal.neg{background:var(--red);color:#fff}.wbal.pos{background:var(--deep);color:#cfe0c6}.wbal.pos b{color:#fff}
 .fk .hs{color:var(--red);background:light-dark(#fdebe6,#3a1d16)}.fkl{margin:0;padding-left:18px;font-size:14px;line-height:1.45}.fkl li{margin:0 0 6px}
 .satl{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:left}.satl svg{width:24px;height:24px;flex:none;color:var(--leaf)}.satl b{color:var(--ink)}.sath{display:flex;align-items:center;gap:8px}.sath svg{width:26px;height:26px;flex:none;color:var(--leaf)}
+.hpin{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:14px}.hpin svg{width:18px;height:18px;flex:none;color:light-dark(var(--deep),#7cc48c)}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
@@ -1346,7 +1347,7 @@ function home(){
     <a class="card row fk" href="#order" data-fake><span class="hs">${FKI}</span><span style="flex:1"><b>Повідомити про підробку</b><span class="sub" style="display:block">Підозріле насіння під маркою ДМС чи Маїс</span></span><span class="go" aria-hidden="true">›</span></a>
     ${loyHome()}
   </div>
-  ${LOC&&LOC.obl?`<p class="note" style="text-align:center;margin-top:14px">📍 ${esc(LOC.place||LOC.raion||LOC.obl+" обл.")} · ${esc(ZONES[ui.zone])}</p>`:""}`;
+  ${LOC&&LOC.obl?`<p class="note hpin">${UICO.map}${esc(LOC.place||LOC.raion||LOC.obl+" обл.")} · ${esc(ZONES[ui.zone])}</p>`:""}`;
 }
 function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 function seg(cur,items){return `<div class="seg" role="group">${items.map(([h,n])=>`<a href="#${h}" ${h===cur?'aria-current="page"':""}>${n}</a>`).join("")}</div>`}
