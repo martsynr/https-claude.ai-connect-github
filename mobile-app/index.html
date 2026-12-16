@@ -115,6 +115,19 @@ textarea{height:80px;padding:10px 12px}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:12px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font-weight:600;font-size:15px;cursor:pointer}
 .ava{flex:none;width:40px;height:40px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
 .btn.sm{height:38px;padding:0 14px;flex:none}
+.wsow .wgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:center;margin:12px 0 4px}
+.mmap{display:block;width:100%;height:auto}.mmap path{fill:light-dark(#eceee3,#223326);stroke:light-dark(#b9bfae,#3c5040);stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}.mmap path.on{fill:light-dark(#dfe8a0,#3d4a1c)}
+.mmap .pt{fill:var(--red);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}.mmap .halo{fill:var(--red);opacity:.18}
+.dr .drh{font-size:13px;color:var(--mut);margin-bottom:6px}.dr .drh b{font:800 26px/1 Montserrat,sans-serif;color:var(--ink);margin-right:2px}
+.drb{position:relative;height:70px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;align-items:end;border-bottom:1px solid var(--line)}
+.drb>div{height:100%;display:flex;align-items:flex-end}.drb i{display:block;width:100%;border-radius:4px 4px 0 0;background:light-dark(#9fc5a5,#3f7a4c)}.drb i.m{background:#e9a23b}.drb i.s{background:var(--red)}
+.drb .nl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mut);z-index:1}
+.dry{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center;font-size:11px;color:var(--mut);margin-top:3px}
+.drl{display:flex;gap:10px;font-size:11px;color:var(--mut);margin-top:4px}.drl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:#e9a23b}.drl i.s{background:var(--red)}
+.wxbtn{display:flex;width:100%;justify-content:space-between;align-items:center;margin:10px 0 0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:700 14px Montserrat,sans-serif;color:inherit;cursor:pointer}
+.wxd{padding-top:8px}.hdesc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.hdesc.on{display:block}.hxb{margin:22px 0 0}
+.rec5{display:grid;gap:6px}.rec5 button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 15px system-ui,sans-serif;text-align:start;cursor:pointer}
+.rec5 b{min-width:44px;text-align:center;font:800 15px Montserrat,sans-serif;color:var(--deep);background:var(--corn);border-radius:8px;padding:3px 6px}.rec5 span:nth-child(2){flex:1}.rec5 .chev{color:var(--mut)}
 .umap{display:block;width:100%;height:auto;margin:8px 0 4px}
 .umap path,.umap circle{vector-effect:non-scaling-stroke}
 .umap path{fill:light-dark(#eceee3,#223326);stroke:light-dark(#b9bfae,#3c5040);stroke-width:.6;stroke-linejoin:round}
@@ -629,7 +642,7 @@ const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r
 const oblBy=n=>OBL.find(o=>o[0]===n);
 let LOC=null;try{LOC=JSON.parse(localStorage.getItem("agro-loc"))}catch(e){}
 if(LOC&&!oblBy(LOC.obl))LOC=null;
-function setLoc(l){LOC=l;ui.zone=oblBy(l.obl)[3];try{localStorage.setItem("agro-loc",JSON.stringify(l));localStorage.setItem("agro-zone",ui.zone)}catch(e){}}
+function setLoc(l){LOC=l;ui.locEdit=false;ui.zone=oblBy(l.obl)[3];try{localStorage.setItem("agro-loc",JSON.stringify(l));localStorage.setItem("agro-zone",ui.zone)}catch(e){}}
 function recommend(){
   if(!LOC)return [];
   const o=oblBy(LOC.obl),lat=LOC.lat??o[1],lon=LOC.lon??o[2],z=o[3],[f0,f1]=FAOWIN[z];
@@ -684,20 +697,35 @@ function placeUI(){
 }
 function recBlock(){
   const sel=`<select class="search" id="obl" aria-label="Область"><option value="">Оберіть область</option>${OBL.map(o=>`<option ${LOC&&LOC.obl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select>`;
-  if(!LOC)return `<div class="card rec" style="cursor:default"><h3>Що сіяти у вашій місцевості?</h3>
-    <p class="sub">Застосунок визначить зону й запропонує гібриди за ФАО, результатами демо-полігонів поблизу та посухостійкістю.</p>
-    <div class="bar" style="margin:10px 0 0"><button class="btn" data-locate>Визначити моє місце</button>${sel}</div>
-    ${placeUI()}</div>`;
-  const r=recommend(),top=r.slice(0,ui.recAll?r.length:5),z=oblBy(LOC.obl)[3];
-  return `<div class="card rec" style="cursor:default">
-    <div class="fl"><span><h3>Рекомендовано: ${esc(LOC.place||LOC.raion||LOC.obl+" обл.")}</h3><span class="sub">${LOC.raion&&LOC.place?esc(LOC.raion)+" · ":""}${LOC.place||LOC.raion?esc(LOC.obl)+" обл. · ":""}Зона ${esc(ZONES[z])} · ${LOC.gps?"за GPS":LOC.lat!=null?"знайдено пошуком":"обрано вручну"} · ФАО ${FAOWIN[z].join("–")}</span></span>
-    <button class="back" data-locate style="padding:0 4px">GPS</button></div>
-    <div class="bar" style="margin:8px 0 0">${sel}</div>
-    ${placeUI()}
-    <ol class="recl">${top.map((x,i)=>`<li><button data-h="${x.h.id}"><b>${i+1}. ${esc(x.h.name)}</b>${tagHTML(x.h)}<span class="sub">${x.why.map(esc).join(" · ")}</span></button></li>`).join("")}</ol>
-    ${r.length>5?`<button class="btn alt" data-recall style="width:100%">${ui.recAll?"Згорнути":"Показати всі підходящі ("+r.length+")"}</button>`:""}
-    <p class="note">Підбір орієнтовний: зона визначається за областю, полігони ближче до вас важать більше, а посухостійкість — тим більше, чим посушливіші були останні сезони. Остаточне рішення — з агрономом.</p></div>
-    ${wxBlock()}`;
+  const edit=!LOC||ui.locEdit,z=LOC?oblBy(LOC.obl)[3]:0;
+  const top=LOC?recommend().slice(0,5):[];
+  return `<div class="card rec wsow" style="cursor:default">
+    <div class="fl"><span><h3>Де я сію</h3><span class="sub">${LOC?`${esc([LOC.place,LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · зона ${esc(ZONES[z])}`:"Визначте місце — підберемо гібриди і покажемо погоду"}</span></span>
+    ${LOC?`<button class="back" data-locedit style="padding:0 4px">${edit?"Готово":"Змінити"}</button>`:""}</div>
+    ${edit?`<div class="bar" style="margin:10px 0 0"><button class="btn" data-locate>📍 За GPS</button>${sel}</div>${placeUI()}`:""}
+    ${LOC?`<div class="wgrid">${miniMap()}${drought()}</div>
+    ${climate()?`<button class="wxbtn" data-wxopen aria-expanded="${!!ui.wxOpen}"><span>🌧 Опади і температура за 10 років</span><span class="chev" aria-hidden="true">${ui.wxOpen?"⌃":"⌄"}</span></button>${ui.wxOpen?wxBlock():""}`:""}
+    <div class="lbl" style="margin-top:12px">Рекомендовані гібриди · ФАО ${FAOWIN[z].join("–")}</div>
+    <div class="rec5">${top.map(x=>`<button data-h="${x.h.id}"><b>${x.h.fao}</b><span>${esc(x.h.name)}</span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`:""}
+  </div>`;
+}
+// Схематична карта України з точкою «де я сію»
+function miniMap(){
+  const o=oblBy(LOC.obl),la=LOC.lat??o[1],lo=LOC.lon??o[2],x=(lo-UAMAP.lon0)*UAMAP.k*UAMAP.s,y=(UAMAP.lat1-la)*UAMAP.s;
+  return `<svg class="mmap" viewBox="0 0 ${UAMAP.w} ${UAMAP.h}" role="img" aria-label="Карта України: ${esc(LOC.obl)} обл.">
+    ${UAMAP.p.map(([n,d])=>`<path d="${d}" class="${n===LOC.obl?"on":""}"/>`).join("")}
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" class="halo"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" class="pt"/></svg>`;
+}
+// Посухи за 5 сезонів: дефіцит вологи (випаровування − опади, IV–IX) проти норми 2016–2025
+function drought(){
+  const cl=climate();if(!cl)return `<p class="sub">Немає даних погоди.</p>`;
+  const w=cl.w,n=w.n,nd=n.e-n.p,ys=Object.keys(w.y).sort().slice(-5);
+  const v=ys.map(y=>{const d=w.y[y][2]-w.y[y][1],dd=d-nd;return {y,d,c:dd>100?"s":dd>40?"m":"ok"}});
+  const mx=Math.max(nd,...v.map(q=>q.d))*1.08,cnt=v.filter(q=>q.c!=="ok").length;
+  return `<div class="dr"><div class="drh"><b>${cnt}</b> ${plural(cnt,"посуха","посухи","посух")} за 5 років</div>
+    <div class="drb"><span class="nl" style="bottom:${(nd/mx*100).toFixed(1)}%"></span>${v.map(q=>`<div title="${q.y}: дефіцит вологи ${Math.round(q.d)} мм"><i class="${q.c}" style="height:${(Math.max(q.d,0)/mx*100).toFixed(1)}%"></i></div>`).join("")}</div>
+    <div class="dry">${v.map(q=>`<span>’${q.y.slice(2)}</span>`).join("")}</div>
+    <div class="drl"><span><i class="s"></i>сильна</span><span><i class="m"></i>помірна</span></div></div>`;
 }
 function wxBlock(){
   const cl=climate();if(!cl)return "";
@@ -705,15 +733,15 @@ function wxBlock(){
   const A={g:a[0],p:a[1],e:a[2],h:a[3],hj:a[4],w:a[5],mp:a[6],mt:a[7]};
   const yr=ui.wxYr&&w.y[ui.wxYr]?ui.wxYr:last,b=w.y[yr],B={g:b[0],p:b[1],e:b[2],h:b[3],hj:b[4],w:b[5],mp:b[6],mt:b[7]};
   const nd=n.e-n.p,dd=cl.def-nd,verdict=dd>120?"значно посушливіше за норму":dd>50?"посушливіше за норму":dd<-50?"вологіше за норму":"близько до норми";
-  return `<div class="card rec" style="cursor:default">
-    <h3>Погода: ${esc(LOC.place||LOC.raion||LOC.obl+" обл.")}</h3><span class="sub">${esc([LOC.place&&LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · ${esc(cl.src)}. Джерело: архів Open-Meteo (ERA5).</span>
+  return `<div class="wxd"><span class="sub">${esc(cl.src[0].toUpperCase()+cl.src.slice(1))}. Джерело: архів Open-Meteo (ERA5).</span>
     ${LOC.lat!=null&&!LIVE&&ui.wxLoad?`<p class="sub">Завантажую погоду для вашої точки… Поки показано обласний центр.</p>`:""}
     <div class="hint" style="margin:10px 0">Останні 3 сезони: ${verdict} — дефіцит вологи ${Math.round(cl.def)} мм за сезон (норма ~${Math.round(nd)}), ${Math.round(cl.h)} спекотних днів, ГТС ${Math.round(cl.g)}. Стійкий перехід через +10°C зазвичай ${esc(doyStr(n.w))} — орієнтир для початку сівби.</div>
     ${wxHist(w,yr)}
     <h4 style="margin:12px 0 4px">Сезон ${yr}</h4>
     ${wxRows(B,n)}
     ${wxMonths(B,n)}
-    <p class="note">Перехід через +10°C у ${yr}: ${esc(doyStr(B.w))}. ГТС — сума ефективних температур понад 10°C, мірило тепла для дозрівання (ФАО 200 потребує ~1300, ФАО 300 ~1500, ФАО 400 ~1700).</p></div>`;
+    <p class="note">Перехід через +10°C у ${yr}: ${esc(doyStr(B.w))}. ГТС — сума ефективних температур понад 10°C, мірило тепла для дозрівання (ФАО 200 потребує ~1300, ФАО 300 ~1500, ФАО 400 ~1700).</p>
+    <p class="note">Посуха на діаграмі — сезон, коли дефіцит вологи (випаровування мінус опади за IV–IX) перевищив норму 2016–2025 на 40+ мм (помірна) чи 100+ мм (сильна). Лінія — норма.</p></div>`;
 }
 // Спершу — групи стиглості, щоб не гортати довгий список
 function grpOverview(){
@@ -747,6 +775,7 @@ function catalog(){
   const q=$("#q");q.oninput=()=>{ui.q=q.value;const p=q.selectionStart;catalog();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
 }
 function hybrid(h){
+  if(ui.hxFor!==h.id){ui.hx=null;ui.allF=false;ui.revAll=false;ui.hxFor=h.id}
   const mine=S.ops.filter(o=>o.type==="sow"&&o.hybrid===h.name);
   const maxT=Math.max(...h.trials.map(t=>t.y),1);
   const S1=h.site,fm=S1?[...S1.f].sort((a,b)=>b[3]-a[3]):[],maxF=Math.max(...fm.map(x=>x[3]),1);
@@ -764,7 +793,7 @@ function hybrid(h){
   <section class="hero"><span class="eyebrow">${esc([h.tag,h.grp+" гібрид"].filter(Boolean).join(" · "))}</span>
     <h2>${esc(h.name)}</h2>
     ${EU.has(h.short||h.name.replace(/^ДМС?\s+/,""))?`<span class="eub"><i class="icoc eu" aria-hidden="true"></i>Зареєстрований в ЄС</span>`:""}
-    ${S1&&S1.i?`<p>${esc(S1.i)}</p>`:h.desc?`<p>${esc(h.desc)}</p>`:""}
+    ${S1&&S1.i||h.desc?`<p class="hdesc${ui.hx==="desc"?" on":""}" data-hx="desc" title="Натисніть, щоб розгорнути">${esc(S1&&S1.i||h.desc)}</p>`:""}
     <div class="htiles"><div class="ht y"><b>${h.fao}</b><span>ФАО</span></div>
     ${h.pot?`<div class="ht"><b>${dec(h.pot.toFixed(1))}<small> т/га</small></b><span>потенціал урожайності</span></div>`:""}
     ${avg?`<div class="ht"><b>${dec(avg.toFixed(1))}<small> т/га</small></b><span>сер. ${fm.length?"у господарствах":"у випробуваннях"}</span></div>`:h.demo.avg?`<div class="ht"><b>${dec(h.demo.avg.toFixed(1))}<small> т/га</small></b><span>сер. на полігонах</span></div>`:""}</div>
@@ -775,27 +804,29 @@ function hybrid(h){
   <p class="note">Гібрида немає в каталозі 2025 і на mais-seeds.com, тому характеристик (стійкість, густота, вегетація) поки немає. ${h.desc?"Опис — зі списку гібридів для полігонів 2025.":"Відоме лише ФАО."}</p>`:`
   ${S1&&S1.z?`<div class="where"><i class="icoc zones" aria-hidden="true"></i><span>Де сіяти: <b>${esc(S1.z)}</b></span></div>`:""}
   ${rate.length?`<h3 class="sect">Стійкість і властивості</h3>
-  <div>${rate.map(([n,w,k])=>`<div class="rt"><span class="rn">${rIco(n)}${esc(n)}</span><span class="rv"><span class="dots" aria-hidden="true">${"<i class=f></i>".repeat(k)+"<i></i>".repeat(10-k)}</span><b>${esc(w)}</b></span></div>`).join("")}</div>`:""}
+  <div>${(ui.hx==="rate"?rate:rate.slice(0,4)).map(([n,w,k])=>`<div class="rt"><span class="rn">${rIco(n)}${esc(n)}</span><span class="rv"><span class="dots" aria-hidden="true">${"<i class=f></i>".repeat(k)+"<i></i>".repeat(10-k)}</span><b>${esc(w)}</b></span></div>`).join("")}</div>
+  ${rate.length>4?`<button class="btn alt sm" data-hx="rate" style="margin-top:8px">${ui.hx==="rate"?"Згорнути":"Усі показники ("+rate.length+")"}</button>`:""}`:""}
   <h3 class="sect">Вегетація та густота за зонами</h3>
   <div class="ztiles">${ZONES.map((z,i)=>{const r=S1?S1.rec[i]:null;return `<div class="zt ${r===false?"no":r?"yes":""} ${i===ui.zone?"me":""}">${r!=null?`<em>${r?"рекомендовано":"не рекомендовано"}</em>`:""}
     <h5>${z}</h5>Вегетація<b>${h.veg[i]?esc(String(h.veg[i]))+" днів":"—"}</b>Густота перед збиранням<b>${esc((h.dens[i]||"—").replace("-","–"))}</b>тис. рослин/га</div>`}).join("")}</div>
   <p class="note">Зеленою рамкою позначено вашу зону.</p>
   ${fm.length?`<h3 class="sect">Урожайність у господарствах</h3>
-  <div class="yl">${(ui.allF?fm:fm.slice(0,10)).map(x=>`<div><div class="yn"><span>${esc(x[0])}<small>${x[1]?" · "+esc(x[1]):""}</small></span><small>${x[2]||""}</small></div><div class="yb"><i style="width:${(x[3]/maxF*100).toFixed(1)}%"><b>${dec(x[3])} т/га</b></i></div></div>`).join("")}</div>
-  ${fm.length>10?`<button class="btn alt sm" data-allf style="margin-top:10px">${ui.allF?"Згорнути":"Показати всі "+fm.length}</button>`:""}
+  <div class="yl">${(ui.allF?fm:fm.slice(0,5)).map(x=>`<div><div class="yn"><span>${esc(x[0])}<small>${x[1]?" · "+esc(x[1]):""}</small></span><small>${x[2]||""}</small></div><div class="yb"><i style="width:${(x[3]/maxF*100).toFixed(1)}%"><b>${dec(x[3])} т/га</b></i></div></div>`).join("")}</div>
+  ${fm.length>5?`<button class="btn alt sm" data-allf style="margin-top:10px">${ui.allF?"Згорнути":"Показати всі "+fm.length}</button>`:""}
   <p class="note">У перерахунку на 14% вологості зерна.</p>`:h.trials.length?`
   <h3 class="sect">Урожайність у випробуваннях</h3>
   <div class="yl">${[...h.trials].sort((a,b)=>b.y-a.y).map(t=>`<div><div class="yn"><span>${esc(t.p)}</span></div><div class="yb"><i style="width:${(t.y/maxT*100).toFixed(1)}%"><b>${dec(t.y)} т/га</b></i></div></div>`).join("")}</div>`:""}
-  ${spec.length?`<h3 class="sect">Характеристики гібрида</h3><dl class="spec">${spec.map(([k,v])=>`<div><dt>${k==="Рядів зерен у качані"?`<i class="icoc rows" aria-hidden="true"></i>`:k==="Реєстрація"?`<i class="icoc eu" aria-hidden="true"></i>`:k==="Тип зерна"&&/зуб/i.test(v)?`<i class="icoc dent" aria-hidden="true"></i>`:k.startsWith("Тип рослини")&&/Сухий/.test(v)?`<i class="icoc dleaf" aria-hidden="true"></i>`:k.startsWith("Тип рослини")&&/Живий/.test(v)?`<i class="icoc lleaf" aria-hidden="true"></i>`:""}${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>`:""}
+  ${spec.length?`<button class="wxbtn hxb" data-hx="spec" aria-expanded="${ui.hx==="spec"}"><span>Характеристики гібрида</span><span class="chev" aria-hidden="true">${ui.hx==="spec"?"⌃":"⌄"}</span></button>${ui.hx!=="spec"?"":`<dl class="spec">${spec.map(([k,v])=>`<div><dt>${k==="Рядів зерен у качані"?`<i class="icoc rows" aria-hidden="true"></i>`:k==="Реєстрація"?`<i class="icoc eu" aria-hidden="true"></i>`:k==="Тип зерна"&&/зуб/i.test(v)?`<i class="icoc dent" aria-hidden="true"></i>`:k.startsWith("Тип рослини")&&/Сухий/.test(v)?`<i class="icoc dleaf" aria-hidden="true"></i>`:k.startsWith("Тип рослини")&&/Живий/.test(v)?`<i class="icoc lleaf" aria-hidden="true"></i>`:""}${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>`}`:""}
   ${S1?`<p class="note">Джерело — <a href="https://mais-seeds.com${esc(S1.u)}" target="_blank" rel="noopener">сторінка гібрида на mais-seeds.com</a>.</p>`:""}`}
   <h3 class="sect">Демо-полігони 2025–2026</h3>
   ${h.demo.n?`<div class="acts" style="margin:0 0 10px"><button class="btn alt" data-hmap="${esc(h.short)}">Показати на карті</button></div><div class="dsum">
     <div class="kpi"><b>${fmtIdx(h.demo.idx)}</b><span>до середнього на полігоні</span></div>
     <div class="kpi"><b>${h.demo.top3} з ${h.demo.ncmp}</b><span>разів у трійці кращих</span></div>
     <div class="kpi"><b>${h.demo.moist?h.demo.moist.toFixed(1)+"%":"—"}</b><span>сер. вологість зерна</span></div></div>
-    <div class="list">${[...h.demo.list].sort((a,b)=>b.d.yr-a.d.yr||b.y-a.y).map(x=>`<button class="card fl" data-site="${DEMO.indexOf(x.d)}">
+    <div class="list">${[...h.demo.list].sort((a,b)=>b.d.yr-a.d.yr||b.y-a.y).slice(0,ui.hx==="demo"?999:3).map(x=>`<button class="card fl" data-site="${DEMO.indexOf(x.d)}">
       <span><h3 style="font-size:16px">${esc(x.d.p)}</h3><span class="sub">${x.d.yr} · ${esc(x.d.o)} обл.${x.m?" · волога "+x.m+"%":""}</span></span>
       <span class="pot"><b style="font-size:20px">${x.y}</b><small>т/га ${x.d.n>=3?`<span class="place ${x.rk===1?"g":""}">${x.rk}/${x.d.n}</span>`:""}</small></span></button>`).join("")}</div>
+    ${h.demo.list.length>3?`<button class="btn alt sm" data-hx="demo" style="margin-top:8px">${ui.hx==="demo"?"Згорнути":"Усі полігони ("+h.demo.list.length+")"}</button>`:""}
     <p class="note">Місце — серед усіх гібридів на тому ж полігоні. «До середнього» — наскільки врожай вищий чи нижчий за середній по полігону (лише полігони з 3+ гібридами).</p>`
   :`<p class="note">Цього гібрида не було на демо-полігонах 2025–2026.</p>`}
   ${revBlock(h)}
@@ -910,11 +941,13 @@ function demo(){
   <div class="bar"><select class="search" id="dob" aria-label="Область"><option value="all">Усі області</option>${obls.map(o=>`<option ${o===ui.dob?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
   ${mapBlock(list)}
   ${top.length?`<div class="card site" style="cursor:default"><h3>Рейтинг гібридів</h3><span class="sub">Урожай відносно середнього на полігоні, ${list.length} полігонів у вибірці (гібриди, що були на 3+ полігонах)</span>
-   ${top.map(([k,v,n])=>`<div class="row d ${inCat(k)?"":"o"}"><span>${inCat(k)?`<a href="#catalog" data-hh="${inCat(k).id}">${esc(k)}</a>`:esc(k)}</span><span class="track"><i style="width:${Math.max(0,Math.min(100,(v-80)/40*100))}%"></i></span><b>${fmtIdx(v)} · ${n}</b></div>`).join("")}
-   <span class="sub">Шкала від −20% до +20%. Число після відсотка — кількість полігонів.</span></div>`:""}
+   ${(ui.dAllR?top:top.slice(0,8)).map(([k,v,n])=>`<div class="row d ${inCat(k)?"":"o"}"><span>${inCat(k)?`<a href="#catalog" data-hh="${inCat(k).id}">${esc(k)}</a>`:esc(k)}</span><span class="track"><i style="width:${Math.max(0,Math.min(100,(v-80)/40*100))}%"></i></span><b>${fmtIdx(v)} · ${n}</b></div>`).join("")}
+   ${top.length>8?`<button class="btn alt sm" data-dall="R" style="margin:8px 0">${ui.dAllR?"Згорнути":"Усі гібриди ("+top.length+")"}</button>`:""}
+    <span class="sub">Шкала від −20% до +20%. Число після відсотка — кількість полігонів.</span></div>`:""}
   <h4>Полігони (${list.length})</h4>
-  <div class="list">${list.map(d=>{const b=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0])[0];return `<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} гібр. · сер. ${d.avg.toFixed(1)} т/га</span></span>
+  <div class="list">${(ui.dAllP?list:list.slice(0,6)).map(d=>{const b=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0])[0];return `<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} гібр. · сер. ${d.avg.toFixed(1)} т/га</span></span>
    <span class="pot"><b style="font-size:16px">${esc(b[0])}</b><small>кращий, ${b[1][0]} т/га</small></span></button>`}).join("")}</div>
+  ${list.length>6?`<button class="btn alt" data-dall="P" style="width:100%;margin-top:8px">${ui.dAllP?"Згорнути":"Показати всі полігони ("+list.length+")"}</button>`:""}
   <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>`;
   const s=$("#dob");s.onchange=()=>{ui.dob=s.value;ui.msel=null;demo()};
   const mh=$("#mh");if(mh)mh.onchange=()=>{ui.mh=mh.value;ui.msel=null;demo()};
@@ -1521,8 +1554,9 @@ async function revLoad(h){
   if(!r.length){el.innerHTML=`<p class="note">Відгуків ще немає — будьте першим.</p>`;return}
   const avg=r.reduce((s,x)=>s+x.rating,0)/r.length;
   el.innerHTML=`<p class="revs-avg"><span class="st">${stars(Math.round(avg))}</span> <b>${avg.toFixed(1).replace(".",",")}</b> · ${r.length} ${plural(r.length,"відгук","відгуки","відгуків")}</p>
-  <div class="list">${r.map(x=>{const d=x.created&&x.created.toDate?x.created.toDate():null;return `<div class="card rev"><div class="fl"><b>${esc(x.name)}</b><span class="st">${stars(x.rating)}</span></div>
-    <p class="sub" style="margin:0">${esc([x.obl&&x.obl+" обл.",d&&d.toLocaleDateString("uk-UA")].filter(Boolean).join(" · "))}</p><p class="revt">${esc(x.text)}</p></div>`}).join("")}</div>`;
+  <div class="list">${(ui.revAll?r:r.slice(0,2)).map(x=>{const d=x.created&&x.created.toDate?x.created.toDate():null;return `<div class="card rev"><div class="fl"><b>${esc(x.name)}</b><span class="st">${stars(x.rating)}</span></div>
+    <p class="sub" style="margin:0">${esc([x.obl&&x.obl+" обл.",d&&d.toLocaleDateString("uk-UA")].filter(Boolean).join(" · "))}</p><p class="revt">${esc(x.text)}</p></div>`}).join("")}</div>
+  ${r.length>2?`<button class="btn alt sm" data-revall style="margin-top:8px">${ui.revAll?"Згорнути":"Усі відгуки ("+r.length+")"}</button>`:""}`;
 }
 function revGo(hid){ui.revNext={h:hid||"",r:0,text:"",sent:false,err:""};location.hash="#review"}
 function review(){
@@ -1763,7 +1797,11 @@ app.addEventListener("click",e=>{
   else if(b=g("data-oset"))orderSet(b.dataset.oset,{status:b.dataset.v});
   else if(b=g("data-onote")){const o=(ORDERS||[]).find(x=>x.id===b.dataset.onote),v=prompt("Нотатка до заявки",o&&o.note||"");if(v!=null)orderSet(b.dataset.onote,{note:v.trim().slice(0,500)})}
   else if(g("data-oxls"))ordersXLS();
-  else if(g("data-recall")){ui.recAll=!ui.recAll;catalog()}
+  else if(g("data-revall")){ui.revAll=!ui.revAll;const h=byId(ui.hyb);if(h)revLoad(h)}
+  else if(b=g("data-dall")){ui["dAll"+b.dataset.dall]=!ui["dAll"+b.dataset.dall];demo()}
+  else if(g("data-hx")){ui.hx=ui.hx===g("data-hx").dataset.hx?null:g("data-hx").dataset.hx;route()}
+  else if(g("data-locedit")){ui.locEdit=!ui.locEdit;catalog()}
+  else if(g("data-wxopen")){ui.wxOpen=!ui.wxOpen;catalog()}
   else if(b=g("data-satk")||g("data-sati"))satSwap(b);
   else if(b=g("data-wxyr")){ui.wxYr=b.dataset.wxyr;catalog()}
   else if(b=g("data-wxh")){ui.wxh=b.dataset.wxh;catalog()}
