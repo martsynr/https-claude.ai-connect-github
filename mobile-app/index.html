@@ -1074,20 +1074,20 @@ const UAMAP={"w":434,"h":291,"k":0.6626200482157375,"lon0":22.0,"lat1":52.45,"s"
 const PLL={"Костянтинівка":[49.406,28.814],"Новоіванівське":[48.882,35.972],"Долиняни":[48.823,27.586],"Баїв":[50.696,25.223],"Буяни":[50.761,25.029],"Городище":[50.582,25.082,1],"Кроватка":[50.923,25.08],"Несвіч":[50.636,25.098],"Ратне":[51.669,24.526,1],"Селець":[51.111,24.581,1],"Біляни":[48.616,28.015],"Вінниця":[49.232,28.469],"Гибалівка":[48.733,28.096],"Клекотина":[48.789,28.218],"Клекотина (2)":[48.789,28.218],"Марківка":[48.462,28.719],"Морозівка":[49.608,29.375],"Мітлинці":[48.878,29.297],"Ольгопіль":[48.18,29.489],"Томашпіль":[48.537,28.513],"Хоменки":[48.694,28.229],"Петриківка":[48.726,34.619],"Півці":[49.918,31.08],"Іванківці":[48.91,32.709],"Новоукраїнка":[48.317,31.524],"Павлівка":[48.989,33.269],"Світловодськ":[49.063,33.246],"Первятичі":[50.457,24.457],"Бутенки":[49.234,34.109,1],"Григоро-Бригадирівка":[48.967,33.893],"Дамаска":[49.995,34.347],"Денисівка":[49.885,32.577],"Дрижина Гребля":[49.288,34.143],"Жуки":[49.675,34.502,1],"Карлівка":[49.455,35.135],"Кобелячок":[49.067,33.8],"Котельва":[50.068,34.747],"Котельва (2)":[50.068,34.747],"Кременчук":[49.063,33.405],"Кременчуцький р-н":[49.063,33.405],"Нові Санжари":[49.334,34.315],"Оржиця":[49.789,32.698],"Полтава":[49.589,34.554],"Здовбиця":[50.499,26.247,1],"Млинів":[50.51,25.617],"Охтирка":[50.309,34.895],"Ромни (р-н)":[50.74,33.495],"Настасів":[49.424,25.509],"Скорики":[49.598,26.141],"Базаліївка":[49.831,36.987],"Михайлівка":[49.716,35.525,1],"Пархомівка":[50.123,35.006],"Сніжків":[49.795,35.514],"Умань":[48.75,30.219],"Мамалига":[48.257,26.582]};
 function demo(){
   if(ui.site!=null){const d=DEMO[ui.site];app.innerHTML=`<button class="back" data-back>← Врожай</button><div class="card site" style="cursor:default">${siteHTML(d)}</div>`;return}
-  const obls=[...new Set(DEMO.map(d=>d.o))].sort();
+  const obls=[...new Set([...DEMO.map(d=>d.o),...H.flatMap(h=>h.site.f.map(x=>x[1]).filter(Boolean))])].sort((a,b)=>a.localeCompare(b,"uk"));
   const list=DEMO.filter(d=>(ui.dyr==="all"||d.yr===+ui.dyr)&&(ui.dob==="all"||d.o===ui.dob)).sort((a,b)=>b.yr-a.yr||a.o.localeCompare(b.o));
   // зведення: індекс гібридів у вибірці
   const agg={};for(const d of list)if(d.n>=3)for(const [k,[y]] of Object.entries(d.r)){(agg[k]=agg[k]||[]).push(y/d.avg*100)}
   const top=Object.entries(agg).filter(([,a])=>a.length>=3).map(([k,a])=>[k,a.reduce((s,v)=>s+v,0)/a.length,a.length]).sort((a,b)=>b[1]-a[1]);
   app.innerHTML=`${seg("demo",[["catalog","Гібриди"],["demo","Врожай"]])}
-  <div class="chips" role="group" aria-label="Рік">${[["all","Усі роки"],["2026","2026"],["2025","2025"]].map(([k,n])=>`<button class="chip" data-dyr="${k}" aria-pressed="${String(ui.dyr)===k}">${n}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Рік">${[["all","Усі роки"],["2026","2026"],["2025","2025"],["2024","2024"],["2023","2023"]].map(([k,n])=>`<button class="chip" data-dyr="${k}" aria-pressed="${String(ui.dyr)===k}">${n}</button>`).join("")}</div>
   <div class="bar"><select class="search" id="dob" aria-label="Область"><option value="all">Усі області</option>${obls.map(o=>`<option ${o===ui.dob?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
-  ${mapBlock(list)}
+  ${list.length?`${mapBlock(list)}
   <h4>Полігони (${list.length})</h4>
   <div class="list">${(ui.dAllP?list:list.slice(0,6)).map(d=>`<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}</span></span>
    <span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
   ${list.length>6?`<button class="btn alt" data-dall="P" style="width:100%;margin-top:8px">${ui.dAllP?"Згорнути":"Показати всі полігони ("+list.length+")"}</button>`:""}
-  <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>
+  <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>`:`<p class="note">${ui.dyr!=="all"&&+ui.dyr<2025?`Демо-полігони закладали з 2025 року. За ${ui.dyr} рік — результати гібридів у господарствах з mais-seeds.com.`:"За цим фільтром демо-полігонів немає."}</p>`}
   ${farmBlock()}`;
   const s=$("#dob");s.onchange=()=>{ui.dob=s.value;ui.msel=null;demo()};
   const mh=$("#mh");if(mh)mh.onchange=()=>{ui.mh=mh.value;ui.msel=null;demo()};
