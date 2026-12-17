@@ -964,9 +964,6 @@ function catalog(){
   let list=H.filter(h=>(ui.grp==="all"||h.grp===ui.grp)&&h.name.toLowerCase().includes(ui.q.toLowerCase()));
   list.sort(ui.sort==="demo"?(a,b)=>(b.demo.idx??-1)-(a.demo.idx??-1):ui.sort==="pot"?(a,b)=>(b.pot||0)-(a.pot||0):ui.sort==="dry"?(a,b)=>(b.res[0]||0)-(a.res[0]||0)||a.fao-b.fao:(a,b)=>a.fao-b.fao);
   app.innerHTML=`${seg("catalog",[["catalog","Гібриди"],["demo","Врожай"]])}
-  ${LOC?`<div class="card hyfirst" style="cursor:default"><h3>Гібриди для вашого місця</h3><span class="sub">${esc([LOC.place,LOC.obl+" обл."].filter(Boolean).join(", "))} · за групами стиглості</span>${grpRec(LOC&&!LOCKED()?region():null)}</div>`:""}
-  ${recBlock()}
-  ${pushBlock(true)}
   <div class="bar"><input class="search" id="q" type="search" placeholder="Пошук гібрида" value="${esc(ui.q)}" aria-label="Пошук гібрида"></div>
   ${ui.grp==="all"&&!ui.q?grpOverview():`<div class="chips" role="group" aria-label="Група стиглості">${GRPS.map(([k,n])=>`<button class="chip" data-grp="${k}" aria-pressed="${ui.grp===k}">${k==="all"?"← Усі групи":n}</button>`).join("")}</div>
   <div class="lbl">Моя зона — для густоти посіву</div>
@@ -979,6 +976,9 @@ function catalog(){
     <span class="sub">${esc(h.grp)}${h.extra?"":` · ${esc(ZONES[ui.zone])}: ${esc(h.dens[ui.zone]||"—")} тис./га`}</span>
     ${h.demo.n?`<span class="dm">Демо-полігони: ${h.demo.n}</span>`:""}</span>
     <span class="pot">${h.pot?`<b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small>`:h.demo.avg?`<b style="font-size:18px">${h.demo.avg.toFixed(1)}</b><small>т/га сер. на полігонах</small>`:""}</span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>`}
+  ${LOC?`<div class="card hyfirst" style="cursor:default"><h3>Гібриди для вашого місця</h3><span class="sub">${esc([LOC.place,LOC.obl+" обл."].filter(Boolean).join(", "))} · за групами стиглості</span>${grpRec(LOC&&!LOCKED()?region():null)}</div>`:""}
+  ${recBlock()}
+  ${pushBlock(true)}
 `;
   const ob=$("#obl");if(ob)ob.onchange=()=>{if(ob.value){ui.locMsg="";ui.pres=null;LIVE=null;setLoc({obl:ob.value})}catalog()};
   const pf=$("#pform");if(pf)pf.onsubmit=e=>{e.preventDefault();placeSearch(pf.pq.value)};
