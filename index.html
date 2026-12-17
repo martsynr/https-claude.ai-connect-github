@@ -163,6 +163,10 @@ textarea{height:80px;padding:10px 12px}
 .umap{cursor:pointer}
 .umap .brd path{fill:none;stroke:light-dark(#ffffffb0,#0f1a11b0)}
 .umap.heat circle{stroke-width:1}
+.umap circle.yp{fill:#fff;stroke:#0b3b29;stroke-width:1.6}.umap circle.yp:not(.fm){fill:#0b3b29;stroke:#fff}.umap:not(.heat) circle.yp{stroke:#fff}
+.umap circle.yp.sel{stroke:var(--corn);stroke-width:3}
+.ygrad{margin:4px 0 6px}.ygrad i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,rgb(217,38,28),rgb(240,140,30) 25%,rgb(242,194,0) 50%,rgb(150,196,40) 75%,rgb(11,59,41))}
+.ygrad span{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}.ygrad b{font-weight:500}
 .sq0{--c:light-dark(#86c06e,#3d7f40)}.sq1{--c:light-dark(#5fa651,#55a052)}.sq2{--c:light-dark(#3f8a3c,#79bb66)}.sq3{--c:light-dark(#2a6e2f,#a3d38c)}.sq4{--c:light-dark(#185224,#cdeab8)}
 .dv0{--c:light-dark(#c4302b,#ec8f86)}.dv1{--c:light-dark(#ec8f86,#9a3b35)}.dv2{--c:light-dark(#a3a39c,#6b6b66)}.dv3{--c:light-dark(#84b9f3,#2c5f9e)}.dv4{--c:light-dark(#1b64be,#84b9f3)}
 .umap circle[class*=sq],.umap circle[class*=dv]{fill:var(--c)}
@@ -474,6 +478,13 @@ for(let i=H.length-1;i>=0;i--)if(!H[i].site)H.splice(i,1);
  for(const h of H)for(const x of h.site.f)if(x[1])(m[x[0]]=m[x[0]]||new Set).add(x[1]);
  for(const [k,v] of Object.entries(m))if(v.size===1&&!PO[k])PO[k]=[...v][0];
  for(const h of H)for(const x of h.site.f)if(!x[1]&&PO[x[0]])x[1]=PO[x[0]];}
+// Координати господарств (населені пункти з mais-seeds.com)
+const FLL={"Березовичі":[50.797,24.579],"Бершадь":[48.364,29.515],"Бобровиця":[50.746,31.382],"Бучач":[49.062,25.395],"Білики":[49.251,34.271],"Васютинці":[49.45,32.464],"Верхньодніпровськ":[48.656,34.326],"Дніпро":[48.467,35.041],"Жнятино":[48.354,22.594],"Звенигородка":[49.078,30.961],"Зимне":[50.801,24.332],"Знам'янка":[48.721,32.658],"Катеринопіль":[48.946,30.972],"Кобеляки":[49.149,34.202],"Кропивницький":[48.508,32.266],"Крупець":[50.158,25.309],"Локачі":[50.739,24.649],"Любар":[49.923,27.751],"Мена":[51.522,32.214],"Миколаїв":[46.976,31.993],"Миронівка":[49.66,30.982],"Млинок":[48.869,33.66],"Обухів":[50.116,30.633],"Олександрія":[48.675,33.118],"Подільськ":[47.75,29.531],"Радомишль":[50.496,29.23],"Рожнятівка":[48.568,28.354],"Сквира":[49.734,29.664],"Славгород":[48.1,35.517],"Слобода Шаргородська":[48.734,28.068],"Солоне":[48.209,34.876],"Теребовля":[49.3,25.689],"Успенка":[48.929,33.653],"Чортків":[49.017,25.798],"Голубівка":[48.7,35.3]};
+// Господарства як точки на карті: населений пункт + рік → урожай гібридів
+const FARMS=(()=>{const m=new Map();for(const h of H)for(const [pl,o,yr,y] of h.site.f){if(!o||!yr)continue;const k=pl.replace("’","'")+"|"+o+"|"+yr;
+  let d=m.get(k);if(!d){d={p:pl.replace("’","'"),o,yr,r:{},farm:1};m.set(k,d)}const sh=h.name.replace(/^ДМС?\s+/,"");if(!d.r[sh]||d.r[sh][0]<y)d.r[sh]=[y,null]}
+  for(const d of m.values()){const v=Object.values(d.r).map(x=>x[0]);d.n=v.length;d.avg=Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10}
+  return [...m.values()]})();
 const byId=id=>H.find(h=>h.id===id);
 const tagHTML=h=>h.tag?`<span class="tag ${h.extra?"x":h.tag.startsWith("Нов")?"n":""}">${esc(h.tag)}</span>`:"";
 
@@ -1080,10 +1091,10 @@ function demo(){
   const agg={};for(const d of list)if(d.n>=3)for(const [k,[y]] of Object.entries(d.r)){(agg[k]=agg[k]||[]).push(y/d.avg*100)}
   const top=Object.entries(agg).filter(([,a])=>a.length>=3).map(([k,a])=>[k,a.reduce((s,v)=>s+v,0)/a.length,a.length]).sort((a,b)=>b[1]-a[1]);
   app.innerHTML=`${seg("demo",[["catalog","Гібриди"],["demo","Врожай"]])}
-  <div class="chips" role="group" aria-label="Рік">${[["all","Усі роки"],["2026","2026"],["2025","2025"],["2024","2024"],["2023","2023"]].map(([k,n])=>`<button class="chip" data-dyr="${k}" aria-pressed="${String(ui.dyr)===k}">${n}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Рік">${[["all","Усі"],["2026","2026"],["2025","2025"],["2024","2024"],["2023","2023"]].map(([k,n])=>`<button class="chip sm" data-dyr="${k}" aria-pressed="${String(ui.dyr)===k}">${n}</button>`).join("")}</div>
   <div class="bar"><select class="search" id="dob" aria-label="Область"><option value="all">Усі області</option>${obls.map(o=>`<option ${o===ui.dob?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
-  ${list.length?`${mapBlock(list)}
-  <h4>Полігони (${list.length})</h4>
+  ${mapBlock(list,FARMS.filter(d=>(ui.dyr==="all"||d.yr===+ui.dyr)&&(ui.dob==="all"||d.o===ui.dob)))}
+  ${list.length?`<h4>Полігони (${list.length})</h4>
   <div class="list">${(ui.dAllP?list:list.slice(0,6)).map(d=>`<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}</span></span>
    <span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
   ${list.length>6?`<button class="btn alt" data-dall="P" style="width:100%;margin-top:8px">${ui.dAllP?"Згорнути":"Показати всі полігони ("+list.length+")"}</button>`:""}
@@ -1110,7 +1121,7 @@ function farmBlock(){
 
 // ---------- Карта врожайності полігонів ----------
 function plotXY(d){
-  let c=PLL[d.p],ap=c&&c[2];
+  let c=PLL[d.p]||FLL[d.p],ap=c&&c[2];
   if(!c){const o=oblBy(d.o);if(!o)return null;c=[o[1],o[2]];ap=1}
   return {x:(c[1]-UAMAP.lon0)*UAMAP.k*UAMAP.s,y:(UAMAP.lat1-c[0])*UAMAP.s,ap};
 }
@@ -1118,61 +1129,62 @@ function plotXY(d){
 // Теплова карта: зважування за відстанню (IDW) між полігонами, смуги в кольорах легенди
 let HEAT=null;
 function drawHeat(){
-  const img=document.getElementById("heatimg");if(!HEAT||!img)return;
-  const svg=img.ownerSVGElement,vb=svg.viewBox.baseVal,cols=[...document.querySelectorAll(".mleg i")].map(i=>getComputedStyle(i).backgroundColor.match(/\d+/g).map(Number));
-  const W=200,H=Math.round(W*vb.height/vb.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const img=document.getElementById("heatimg");if(!HEAT||!img||!HEAT.pts.length)return;
+  const svg=img.ownerSVGElement,vb=svg.viewBox.baseVal;
+  const W=220,H=Math.round(W*vb.height/vb.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;
   const cx=cv.getContext("2d"),im=cx.createImageData(W,H),P=HEAT.pts,KM=3.08; // 1 од. карти ≈ 3 км
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
     const x=vb.x+(i+.5)/W*vb.width,y=vb.y+(j+.5)/H*vb.height;let sw=0,sv=0,dmin=1e9;
-    for(const q of P){const d2=(q.x-x)**2+(q.y-y)**2;if(d2<dmin)dmin=d2;const w=1/(d2+4);sw+=w;sv+=w*q.v}
-    const dk=Math.sqrt(dmin)*KM;if(dk>100)continue;
-    const v=sv/sw;let k=0;while(k<4&&v>=HEAT.bins[k])k++;
-    const o=(j*W+i)*4,c=cols[k];im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=Math.round(235*Math.min(1,(100-dk)/40));
+    for(const q of P){const d2=(q.x-x)**2+(q.y-y)**2;if(d2<dmin)dmin=d2;const w=1/(d2+9)**1.2;sw+=w;sv+=w*q.v}
+    const dk=Math.sqrt(dmin)*KM;if(dk>110)continue;
+    const c=ycol(sv/sw),o=(j*W+i)*4;im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=Math.round(235*Math.min(1,(110-dk)/45));
   }
   cx.putImageData(im,0,0);img.setAttribute("href",cv.toDataURL());
 }
-function mapBlock(list){
-  const cnt={};for(const d of list)for(const k in d.r)cnt[k]=(cnt[k]||0)+1;
+// Колір урожаю: червоний 3 т/га → жовтий 8 → темно-зелений 13 (як на mais-seeds.com)
+const YST=[[3,[217,38,28]],[5.5,[240,140,30]],[8,[242,194,0]],[10.5,[150,196,40]],[13,[11,59,41]]];
+function ycol(v){if(v<=YST[0][0])return YST[0][1];for(let k=1;k<YST.length;k++)if(v<=YST[k][0]){const [a,ca]=YST[k-1],[b,cb]=YST[k],t=(v-a)/(b-a);return ca.map((c,i)=>Math.round(c+(cb[i]-c)*t))}return YST[YST.length-1][1]}
+function mapBlock(list,farms){
+  const all=[...list.map(d=>({d,i:"d"+DEMO.indexOf(d)})),...(farms||[]).map(d=>({d,i:"f"+FARMS.indexOf(d)}))];
+  if(!all.length)return "";
+  const cnt={};for(const {d} of all)for(const k in d.r)cnt[k]=(cnt[k]||0)+1;
   const hys=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  const hy=ui.mh&&cnt[ui.mh]?ui.mh:(hys[0]||Object.entries(cnt)[0]||[""])[0],rel=false;
-  const bins=rel?[-10,-3,3,10]:[4,6,8,10];
-  const val=d=>{if(!hy)return d.avg;const v=d.r[hy];if(!v||!v[0])return null;if(rel)return d.n>=3?(v[0]/d.avg-1)*100:null;return v[0]};
-  const cls=v=>{let i=0;while(i<4&&v>=bins[i])i++;return i};
-  const pts=list.map(d=>({d,i:DEMO.indexOf(d),v:val(d),p:plotXY(d)})).filter(q=>q.v!=null&&q.p);
-  // точки в одному селі розводимо по колу, щоб не перекривались
+  const hy=ui.mh&&cnt[ui.mh]?ui.mh:"";
+  const val=d=>{if(!hy)return d.avg;const v=d.r[hy];return v&&v[0]?v[0]:null};
+  let pts=all.map(q=>({...q,v:val(q.d),p:plotXY(q.d)})).filter(q=>q.v!=null&&q.p);
+  // «Усі роки»: одна точка на населений пункт — середнє за роки
+  if(ui.dyr==="all"){const m=new Map();for(const q of pts){const k=q.d.p+"|"+q.d.o+"|"+(q.d.farm?1:0);const g=m.get(k);if(g){g.vs.push(q.v);g.ys.push(q.d.yr);if(q.d.yr>g.d.yr){g.d=q.d;g.i=q.i}}else m.set(k,{...q,vs:[q.v],ys:[q.d.yr]})}
+    pts=[...m.values()].map(q=>({...q,v:Math.round(q.vs.reduce((a,b)=>a+b,0)/q.vs.length*10)/10,ys:[...new Set(q.ys)].sort()}))}
   const grp=[];for(const q of pts){const g=grp.find(g=>Math.hypot(g[0].p.x-q.p.x,g[0].p.y-q.p.y)<5);g?g.push(q):grp.push([q])}
-  for(const g of grp)if(g.length>1)g.forEach((q,k)=>{const a=k/g.length*2*Math.PI-Math.PI/2;q.x=g[0].p.x+6*Math.cos(a);q.y=g[0].p.y+6*Math.sin(a)});
+  for(const g of grp)if(g.length>1)g.forEach((q,k)=>{const a=k/g.length*2*Math.PI-Math.PI/2,r=Math.min(14,4+g.length*.7);q.x=g[0].p.x+r*Math.cos(a);q.y=g[0].p.y+r*Math.sin(a)});
   for(const q of pts){if(q.x==null){q.x=q.p.x;q.y=q.p.y}}
-  const pct=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(0)+"%";
-  // при виборі області — наближення до її полігонів
   let vb=[0,0,UAMAP.w,UAMAP.h];
   if(ui.dob!=="all"&&pts.length){const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y),R=UAMAP.w/UAMAP.h;
     let x0=Math.min(...xs)-25,x1=Math.max(...xs)+25,y0=Math.min(...ys)-25,y1=Math.max(...ys)+25,w=Math.max(x1-x0,110),h=Math.max(y1-y0,w/R);w=Math.max(w,h*R);
     const cx=(x0+x1)/2,cy=(y0+y1)/2;vb=[cx-w/2,cy-h/2,w,h]}
-  const rr=(5*Math.max(.55,vb[2]/UAMAP.w)*(ui.mv==="heat"?.6:1)).toFixed(2);
-  const fmt=v=>rel?(v>=0?"+":"−")+Math.abs(v).toFixed(0)+"%":v.toFixed(1)+" т/га";
-  const LBL=rel?["≤ −10%","−10…−3%","±3%","+3…+10%","≥ +10%"]:["до 4","4–6","6–8","8–10","10+ т/га"];
-  const sel=pts.find(q=>q.i===ui.msel);
-  const what=!hy?"Середній урожай гібридів на полігоні":rel?`${esc(hy)}: відхилення від середнього на полігоні`:`Урожай ${esc(hy)}, т/га`;
-  const heat=ui.mv==="heat";
-  HEAT=heat?{pts:pts.map(q=>({x:q.p.x,y:q.p.y,v:q.v})),bins,vb:null}:null;
+  const heat=ui.mv!=="dots",rr=(4.6*Math.max(.55,vb[2]/UAMAP.w)).toFixed(2);
+  HEAT=heat?{pts:pts.map(q=>({x:q.p.x,y:q.p.y,v:q.v}))}:null;
+  const sel=pts.find(q=>q.i===ui.msel),nD=pts.filter(q=>!q.d.farm).length,nF=pts.length-nD;
+  const what=hy?`Урожай ${esc(hy)}, т/га`:"Середній урожай гібридів, т/га";
+  const yrs=[...new Set(pts.flatMap(q=>q.ys||[q.d.yr]))].sort();
   let info="";
-  if(sel){const d=sel.d,b=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0])[0];
-    info=`<div class="minfo"><span><b>${esc(d.p)}</b> · ${d.yr} · ${esc(d.o)} обл.${sel.p.ap?" (≈ на карті)":""}<br>${hy?`${esc(hy)}: <b>${d.r[hy][0]} т/га</b>${d.r[hy][1]?` · волога ${d.r[hy][1]}%`:""}`:""} · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}</span>
-      <button class="btn alt sm" data-site="${sel.i}">Полігон →</button></div>`}
+  if(sel){const d=sel.d,top=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0]).slice(0,3);
+    const dc=v=>String(v).replace(".",",");
+    info=`<div class="minfo"><span><b>${esc(d.p)}</b> · ${esc(d.o)} обл.${sel.ys&&sel.ys.length>1?`<br>${sel.ys[0]}–${sel.ys[sel.ys.length-1]}, середнє <b>${dc(sel.v)} т/га</b> · нижче — ${d.yr}:`:` · ${d.yr}`}${sel.p.ap?" (≈ на карті)":""}<br><small>${d.farm?"господарство, дані mais-seeds.com":"демо-полігон"}</small><br>${hy?`${esc(hy)}: <b>${dc(d.r[hy][0])} т/га</b>${d.r[hy][1]?` · волога ${d.r[hy][1]}%`:""}`:`середнє <b>${dc(d.avg)} т/га</b>`} · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}${!hy&&top.length?`<br>${top.map(([k,v])=>`${esc(k)} ${dc(v[0])}`).join(" · ")}`:""}</span>
+      ${d.farm?"":`<button class="btn alt sm" data-site="${sel.i.slice(1)}">Полігон →</button>`}</div>`}
   return `<div class="card site" style="cursor:default"><h3>Карта врожайності</h3>
-    <div class="bar" style="margin:8px 0 0"><select class="search" id="mh" aria-label="Гібрид на карті">${hys.map(([k,n])=>`<option value="${esc(k)}" ${k===hy?"selected":""}>${esc(k)} (${n})</option>`).join("")}</select></div>
-    <span class="sub" style="display:block;margin-top:6px">${what} · ${pts.length} ${pts.length===1?"полігон":pts.length<5&&pts.length>0?"полігони":"полігонів"}</span>
-    <div class="chips" role="group" aria-label="Вигляд карти" style="margin-top:8px"><button class="chip sm" data-mv="dots" aria-pressed="${!heat}">Точки</button><button class="chip sm" data-mv="heat" aria-pressed="${heat}">Теплова карта</button></div>
-    <svg class="umap${heat?" heat":""}" data-umap viewBox="${vb.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="Карта України з полігонами: ${esc(what)}">
+    <div class="bar" style="margin:8px 0 0"><select class="search" id="mh" aria-label="Гібрид на карті"><option value="" ${hy?"":"selected"}>Усі гібриди — середнє</option>${hys.map(([k,n])=>`<option value="${esc(k)}" ${k===hy?"selected":""}>${esc(k)} (${n})</option>`).join("")}</select></div>
+    <span class="sub" style="display:block;margin-top:6px">${what} · ${nD?`${nD} ${plural(nD,"полігон","полігони","полігонів")}`:""}${nD&&nF?" і ":""}${nF?`${nF} ${plural(nF,"господарство","господарства","господарств")}`:""}</span>
+    <div class="chips" role="group" aria-label="Вигляд карти" style="margin-top:8px"><button class="chip sm" data-mv="heat" aria-pressed="${heat}">Теплова карта</button><button class="chip sm" data-mv="dots" aria-pressed="${!heat}">Лише точки</button></div>
+    <svg class="umap${heat?" heat":""}" data-umap viewBox="${vb.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="Карта України: ${esc(what)}">
       ${heat?`<defs><clipPath id="uaclip">${UAMAP.p.map(([,d])=>`<path d="${d}"/>`).join("")}</clipPath></defs>`:""}
       ${UAMAP.p.map(([n,d])=>`<path d="${d}" class="${n===ui.dob?"on":""}"><title>${esc(n)}</title></path>`).join("")}
       ${heat?`<image id="heatimg" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" preserveAspectRatio="none" clip-path="url(#uaclip)"/><g class="brd">${UAMAP.p.map(([,d])=>`<path d="${d}"/>`).join("")}</g>`:""}
-      ${pts.sort((a,b)=>(a.i===ui.msel)-(b.i===ui.msel)).map(q=>`<circle data-mdot="${q.i}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${rr}" class="${rel?"dv":"sq"}${cls(q.v)}${q.i===ui.msel?" sel":""}"><title>${esc(q.d.p)}, ${q.d.yr}: ${fmt(q.v)}</title></circle>`).join("")}
+      ${pts.sort((a,b)=>(a.i===ui.msel)-(b.i===ui.msel)).map(q=>{const c=ycol(q.v);return `<circle data-mdot="${q.i}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${rr}" class="yp${q.d.farm?" fm":""}${q.i===ui.msel?" sel":""}" style="${heat?"":`fill:rgb(${c})`}"><title>${esc(q.d.p)}, ${q.ys&&q.ys.length>1?q.ys[0]+"–"+q.ys[q.ys.length-1]:q.d.yr}: ${String(q.v).replace(".",",")} т/га</title></circle>`}).join("")}
     </svg>
-    <div class="mleg">${LBL.map((l,k)=>`<span><i class="${rel?"dv":"sq"}${k}"></i>${l}</span>`).join("")}</div>
-    ${heat?`<p class="note" style="margin:0 0 8px">Між полігонами — оцінка за найближчими результатами (інтерполяція), а не вимір. Зафарбовано лише в межах ~100 км від полігонів.</p>`:""}
-    ${info||`<span class="sub">Торкніться точки, щоб побачити деталі.</span>`}
+    <div class="ygrad"><i></i><span><b>3 т/га</b><b>8 т/га</b><b>13 т/га</b></span></div>
+    <p class="note" style="margin:0 0 8px">${heat?`Колір — тренд між точками випробувань (${yrs.length>1?yrs[0]+"–"+yrs[yrs.length-1]+" рр., середнє":yrs[0]+" р."}); сірим — зони без даних (далі ~100 км від точок).`:"Колір точки — урожай."} Білі точки — господарства, з темною серединою — демо-полігони.</p>
+    ${info||`<span class="sub">Торкніться точки, щоб побачити урожайність.</span>`}
   </div>`;
 }
 
@@ -2176,7 +2188,7 @@ app.addEventListener("click",e=>{
   else if(b=g("data-dyr")){ui.dyr=b.dataset.dyr;ui.msel=null;demo()}
   else if(b=g("data-umap")){ // найближча точка до місця дотику — щоб у щільних місцях влучати легко
     const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(b.getScreenCTM().inverse());let best=null,bd=14;
-    for(const c of b.querySelectorAll("[data-mdot]")){const dd=Math.hypot(c.cx.baseVal.value-pt.x,c.cy.baseVal.value-pt.y)/c.r.baseVal.value*5;if(dd<bd){bd=dd;best=+c.dataset.mdot}}
+    for(const c of b.querySelectorAll("[data-mdot]")){const dd=Math.hypot(c.cx.baseVal.value-pt.x,c.cy.baseVal.value-pt.y)/c.r.baseVal.value*5;if(dd<bd){bd=dd;best=c.dataset.mdot}}
     if(best!=null){ui.msel=ui.msel===best?null:best;demo()}}
   else if(b=g("data-mm")){ui.mm=b.dataset.mm;demo()}
   else if(b=g("data-mv")){ui.mv=b.dataset.mv;demo()}
