@@ -1793,7 +1793,7 @@ function wrBlock(){
     <p class="note">NASA POWER (MERRA-2) — модель, яка враховує супутникові й станційні спостереження, квадрат ~50 км навколо: ${esc(c.lbl)}; перерахунок у продуктивну вологу — за ґрунтом ${c.tex?esc(c.tex)+" ":""}(SoilGrids). Схили, пониження і попередник не враховано — точніше покаже відбір проб буром.</p>
     <button class="lnk" type="button" data-wrrun>Оновити</button></div>`;
 }
-const NUTR={N:28,P:12,K:30,Mg:6,S:3},WPT=500;
+const NUTR={N:13,P:6,K:5,Mg:2,S:1},WPT=500;
 const NUI={N:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-.5 9-5.5 14-13.5 14"/><path d="M5 19l7-7"/></svg>`,P:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M12 11c-3 0-5 2-6 5M12 11c3 0 5 2 6 5M12 11v9M9 15l-2 4M15 15l2 4"/></svg>`,K:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"/><path d="M12 8c0-3 1.5-5 4-5 0 3-1.5 5-4 5zM12 13c0-3-1.5-5-4-5 0 3 1.5 5 4 5z"/><path d="M9 21h6"/></svg>`,Mg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>`,S:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l6.5 6.5L12 21 5.5 9.5z"/><path d="M5.5 9.5h13M9.5 9.5L12 21l2.5-11.5L12 3 9.5 9.5"/></svg>`,T:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V8.5h10v8M13 11h4l3 3v2.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>`};
 const nuT=(k,el,v,u,nm)=>`<div class="nu n${k}"><span class="nuh"><i>${NUI[k]}</i><em>${el}</em></span><b>${v}</b>${u}<small>${nm}</small></div>`;
 
@@ -1828,11 +1828,11 @@ function calc(el){
     <div id="cwb"></div>
     <div id="chist"></div>
     <p class="hint" id="ceh"></p>
-    <h4 class="cxs">Винос елементів живлення</h4>
+    <h4 class="cxs">Винос елементів живлення з зерном</h4>
     <div class="res3" id="cr2"></div>
     <h4 class="cxs">Потреба у волозі</h4>
     <div class="res3" id="cr4"></div>
-    <p class="hint">Винос на 1 т зерна з відповідною кількістю стебел і листя: N ${NUTR.N} кг, P₂O₅ ${NUTR.P} кг, K₂O ${NUTR.K} кг, MgO ${NUTR.Mg} кг, S ${NUTR.S} кг (середні довідкові значення; залежать від гібрида і ґрунту). Норму добрив розраховують з урахуванням запасу елементів у ґрунті за агрохімічним аналізом. Сумарне водоспоживання — ~${WPT} м³ на 1 т зерна (1 мм = 10 м³/га); запас продуктивної вологи в метровому шарі навесні зазвичай 100–200 мм.</p>`)}
+    <p class="hint">Рахуємо винос лише з зерном — стебла і листя залишаються на полі й повертають основну частину елементів, зокрема 80–90 % калію. На 1 т зерна: N ${NUTR.N} кг, P₂O₅ ${NUTR.P} кг, K₂O ${NUTR.K} кг, MgO ${NUTR.Mg} кг, S ${NUTR.S} кг (середні довідкові значення; залежать від гібрида і ґрунту). Якщо солому вивозите — повний винос приблизно N 25, P₂O₅ 11, K₂O 25 кг на 1 т зерна. Норму добрив розраховують з урахуванням запасу елементів у ґрунті за агрохімічним аналізом. Сумарне водоспоживання — ~${WPT} м³ на 1 т зерна (1 мм = 10 м³/га); запас продуктивної вологи в метровому шарі навесні зазвичай 100–200 мм.</p>`)}
   ${px("w",CXI.drop,"Перерахунок вологи",`
     ${inp("dm","Маса зерна при збиранні","т або т/га")}
     <div class="g2">${inp("w1","Вологість фактична","%")}${inp("w2","Вологість базова","%")}</div>
