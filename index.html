@@ -335,6 +335,7 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .nu .nuh em{font:800 22px/1 Montserrat,sans-serif;font-style:normal;color:var(--nc);white-space:nowrap}
 .nu.nN{--nc:light-dark(#2f7d4f,#8fd27a)}.nu.nP{--nc:light-dark(#c0412a,#ff9a84)}.nu.nK{--nc:light-dark(#b07d00,#f2c200)}.nu.nMg{--nc:light-dark(#6f8a00,#c4d40f)}.nu.nS{--nc:light-dark(#9a6a00,#e8b84a)}.nu.nT{--nc:light-dark(#0b3b29,#cfe0c6)}
 .res3>.w{grid-column:1/-1;background:var(--deep);color:#cfe0c6}.res3>.w b{color:#fff}
+.res3>.nb b{font-size:15px;line-height:1.35}
 .res3>.w:last-child{background:var(--panel);color:var(--mut)}.res3>.w:last-child b{color:var(--ink)}
 .res3 .pos b{color:light-dark(#14513a,#9fd88d)}.res3 .neg b{color:var(--red)}.res3>.w.pos b{color:var(--lime)}.res3>.w.neg b{color:#ff9a84}
 .kbh{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:128px;padding:16px;border:0;border-radius:18px;background:var(--deep);color:#fff;text-align:left;cursor:pointer;font:inherit}
@@ -1793,7 +1794,22 @@ function wrBlock(){
     <p class="note">NASA POWER (MERRA-2) — модель, яка враховує супутникові й станційні спостереження, квадрат ~50 км навколо: ${esc(c.lbl)}; перерахунок у продуктивну вологу — за ґрунтом ${c.tex?esc(c.tex)+" ":""}(SoilGrids). Схили, пониження і попередник не враховано — точніше покаже відбір проб буром.</p>
     <button class="lnk" type="button" data-wrrun>Оновити</button></div>`;
 }
-const NUTR={N:13,P:6,K:5,Mg:2,S:1},WPT=500;
+// Балансовий метод. Довідкові коефіцієнти — уточнити з агрономами.
+// NUTR — повний винос (зерно + стебла і листя) на 1 т зерна; NGR — винос лише з зерном.
+const NUTR={N:25,P:11,K:25,Mg:6,S:3},NGR={N:13,P:6,K:5},WPT=500;
+// Попередники: cr — азот, який лишає попередник, кг/га; rs — т решток на 1 т урожаю; im — кг N на розкладання 1 т решток; y — типовий урожай.
+const PREC=[["wht","Колосові (пшениця, ячмінь)",0,1.1,7,5],["corn","Кукурудза на зерно",0,1,5,8],["sun","Соняшник",0,0,0,2.8],["soy","Соя",35,0,0,2.8],["pea","Горох",40,0,0,3],["rap","Ріпак",10,0,0,3],["bet","Цукровий буряк",0,0,0,50],["alf","Багаторічні бобові трави",80,0,0,0],["fal","Чорний пар",30,0,0,0]];
+const NKV=.7,NMIN0=70,NHUM=20;
+// Забезпеченість ґрунту P₂O₅/K₂O → множник до виносу з зерном (метод компенсації виносу).
+const SCL=[["Не знаю (як середня)",1],["Низька",1.5],["Середня",1],["Підвищена",.7],["Висока",.5],["Дуже висока",0]];
+function nutBal(c,y){
+  const n=k=>parseFloat(String(c[k]??"").replace(",","."));
+  const pr=PREC.find(x=>x[0]===c.prc)||PREC[0],yp=n("ypr")>0?n("ypr"):pr[5],left=c.prr!=="0";
+  const im=left?Math.round(pr[3]*yp*pr[4]):0,nm=n("nmin")>=0?n("nmin"):NMIN0,hm=n("hum")>0?n("hum"):3.5,mi=Math.round(hm*NHUM);
+  const need=y*NUTR.N,def=Math.max(0,need-nm-mi-pr[2]+im),N=def/NKV;
+  const pm=(SCL[+c.pcl]||SCL[0])[1],km=(SCL[+c.kcl]||SCL[0])[1];
+  return {need,nm,mi,cr:pr[2],im,def,N,P:y*NGR.P*pm,K:y*NGR.K*km,pr,nmx:!(n("nmin")>=0)};
+}
 const NUI={N:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-.5 9-5.5 14-13.5 14"/><path d="M5 19l7-7"/></svg>`,P:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M12 11c-3 0-5 2-6 5M12 11c3 0 5 2 6 5M12 11v9M9 15l-2 4M15 15l2 4"/></svg>`,K:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"/><path d="M12 8c0-3 1.5-5 4-5 0 3-1.5 5-4 5zM12 13c0-3-1.5-5-4-5 0 3 1.5 5 4 5z"/><path d="M9 21h6"/></svg>`,Mg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>`,S:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l6.5 6.5L12 21 5.5 9.5z"/><path d="M5.5 9.5h13M9.5 9.5L12 21l2.5-11.5L12 3 9.5 9.5"/></svg>`,T:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V8.5h10v8M13 11h4l3 3v2.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>`};
 const nuT=(k,el,v,u,nm)=>`<div class="nu n${k}"><span class="nuh"><i>${NUI[k]}</i><em>${el}</em></span><b>${v}</b>${u}<small>${nm}</small></div>`;
 
@@ -1808,6 +1824,7 @@ function calc(el){
   if(!CALC.h||!byId(CALC.h)){const r=hs.find(h=>short(h.name)==="Юніті")||hs[0];CALC={h:r.id,z:ui.zone,ins:16,area:100,gp:8000,oc:22000,...calcDefaults(r,ui.zone)}}
   if(CALC.w1==null)Object.assign(CALC,{dm:10,w1:22,w2:14});
   if(CALC.wr==null)CALC.wr=150;
+  if(CALC.prc==null)Object.assign(CALC,{prc:"wht",ypr:5,prr:"1",nmin:"",hum:3.5,pcl:0,kcl:0});
   const c=CALC,h=byId(c.h),op=ui.cx||(ui.cx={});
   const inp=(k,l,u,x="")=>`<label>${l}${u?", "+u:""}<input name="${k}" inputmode="decimal" value="${esc(String(c[k]??""))}" ${x}></label>`;
   const px=(k,ico,t,body)=>`<section class="card cx${op[k]?" on":""}"><button type="button" class="cxh" data-cx="${k}" aria-expanded="${!!op[k]}"><span class="hs">${ico}</span><span class="cxt"><b>${t}</b><span class="sub" id="cs_${k}"></span></span><span class="chev" aria-hidden="true">›</span></button><div class="cxb">${body}</div></section>`;
@@ -1828,11 +1845,18 @@ function calc(el){
     <div id="cwb"></div>
     <div id="chist"></div>
     <p class="hint" id="ceh"></p>
-    <h4 class="cxs">Винос елементів живлення з зерном</h4>
+    <h4 class="cxs">Потреба на врожай — повний винос</h4>
     <div class="res3" id="cr2"></div>
+    <h4 class="cxs">Попередник і ґрунт</h4>
+    <label>Попередник<select name="prc">${PREC.map(x=>`<option value="${x[0]}" ${x[0]===c.prc?"selected":""}>${x[1]}</option>`).join("")}</select></label>
+    <div class="g2">${inp("ypr","Його врожай","т/га")}<label>Рештки попередника<select name="prr"><option value="1" ${c.prr!=="0"?"selected":""}>У полі</option><option value="0" ${c.prr==="0"?"selected":""}>Вивезені</option></select></label></div>
+    <div class="g2">${inp("nmin","Nmin навесні","кг/га",'placeholder="не знаю"')}${inp("hum","Гумус","%")}</div>
+    <div class="g2"><label>Забезпеченість P₂O₅<select name="pcl">${SCL.map((x,i)=>`<option value="${i}" ${+c.pcl===i?"selected":""}>${x[0]}</option>`).join("")}</select></label><label>Забезпеченість K₂O<select name="kcl">${SCL.map((x,i)=>`<option value="${i}" ${+c.kcl===i?"selected":""}>${x[0]}</option>`).join("")}</select></label></div>
+    <h4 class="cxs">Рекомендовано внести, кг д. р./га</h4>
+    <div class="res3" id="cr5"></div>
     <h4 class="cxs">Потреба у волозі</h4>
     <div class="res3" id="cr4"></div>
-    <p class="hint">Рахуємо винос лише з зерном — стебла і листя залишаються на полі й повертають основну частину елементів, зокрема 80–90 % калію. На 1 т зерна: N ${NUTR.N} кг, P₂O₅ ${NUTR.P} кг, K₂O ${NUTR.K} кг, MgO ${NUTR.Mg} кг, S ${NUTR.S} кг (середні довідкові значення; залежать від гібрида і ґрунту). Якщо солому вивозите — повний винос приблизно N 25, P₂O₅ 11, K₂O 25 кг на 1 т зерна. Норму добрив розраховують з урахуванням запасу елементів у ґрунті за агрохімічним аналізом. Сумарне водоспоживання — ~${WPT} м³ на 1 т зерна (1 мм = 10 м³/га); запас продуктивної вологи в метровому шарі навесні зазвичай 100–200 мм.</p>`)}
+    <p class="hint"><b>Як рахуємо (балансовий метод).</b> Потреба — повний винос на 1 т зерна разом зі стеблами і листям: N ${NUTR.N}, P₂O₅ ${NUTR.P}, K₂O ${NUTR.K}, MgO ${NUTR.Mg}, S ${NUTR.S} кг. <b>Азот:</b> з потреби віднімаємо мінеральний азот ґрунту навесні (Nmin; якщо не знаєте — ${NMIN0} кг/га), азот, що звільниться з гумусу за сезон (~${NHUM} кг/га на кожен 1% гумусу), і азот бобового попередника чи пару; додаємо азот, який заберуть мікроорганізми на розкладання решток попередника (кукурудза — ~5 кг, колосові — ~7 кг на 1 т решток). Нестачу ділимо на коефіцієнт використання азоту добрив ${String(NKV).replace(".",",")}. <b>Фосфор і калій</b> — компенсуємо винос із зерном (на 1 т: P₂O₅ ${NGR.P}, K₂O ${NGR.K} кг; решта повертається зі стеблами) з поправкою на забезпеченість ґрунту за агрохімічним аналізом: низька ×1,5, середня ×1, підвищена ×0,7, висока ×0,5, дуже висока — не вносимо. Розрахунок орієнтовний: остаточну норму погоджуйте з агрономом. Сумарне водоспоживання — ~${WPT} м³ на 1 т зерна (1 мм = 10 м³/га); запас продуктивної вологи в метровому шарі навесні зазвичай 100–200 мм.</p>`)}
   ${px("w",CXI.drop,"Перерахунок вологи",`
     ${inp("dm","Маса зерна при збиранні","т або т/га")}
     <div class="g2">${inp("w1","Вологість фактична","%")}${inp("w2","Вологість базова","%")}</div>
@@ -1840,7 +1864,7 @@ function calc(el){
     <p class="hint">Формула Дюваля: усушка X = 100 × (a − b) / (100 − b), де a — фактична вологість, b — базова (для кукурудзи зазвичай 14%). Маса після сушіння = маса × (100 − a) / (100 − b).</p>`)}
   </form>`;
   const F=$("#calc");
-  F.oninput=e=>{const n=e.target.name;if(n==="loc"||n==="lobl"){c[n]=e.target.value;if(n==="loc"&&e.target.value==="new"){c.loc="";ui.calcAddF=1;fieldForm();return}if(n==="loc"&&e.target.value==="gps"){c.loc="";ui.calcGps=1;ui.locMsg="";calc(el);locate();return}calc(el);return}if(n==="lpl"){c.lpl=e.target.value;calcOut();return}if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));calc(el);return}c[n]=e.target.value;calcOut()};
+  F.oninput=e=>{const n=e.target.name;if(n==="loc"||n==="lobl"){c[n]=e.target.value;if(n==="loc"&&e.target.value==="new"){c.loc="";ui.calcAddF=1;fieldForm();return}if(n==="loc"&&e.target.value==="gps"){c.loc="";ui.calcGps=1;ui.locMsg="";calc(el);locate();return}calc(el);return}if(n==="lpl"){c.lpl=e.target.value;calcOut();return}if(n==="prc"){c.prc=e.target.value;const q=PREC.find(x=>x[0]===c.prc);c.ypr=q?q[5]:"";const yi=F.elements.ypr;if(yi)yi.value=c.ypr;calcOut();return}if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));calc(el);return}c[n]=e.target.value;calcOut()};
   F.onclick=e=>{
     if(e.target.closest("[data-cagain]")){const cu=c.cur;if(cu){c.hist=[cu,...(c.hist||[]).filter(x=>!(x.lbl===cu.lbl&&x.y===cu.y))].slice(0,5)}c.loc="";calc(el);const s=$("select[name=loc]");if(s){s.scrollIntoView({block:"center"});s.focus()}return}
     if(e.target.closest("[data-chclr]")){c.hist=[];calcOut();return}
@@ -1859,8 +1883,12 @@ function calcOut(){
     <div class="w"><b>${num("price")?f0(sc)+" ₴":"—"}</b>насіння на 1 га${num("price")?` · ${f0(tot*num("price"))} ₴ на площу`:""}</div>`;
   const wrel=$("#cwr");if(wrel)wrel.innerHTML=wrBlock();
   const lc=calcLoc(),cl=lc&&lc.p&&!LOCKED()?lc:null,y=num("yld"),ar=lc&&lc.ar?lc.ar:num("area"),nu=k=>y*NUTR[k],wn=y*WPT/10,pr=cl?cl.p:0,av=num("wr")+pr,wb=av-wn;
+  const bl=nutBal(c,y),r5=x=>Math.round(x/5)*5;
   $("#cr2").innerHTML=nuT("N","N",f0(nu("N")),"кг/га","азот")+nuT("P","P₂O₅",f0(nu("P")),"кг/га","фосфор")+nuT("K","K₂O",f0(nu("K")),"кг/га","калій")
-    +nuT("Mg","MgO",f0(nu("Mg")),"кг/га","магній")+nuT("S","S",f0(nu("S")),"кг/га","сірка")+nuT("T","N",f1(nu("N")*ar/1000),"т",`азоту на ${f1(ar)} га`);
+    +nuT("Mg","MgO",f0(nu("Mg")),"кг/га","магній")+nuT("S","S",f0(nu("S")),"кг/га","сірка")+nuT("T","1 т",`${NUTR.N}·${NUTR.P}·${NUTR.K}`,"","N·P₂O₅·K₂O, кг на 1 т зерна").replace(/<i>[\s\S]*?<\/i>/,"<i></i>");
+  $("#cr5").innerHTML=nuT("N","N",f0(r5(bl.N)),"кг/га","азот")+nuT("P","P₂O₅",f0(r5(bl.P)),"кг/га","фосфор")+nuT("K","K₂O",f0(r5(bl.K)),"кг/га","калій")
+    +`<div class="w nb"><b>Азот: ${f0(bl.need)} − ${f0(bl.nm)} − ${f0(bl.mi)}${bl.cr?" − "+f0(bl.cr):""}${bl.im?" + "+f0(bl.im):""} = ${f0(bl.def)} кг ÷ ${String(NKV).replace(".",",")}</b>потреба − Nmin ґрунту в шарі 0–60 см${bl.nmx?" (типовий)":""} − з гумусу${bl.cr?" − від попередника":""}${bl.im?" + на розкладання решток":""}; нестача ÷ коефіцієнт використання добрив</div>
+    <div class="w nb"><b>На ${f1(ar)} га: N ${f1(r5(bl.N)*ar/1000)} · P₂O₅ ${f1(r5(bl.P)*ar/1000)} · K₂O ${f1(r5(bl.K)*ar/1000)} т д. р.</b>фізичну масу добрив рахуйте за вмістом діючої речовини (напр., аміачна селітра 34,4% N)</div>`;
   $("#cr4").innerHTML=`<div><b>${f0(wn)}</b>мм за сезон</div><div><b>${f0(wn*10)}</b>м³/га</div><div><b>${cl?f0(pr):"—"}</b>мм опадів IV–IX</div>
 `;
   $("#cwb").innerHTML=LOCKED()?LOCK_WX():cl?`<div class="wbal ${wb<0?"neg":"pos"}"><b>${wb<0?"Дефіцит вологи "+f0(-wb)+" мм":"Вологи вистачає: +"+f0(wb)+" мм"}</b><span>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</span></div>
@@ -1876,7 +1904,7 @@ function calcOut(){
   if(hb)hb.innerHTML=hs.length?`<h4 class="cxs">Попередні розрахунки</h4><ul class="chl">${hs.map(x=>`<li><span><b>${esc(x.lbl)}</b> · ${f1(x.y)} т/га · опади ${f0(x.pr)} мм</span><em class="${x.wb<0?"neg":"pos"}">${x.wb<0?"дефіцит "+f0(-x.wb)+" мм":"+"+f0(x.wb)+" мм"}</em></li>`).join("")}</ul><button class="btn alt sm" type="button" data-chclr>Очистити</button>`:"";
   const st=(k,t)=>{const e=$("#cs_"+k);if(e)e.innerHTML=t};
   st("n",`${esc(short(h.name))} · <b>${f2(units)} п. о./га</b> · ${f0(tot)} п. о. на ${f1(num("area"))} га`);
-  st("e",`${f1(y)} т/га: <b>N ${f0(nu("N"))} · P ${f0(nu("P"))} · K ${f0(nu("K"))}</b> кг/га${cl&&wb<0?` · <b class="neg">дефіцит вологи ${f0(-wb)} мм</b>`:` · вода ${f0(wn)} мм`}`);
+  st("e",`${f1(y)} т/га: внести <b>N ${f0(r5(bl.N))} · P ${f0(r5(bl.P))} · K ${f0(r5(bl.K))}</b> кг/га${cl&&wb<0?` · <b class="neg">дефіцит вологи ${f0(-wb)} мм</b>`:` · вода ${f0(wn)} мм`}`);
   st("w",!okw?"формула Дюваля":a<=bw?`зерно сухе · ${f2(m2)} при ${f1(bw)}%`:`усушка <b>${f2(X)}%</b> · ${f2(m1)} → ${f2(m2)}`);
   const eh=$("#ceh");if(eh)eh.innerHTML=`Площа ${f1(ar)} га — ${lc&&lc.ar?"за полем":"з «Норми висіву»"}.${cl?` Опади — норма за 10 років, ${esc(cl.src)}.`:""}${h.pot?` Потенціал ${esc(short(h.name))} — до ${f1(h.pot)} т/га.`:""}`;
 }
