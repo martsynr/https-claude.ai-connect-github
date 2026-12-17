@@ -1654,16 +1654,12 @@ function home(){
     <a class="htile" href="#catalog"><span class="hi">${HICO.cat}</span><b>Каталог гібридів</b><span>Підбір за ФАО та регіоном</span></a>
     <a class="htile" href="#fields"><span class="hi">${HICO.sat}</span><b>Моє поле</b><span>Супутникові дані і роботи</span></a>
     <a class="htile" href="#useful"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.2v.2h6v-.2c0-.8.3-1.6 1-2.2a6.5 6.5 0 0 0-4-11.6z"/></svg></span><b>Корисні ресурси</b><span>Калькулятори, врожай, календар</span></a>
-    <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Технології вирощування</span></a>
+    <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Календар робіт і технології</span></a>
   </div>
   <div class="hmore">
     ${loyHome()}
     <a class="card row myreg" href="#catalog" data-myreg><span class="hs">${UICO.map}</span><span style="flex:1;min-width:0"><b>Мій регіон</b><span class="sub" style="display:block">${LOC&&LOC.obl?`${esc([LOC.place,LOC.obl+" обл."].filter(Boolean).join(", "))} · ${esc(ZONES[ui.zone])}${rg?` · до ФАО ${rg.fmax||"—"} · ~${rg.yld.toFixed(1).replace(".",",")} т/га за опадами`:""}`:LOCKED()?"Вкажіть місце і підберіть гібриди · кліматичні дані — після реєстрації":"Вкажіть місце: посухи, вологозабезпечення, сонце і гібриди"}</span></span><span class="go" aria-hidden="true">›</span></a>
-  </div>
-  <h3 class="sect">Календар робіт</h3>
-  <div class="card calw">${calWheel()}<p class="note" style="text-align:center;margin:4px 0 0">Проведіть пальцем, щоб прокрутити зернини-місяці</p></div>
-  <div id="cml">${calList()}</div>`;
-  if(ui.calM==null)ui.calM=new Date().getMonth();calBind();
+  </div>`;
 }
 function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 function seg(cur,items){return `<div class="seg" role="group">${items.map(([h,n])=>`<a href="#${h}" ${h===cur?'aria-current="page"':""}>${n}</a>`).join("")}</div>`}
@@ -1812,10 +1808,15 @@ function kb(){
     if(t.ph)rows=t.ph.flatMap(i=>[`<li class="kph"><b>${esc(ph[i].n)}</b><span class="kwh">${esc(ph[i].w)}</span></li>`,...ph[i].it.map(x=>`<li><em class="cat ${x.k}">${esc(x.c)}</em><span>${esc(x.t)}</span></li>`)]);
     const arts=(t.a||[]).map(art).filter(Boolean);
     return `${rows.length?`<p class="kbq">Що і коли робити</p><ul class="kbw">${rows.join("")}</ul>`:""}${arts.length?`<p class="kbq">Статті</p>${arts.map(x=>`<button type="button" class="kbl" data-kbid="${x.id}"><span>${esc(x.t.replace(/^\d\.\s*/,"").replace(/\u00a0/g," "))}</span><span aria-hidden="true">›</span></button>`).join("")}`:""}`};
-  app.innerHTML=`<button class="card kbh" data-kbid="cal"><span class="hi">${HICO.kb}</span><b>Календар робіт за фазами</b><span>Що робити від підготовки поля до збирання</span></button>
+  if(ui.calM==null)ui.calM=new Date().getMonth();
+  app.innerHTML=`<h3 class="sect" style="margin-top:4px">Календар робіт</h3>
+  <div class="card calw">${calWheel()}<p class="note" style="text-align:center;margin:4px 0 0">Проведіть пальцем, щоб прокрутити зернини-місяці</p></div>
+  <div id="cml">${calList()}</div>
+  <button class="card kbh" data-kbid="cal"><span class="hi">${HICO.kb}</span><b>Календар робіт за фазами</b><span>Що робити від підготовки поля до збирання</span></button>
   <h3 class="sect">Теми</h3>
   ${KBT.map(t=>`<section class="card cx kbt${ui.kbt===t.id?" on":""}"><button type="button" class="cxh" data-kbt="${t.id}" aria-expanded="${ui.kbt===t.id}"><span class="hs">${t.i}</span><span class="cxt"><b>${t.t}</b><span class="sub">${t.d}</span></span><span class="chev" aria-hidden="true">›</span></button><div class="cxb">${ui.kbt===t.id?body(t):""}</div></section>`).join("")}
   <div class="hmore"><button class="card row kbi" data-kbid="s1"><span style="flex:1;text-align:left"><b>Технологія вирощування — 9 кроків</b><span class="sub" style="display:block">Від попередника до догляду, крок за кроком</span></span><span class="go" aria-hidden="true">›</span></button></div>`;
+  calBind();
 }
 
 // ---------- Профіль ----------
@@ -2417,7 +2418,7 @@ function polRender(){const el=document.getElementById("polw");if(el)el.innerHTML
 function useful(){
   const it=(h,ico,t,d,x="")=>`<a class="card row" href="${h}" ${x}><span class="hs">${ico}</span><span style="flex:1"><b>${t}</b><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></a>`;
   app.innerHTML=`<div class="hgrid">
-    <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Технології вирощування</span></a>
+    <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Календар робіт і технології</span></a>
     <a class="htile" href="#demo"><span class="hi">${HICO.crop}</span><b>Врожай</b><span>Результати врожайності гібридів</span></a>
   </div>
   <h3 class="sect">Калькулятори</h3>
