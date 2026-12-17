@@ -284,6 +284,14 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .calc input,.calc select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px system-ui,sans-serif}
 .calc .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc .g2 label{display:flex;flex-direction:column;justify-content:flex-end}
 .calc .hint{margin:8px 0 0}
+.dlv{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--lime);background:light-dark(#f7f9e6,#1f2a12);font-size:13px;color:var(--mut);line-height:1.3}
+.dlv .hs{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--corn);color:#0b3b29}
+.dlv .hs svg{width:22px;height:22px}
+.dlv>span:nth-child(2){flex:1;min-width:0}
+.dlv b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.dlv .btn{flex:none;min-height:40px;padding:0 14px}
+.dlv.ok{border-style:solid;border-color:light-dark(#2f7d4f,#8fd27a)}
+.dlv.ok .hs{background:light-dark(#2f7d4f,#8fd27a);color:#fff}
 .cx{padding:0;overflow:hidden;margin:0 0 8px}.cxh{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}.cxh:focus-visible{outline:2px solid var(--corn);outline-offset:-2px;border-radius:inherit}.cxt{flex:1;min-width:0}.cxt>b{display:block}.cxt .sub{display:block;font-size:13px;margin-top:2px}.cxt .sub .pos{color:light-dark(var(--deep),#9fd3a9)}.cxt .sub .neg{color:var(--red)}.cx .chev{font-size:24px;color:var(--mut);padding-left:8px;transition:transform .2s}.cx.on .chev{transform:rotate(90deg)}.wbal{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel);color:var(--mut);font-size:13px;line-height:1.35}.wbal b{display:block;font:800 17px Montserrat,sans-serif;margin-bottom:2px}.wbal span{display:block}.wbal.neg{background:var(--red);color:#fff}.wbal.pos{background:var(--deep);color:#cfe0c6}.wbal.pos b{color:#fff}
 .fk .hs{color:var(--red);background:light-dark(#fdebe6,#3a1d16)}.fkl{margin:0;padding-left:18px;font-size:14px;line-height:1.45}.fkl li{margin:0 0 6px}
 .satl{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:left}.satl svg{width:24px;height:24px;flex:none;color:var(--leaf)}.satl b{color:var(--ink)}.sath{display:flex;align-items:center;gap:8px}.sath svg{width:26px;height:26px;flex:none;color:var(--leaf)}
@@ -1980,7 +1988,7 @@ function profile(){
 }
 
 // ---------- Замовлення: заявка на дзвінок менеджера ----------
-const HOTLINE="0 800 30-22-15";
+const HOTLINE="0 800 30-22-15",FREEDLV=10; // безкоштовна доставка від 10 посівних одиниць
 const ORD_ST={new:"Нова",work:"В роботі",done:"Виконана",cancel:"Скасована"};
 let MGR=false,ORDERS=null,ORD_UNSUB=null,REVS=null,REV_UNSUB=null,STU=null;
 let ME={};try{ME=JSON.parse(localStorage.getItem("agro-me")||"{}")}catch(e){}
@@ -2025,15 +2033,16 @@ function order(){
   const V=o.v,val=(k,d)=>V[k]!=null?V[k]:d;
   const PHC=o.fake?`<div class="card"><h3 class="sect" style="margin-top:0">Фото мішка, етикетки і чека</h3><div class="pics" id="pics"></div><p class="hint">До ${PIC_MAX} фото: мішок цілком, етикетка з номером партії крупно, накладна або чек.</p></div>`
     :`<div class="card"><h3 class="sect" style="margin-top:0">Фото поля чи качана</h3><div class="pics" id="pics"></div><p class="hint">До ${PIC_MAX} фото. Знімайте при денному світлі: загальний план поля і зблизька — качан, листя, ушкодження.</p></div>`;
-  const qty=o.qty||(CALC.h===o.h&&CALC.dens?Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0))||"":"");
+  const qty=o.qty||(CALC.h===o.h&&CALC.dens?Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0))||"":"")||(!o.fake&&!o.photo&&o.h?FREEDLV:"");
   app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button>
   <form id="ordf" class="calc" novalidate>
   ${o.photo?PHC:""}
   <div class="card"><h3 class="sect" style="margin-top:0">${o.fake?"Що за насіння":o.photo?"Гібрид на полі":"Що замовити"}</h3>
     <label>${o.fake?"Гібрид, вказаний на мішку":"Гібрид"}<select name="h"><option value="">${o.photo?"Не знаю / інший":"Консультація — гібрид ще не обрано"}</option>${hs.map(x=>`<option value="${x.id}" ${x.id===o.h?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
     <div class="g2"><label ${o.photo?'style="display:none"':""}>Кількість, п. о.<input name="qty" inputmode="numeric" placeholder="необов'язково" value="${esc(String(val("qty",qty)))}"></label><label>Площа, га<input name="area" inputmode="decimal" placeholder="необов'язково" value="${esc(String(val("area",o.area||(CALC.h===o.h&&CALC.area)||"")))}"></label></div>
+    ${o.fake||o.photo?"":`<div class="dlv" id="dlv"></div>`}
     ${o.fake?`<label>Де купили — продавець, місто<input name="seller" maxlength="120" value="${esc(val("seller",""))}" placeholder="Назва магазину чи продавця, населений пункт"></label><label>Номер партії з етикетки<input name="lot" maxlength="40" value="${esc(val("lot",""))}" placeholder="необов'язково"></label>`:""}
-    ${o.photo?"":`<p class="hint" id="ordh">${h&&PRICE[short(h.name)]?`Орієнтовна ціна: ${PRICE[short(h.name)].toLocaleString("uk-UA")} ₴ за посівну одиницю (80 тис. насінин). Остаточну ціну, знижку на обсяг і доставку назве менеджер.`:"Ціну, знижку на обсяг і доставку назве менеджер."}</p>`}
+    ${o.photo?"":`<p class="hint" id="ordh">${h&&PRICE[short(h.name)]?`Орієнтовна ціна: ${PRICE[short(h.name)].toLocaleString("uk-UA")} ₴ за посівну одиницю (80 тис. насінин). Остаточну ціну і знижку на обсяг назве менеджер.`:"Ціну і знижку на обсяг назве менеджер."}</p>`}
   </div>
   <div class="card"><h3 class="sect" style="margin-top:0">Куди передзвонити</h3>
     <label>Ім'я або назва господарства<input name="name" autocomplete="name" maxlength="80" value="${esc(val("name",ME.name||(USER&&USER.displayName)||""))}" required></label>
@@ -2051,6 +2060,12 @@ function order(){
   const F=$("#ordf");
   F.elements.h.onchange=()=>{for(const k of ["name","phone","comment","area","seller","lot"])if(F.elements[k])o.v[k]=F.elements[k].value;if(F.elements.pts)o.v.pts=F.elements.pts.checked;o.h=F.elements.h.value;o.qty="";delete o.v.qty;order()};
   picsBind();
+  const dl=$("#dlv");if(dl){const up=()=>{const q=parseInt(F.elements.qty.value,10)||0;
+      dl.className="dlv"+(q>=FREEDLV?" ok":"");
+      dl.innerHTML=`<span class="hs">${NUI.T}</span>`+(q>=FREEDLV?`<span><b>Безкоштовна доставка</b>замовлення від ${FREEDLV} посівних одиниць</span>`
+        :`<span><b>Замовте ${FREEDLV} п. о. — доставка безкоштовна</b>${q>0?`ще ${FREEDLV-q} п. о. до безкоштовної доставки`:"від 10 посівних одиниць доставимо за наш рахунок"}</span><button type="button" class="btn sm" data-dlv>${FREEDLV} п. о.</button>`)};
+    up();F.elements.qty.addEventListener("input",up);
+    dl.onclick=e=>{if(e.target.closest("[data-dlv]")){F.elements.qty.value=FREEDLV;o.v.qty=String(FREEDLV);up()}}}
   F.onsubmit=e=>{e.preventDefault();orderSend(F)};
 }
 async function orderSend(F){
