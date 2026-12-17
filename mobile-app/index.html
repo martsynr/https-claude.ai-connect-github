@@ -325,6 +325,10 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
 .res3>div b{display:block;font:800 18px Montserrat,sans-serif;color:var(--ink);margin-bottom:2px}
+.res3>.nu{display:flex;flex-direction:column;border-top:3px solid var(--nc)}.res3>.nu small{font-size:11px}
+.nu .nuh{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:4px;color:var(--nc)}.nu .nuh i{display:grid;width:22px;height:22px}.nu .nuh svg{width:22px;height:22px}
+.nu .nuh em{font:800 22px/1 Montserrat,sans-serif;font-style:normal;color:var(--nc);white-space:nowrap}
+.nu.nN{--nc:light-dark(#2f7d4f,#8fd27a)}.nu.nP{--nc:light-dark(#c0412a,#ff9a84)}.nu.nK{--nc:light-dark(#b07d00,#f2c200)}.nu.nMg{--nc:light-dark(#6f8a00,#c4d40f)}.nu.nS{--nc:light-dark(#9a6a00,#e8b84a)}.nu.nT{--nc:light-dark(#0b3b29,#cfe0c6)}
 .res3>.w{grid-column:1/-1;background:var(--deep);color:#cfe0c6}.res3>.w b{color:#fff}
 .res3>.w:last-child{background:var(--panel);color:var(--mut)}.res3>.w:last-child b{color:var(--ink)}
 .res3 .pos b{color:light-dark(#14513a,#9fd88d)}.res3 .neg b{color:var(--red)}.res3>.w.pos b{color:var(--lime)}.res3>.w.neg b{color:#ff9a84}
@@ -1696,6 +1700,9 @@ function calcLocUI(){
   ${v==="obl"?`<div class="g2"><label>Область<select name="lobl"><option value="">—</option>${OBL.map(o=>`<option ${c.lobl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select></label><label>Місто чи село<input name="lpl" maxlength="60" value="${esc(c.lpl||"")}" placeholder="необов'язково"></label></div>`:""}`;
 }
 const NUTR={N:28,P:12,K:30,Mg:6,S:3},WPT=500;
+const NUI={N:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-.5 9-5.5 14-13.5 14"/><path d="M5 19l7-7"/></svg>`,P:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M12 11c-3 0-5 2-6 5M12 11c3 0 5 2 6 5M12 11v9M9 15l-2 4M15 15l2 4"/></svg>`,K:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"/><path d="M12 8c0-3 1.5-5 4-5 0 3-1.5 5-4 5zM12 13c0-3-1.5-5-4-5 0 3 1.5 5 4 5z"/><path d="M9 21h6"/></svg>`,Mg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>`,S:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l6.5 6.5L12 21 5.5 9.5z"/><path d="M5.5 9.5h13M9.5 9.5L12 21l2.5-11.5L12 3 9.5 9.5"/></svg>`,T:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V8.5h10v8M13 11h4l3 3v2.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>`};
+const nuT=(k,el,v,u,nm)=>`<div class="nu n${k}"><span class="nuh"><i>${NUI[k]}</i><em>${el}</em></span><b>${v}</b>${u}<small>${nm}</small></div>`;
+
 const CXI={
  leaf:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l7-7"/></svg>`,
  seed:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4.5-3-7-7.5-7 0 4.5 3 7 7.5 7z"/><path d="M12 11c0-4 2.6-6.5 7.5-6.5 0 4-2.6 6.5-7.5 6.5z"/></svg>`,
@@ -1755,8 +1762,8 @@ function calcOut(){
     <div class="w"><b>${f0(tot)}</b>посівних одиниць на ${f1(num("area"))} га</div>
     <div class="w"><b>${num("price")?f0(sc)+" ₴":"—"}</b>насіння на 1 га${num("price")?` · ${f0(tot*num("price"))} ₴ на площу`:""}</div>`;
   const lc=calcLoc(),cl=lc&&lc.p&&!LOCKED()?lc:null,y=num("yld"),ar=lc&&lc.ar?lc.ar:num("area"),nu=k=>y*NUTR[k],wn=y*WPT/10,pr=cl?cl.p:0,av=num("wr")+pr,wb=av-wn;
-  $("#cr2").innerHTML=`<div><b>${f0(nu("N"))}</b>кг/га N</div><div><b>${f0(nu("P"))}</b>кг/га P₂O₅</div><div><b>${f0(nu("K"))}</b>кг/га K₂O</div>
-    <div><b>${f0(nu("Mg"))}</b>кг/га MgO</div><div><b>${f0(nu("S"))}</b>кг/га S</div><div><b>${f1(nu("N")*ar/1000)}</b>т N на ${f1(ar)} га</div>`;
+  $("#cr2").innerHTML=nuT("N","N",f0(nu("N")),"кг/га","азот")+nuT("P","P₂O₅",f0(nu("P")),"кг/га","фосфор")+nuT("K","K₂O",f0(nu("K")),"кг/га","калій")
+    +nuT("Mg","MgO",f0(nu("Mg")),"кг/га","магній")+nuT("S","S",f0(nu("S")),"кг/га","сірка")+nuT("T","N",f1(nu("N")*ar/1000),"т",`азоту на ${f1(ar)} га`);
   $("#cr4").innerHTML=`<div><b>${f0(wn)}</b>мм за сезон</div><div><b>${f0(wn*10)}</b>м³/га</div><div><b>${cl?f0(pr):"—"}</b>мм опадів IV–IX</div>
 `;
   $("#cwb").innerHTML=LOCKED()?LOCK_WX():cl?`<div class="wbal ${wb<0?"neg":"pos"}"><b>${wb<0?"Дефіцит вологи "+f0(-wb)+" мм":"Вологи вистачає: +"+f0(wb)+" мм"}</b><span>запас ${f0(num("wr"))} мм + опади ${f0(pr)} мм проти потреби ${f0(wn)} мм${wb<0?` — вологи вистачить на ~${f1(av*10/WPT)} т/га`:""}</span></div>
