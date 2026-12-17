@@ -1656,7 +1656,6 @@ function home(){
     <a class="htile" href="#kb"><span class="hi">${HICO.kb}</span><b>База знань</b><span>Технології вирощування</span></a>
   </div>
   <div class="hmore">
-    <a class="card row fk" href="#order" data-fake><span class="hs">${FKI}</span><span style="flex:1"><b>Повідомити про підробку</b><span class="sub" style="display:block">Підозріле насіння під маркою ДМС чи Маїс</span></span><span class="go" aria-hidden="true">›</span></a>
     ${loyHome()}
     <a class="card row myreg" href="#catalog" data-myreg><span class="hs">${UICO.map}</span><span style="flex:1;min-width:0"><b>Мій регіон</b><span class="sub" style="display:block">${LOC&&LOC.obl?`${esc([LOC.place,LOC.obl+" обл."].filter(Boolean).join(", "))} · ${esc(ZONES[ui.zone])}${rg?` · до ФАО ${rg.fmax||"—"} · ~${rg.yld.toFixed(1).replace(".",",")} т/га за опадами`:""}`:LOCKED()?"Вкажіть місце і підберіть гібриди · кліматичні дані — після реєстрації":"Вкажіть місце: посухи, вологозабезпечення, сонце і гібриди"}</span></span><span class="go" aria-hidden="true">›</span></a>
   </div>
@@ -2450,6 +2449,7 @@ function contact(){
   app.innerHTML=`<a class="hotl" href="tel:${C.hot}"><span class="hi">${PH}</span><span><small>Гаряча лінія · безкоштовно</small><b>${C.hotT}</b><small>Пн–Пт, 8:00–17:00</small></span></a>
   <button class="btn big" data-order="">Замовити дзвінок менеджера</button>
   <button class="btn big alt phb" data-photo="">📷 Надіслати фото менеджеру</button>
+    <div class="hmore" style="margin-top:12px"><a class="card row fk" href="#order" data-fake><span class="hs">${FKI}</span><span style="flex:1"><b>Повідомити про підробку</b><span class="sub" style="display:block">Підозріле насіння під маркою ДМС чи Маїс</span></span><span class="go" aria-hidden="true">›</span></a></div>
   <h3 class="sect">Месенджери</h3>
   <div class="msgb">
     <div class="mi">
