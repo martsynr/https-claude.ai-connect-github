@@ -461,6 +461,7 @@ for(const s of SITE){
   if(!h){h={id:"s"+H.length,res:[null,null,null,null,null,null],cold:"?",start:"?",dry:"?",dens:["","",""],veg:[null,null,null],trials:[],tag:"",rows:"",grain:"",leaf:""};H.push(h)}
   if(h.extra){h.extra=false;h.tag="";h.use=null}
   // лише дані з mais-seeds.com: значення з каталогу 2025 скидаємо
+  h.tag="";
   Object.assign(h,{site:s,name:s.n,fao:s.fao,grp:s.g||grpOf(s.fao),pot:s.pot,rows:s.rows||"",grain:s.gr||"",leaf:s.leaf||"",
     res:[null,null,null,null,null,null],cold:"?",start:"?",dry:"?",trials:[],desc:"",
     dens:s.dens.map(d=>d||""),veg:s.veg.map(v=>v??null)});
