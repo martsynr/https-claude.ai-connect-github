@@ -187,7 +187,21 @@ textarea{height:80px;padding:10px 12px}
 .satpt{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(0,0,0,.55)}
 .satcap{display:block;margin-top:4px}
 .satleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:4px}.satleg i{flex:0 0 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,#a6805c,#d6c496,#b5d68c,#5fa651,#185224)}
-.satc h4{margin:0}.satc .fl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.satc h4{margin:0}
+.saov{position:absolute;inset:0;display:grid;place-items:center;background:light-dark(#ffffffb8,#0b1a12b8);border-radius:inherit}.saov .sani{width:80%;margin:0}
+.sani{display:block;width:100%;max-width:300px;margin:8px auto 2px;overflow:visible}
+.sani .safl{fill:light-dark(#dcebc4,#22472f);stroke:var(--leaf);stroke-width:1.5}.sani .sarw{stroke:light-dark(#6fa55a,#4f8a55)}
+.sani .sapn{fill:#2e6aa3;stroke:#0b3b29;stroke-width:1}.sani .sabd{fill:#f2c200;stroke:#0b3b29;stroke-width:1.4}.sani .sadi{fill:#0b3b29}
+.sani .sast{animation:sabob 3s ease-in-out infinite}
+.sani .sawv path{opacity:0;transform-box:fill-box;transform-origin:50% 0;animation:sawave 1.8s ease-out infinite}.sani .sawv path:nth-child(2){animation-delay:.6s}.sani .sawv path:nth-child(3){animation-delay:1.2s}
+.sani .sabm{animation:sapulse 1.8s ease-in-out infinite}
+.sani .sasc{fill:#c4d40f;opacity:.55;animation:sascan 3.6s ease-in-out infinite}
+@keyframes sabob{50%{transform:translateY(-3px)}}
+@keyframes sawave{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(46px) scale(3.2)}}
+@keyframes sapulse{50%{opacity:.55}}
+@keyframes sascan{0%,100%{transform:translateX(40px)}50%{transform:translateX(250px)}}
+@media(prefers-reduced-motion:reduce){.sani *{animation:none!important}.sani .sawv path{opacity:.7}}
+.satc .fl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .satimg.fld{position:relative;overflow:hidden;border-radius:12px;max-width:none;margin-top:10px;background:var(--line)}.satimg.fld img{display:block;width:100%;height:100%}.satimg.fld svg{position:absolute;inset:0;width:100%;height:100%}
 .satimg.fld polygon{fill:none;stroke:#f3b81c;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-width:2.5px}
 .pxl{image-rendering:pixelated}
@@ -1426,6 +1440,21 @@ async function satPhoto(f,yr,i){ // справжні кольори (TCI) для
   }catch(e){toast("Фото не завантажилось");ui.satK2="ndvi"}
   ui.phl=0;route();
 }
+// Анімація завантаження: супутник посилає сигнал на поле
+const SATANI=`<svg class="sani" viewBox="0 0 240 132" role="img" aria-label="Супутник сканує поле">
+  <defs><linearGradient id="sabm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c200" stop-opacity=".55"/><stop offset="1" stop-color="#c4d40f" stop-opacity=".08"/></linearGradient>
+  <clipPath id="safc"><path d="M38 96 L202 96 L226 126 L14 126Z"/></clipPath></defs>
+  <g class="sabm"><path d="M120 36 L34 98 L206 98Z" fill="url(#sabm)"/></g>
+  <g class="sawv" fill="none" stroke="#f2c200" stroke-width="2.4" stroke-linecap="round"><path d="M104 46 q16 12 32 0"/><path d="M104 46 q16 12 32 0"/><path d="M104 46 q16 12 32 0"/></g>
+  <path class="safl" d="M38 96 L202 96 L226 126 L14 126Z"/>
+  <g clip-path="url(#safc)" stroke-width="2.2" stroke-linecap="round" class="sarw"><path d="M60 96 L44 126M84 96 L74 126M108 96 L104 126M132 96 L136 126M156 96 L166 126M180 96 L196 126"/></g>
+  <g clip-path="url(#safc)"><rect class="sasc" x="-30" y="94" width="26" height="34"/></g>
+  <g class="sast"><g transform="translate(120 24) rotate(-12)">
+    <rect x="-46" y="-7" width="30" height="14" rx="2" class="sapn"/><rect x="16" y="-7" width="30" height="14" rx="2" class="sapn"/>
+    <path d="M-38 -7v14M-30 -7v14M-23 -7v14M24 -7v14M31 -7v14M38 -7v14" stroke="#0b3b29" stroke-width="1" opacity=".5"/>
+    <path d="M-16 0h6M10 0h6" stroke="#9aa59d" stroke-width="2"/>
+    <rect x="-10" y="-11" width="20" height="22" rx="4" class="sabd"/><circle cx="0" cy="13" r="4" class="sadi"/></g></g>
+</svg>`;
 function satField(f){
   if(LOCKED())return LOCK_SAT();
   if(!NET)return `<p class="note">Супутникова мапа працює у встановленому застосунку.</p>`;
@@ -1437,14 +1466,14 @@ function satField(f){
   const yrs=[cur-3,cur-2,cur-1,cur].map(y=>`<button class="chip sm" data-nyr="${y}" aria-pressed="${y===yr}">${y}</button>`).join("");
   const dt=d=>+d.slice(6)+" "+["січ","лют","бер","квіт","трав","черв","лип","серп","вер","жовт","лист","груд"][+d.slice(4,6)-1];
   let body;
-  if(run)body=`<p class="note" aria-live="polite"><span id="satst">${esc(SATRUN.msg)}</span></p><button class="btn alt sm" data-satstop>Зупинити</button>`;
+  if(run)body=`${SATANI}<p class="note" aria-live="polite" style="text-align:center"><span id="satst">${esc(SATRUN.msg)}</span></p><button class="btn alt sm" data-satstop>Зупинити</button>`;
   else if(!c||!c.s.length)body=`${c&&c.done?`<p class="note">За сезон ${yr} безхмарних знімків над полем не знайшлося.</p>`:""}
     <button class="btn" data-satrun>Завантажити знімки сезону ${yr}</button>
     <p class="note">Знімки 10 м на піксель. Перше завантаження — до 30 МБ і 1–3 хвилини, краще через Wi-Fi. Потім усе зберігається на телефоні.</p>`;
   else{
     const i=Math.min(ui.nsi??c.s.length-1,c.s.length-1),s=c.s[i],ph=ui.satK2==="ph";
     if(ph&&!s.ph)setTimeout(()=>satPhoto(f,yr,i));
-    body=`<div class="satimg fld" style="aspect-ratio:${c.w}/${c.h}"><img alt="Поле ${dt(s.d)}: ${ph?"фото":"NDVI"}" src="${ph&&s.ph?s.ph:s.im}" class="${ph&&s.ph?"":"pxl"}"><svg viewBox="0 0 ${c.w} ${c.h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="${c.pp}"/></svg></div>
+    body=`<div class="satimg fld" style="aspect-ratio:${c.w}/${c.h}"><img alt="Поле ${dt(s.d)}: ${ph?"фото":"NDVI"}" src="${ph&&s.ph?s.ph:s.im}" class="${ph&&s.ph?"":"pxl"}"><svg viewBox="0 0 ${c.w} ${c.h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="${c.pp}"/></svg>${ph&&!s.ph?`<div class="saov">${SATANI}</div>`:""}</div>
     <div class="chips" role="group" aria-label="Вигляд" style="margin-top:6px"><button class="chip sm" data-satk2="ndvi" aria-pressed="${!ph}">NDVI</button><button class="chip sm" data-satk2="ph" aria-pressed="${ph}">Фото${ph&&!s.ph?" …":""}</button></div>
     <div class="chips" role="group" aria-label="Дата знімка">${c.s.map((x,j)=>`<button class="chip sm" data-nsi="${j}" aria-pressed="${j===i}">${dt(x.d)}</button>`).join("")}</div>
     <span class="sub satcap">${dt(s.d)} ${yr}: середній NDVI поля <b>${s.m.toFixed(2)}</b>; слабші 10% ділянок — до ${s.lo.toFixed(2)}, сильніші 10% — від ${s.hi.toFixed(2)}</span>
