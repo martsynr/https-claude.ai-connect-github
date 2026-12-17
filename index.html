@@ -140,6 +140,13 @@ textarea{height:80px;padding:10px 12px}
 .dvb i{position:absolute;left:18%;right:18%;border-radius:3px}.dvb i.wet,.dvb i.sun{bottom:50%}.dvb i.dry,.dvb i.dim{top:50%}
 .dvb i.wet{background:var(--leaf)}.dvb i.dry{background:var(--red)}.dvb i.sun{background:var(--corn)}.dvb i.dim{background:light-dark(#9aa79c,#5b6e60)}
 .dvv{font-size:10px;color:var(--mut);white-space:nowrap}.dvy{font-size:11px;color:var(--mut)}
+.rgp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rgc{border-radius:14px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;border-top:4px solid}
+.rgc.wat{background:light-dark(#e8f1ea,#11281c);border-color:#2f7d4f}.rgc.sun{background:light-dark(#fbf3d2,#2a2812);border-color:#f2c200}
+.rgt{display:flex;align-items:center;gap:8px}.rgt b{font:800 15px Montserrat,sans-serif}.rgt .rgi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}.rgt .rgi svg{width:20px;height:20px}
+.wat .rgt .rgi{background:#0b3b29;color:#fff}.sun .rgt .rgi{background:#f2c200;color:#0b3b29}
+.rgc .rgh span{min-height:0}.rgc .dvc{margin-top:2px}
+.rgv{margin-top:auto;padding-top:8px;border-top:1px dashed light-dark(#0b3b2933,#ffffff26)}.rgv b{display:block;font:800 19px/1.2 Montserrat,sans-serif}.rgv span{display:block;font-size:11.5px;line-height:1.35;color:var(--mut);margin-top:2px}
+.wat .rgv b{color:var(--leaf)}.sun .rgv b{color:light-dark(#8a6d00,#f2c200)}
 .rgk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rgk>div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel)}.rgk b{display:block;font:800 18px/1.2 Montserrat,sans-serif;color:var(--leaf);margin:4px 0 2px}.rgk span{font-size:12px;color:var(--mut);line-height:1.35}
 .rgi{display:inline-flex;width:28px;height:28px;color:var(--leaf)}.rgi svg{width:28px;height:28px}
 .hyfirst{margin-bottom:12px}.hyfirst h3{margin:0;font-size:18px}.hyfirst>.sub{display:block;font-size:13px;color:var(--mut);margin:2px 0 10px}
@@ -827,7 +834,7 @@ function recBlock(){
     ${edit?`<div class="bar" style="margin:10px 0 0"><button class="btn" data-locate>📍 За GPS</button>${sel}</div>${placeUI()}`:""}
     ${LOC&&LOCKED()?`<div class="lkmap">${miniMap()}</div>${LOCK_WX()}`:LOC?`<div class="wgrid">${miniMap()}${drought()}</div>
     ${LOC&&!LOCKED()&&LOC.lat!=null&&!LIVE&&ui.wxLoad?satLoad("Завантажую погоду для вашої точки… Поки показано обласний центр.",1):""}
-    ${rg?regionCharts(rg)+regionKpi(rg):""}
+    ${rg?regionPanels(rg):""}
     ${rg?`<div class="wxbtns"><button class="wxbtn" data-wxopen="p" aria-expanded="${ui.wxOpen&&ui.wxh!=="t"}"><span class="wxi">${RAINI}</span><span>Опади</span></button><button class="wxbtn" data-wxopen="t" aria-expanded="${ui.wxOpen&&ui.wxh==="t"}"><span class="wxi">${THERMI}</span><span>Температура</span></button></div>${ui.wxOpen?wxBlock():""}`:""}
     ${sowLine()}`:""}
   </div>`;
@@ -876,16 +883,17 @@ function dvChart(a,u,cls){
   const mx=Math.max(1,...a.map(q=>Math.abs(q.v||0)))*1.1;
   return `<div class="dvc">${a.map(q=>`<div title="${q.y}: ${q.v==null?"немає даних":sgn(q.v,u)}"><span class="dvv">${q.v==null?"—":sgn(q.v,"")}</span><span class="dvb"><i class="${q.v>=0?cls[0]:cls[1]}" style="height:${(Math.abs(q.v||0)/mx*50).toFixed(1)}%"></i></span><span class="dvy">’${q.y.slice(2)}</span></div>`).join("")}</div>`;
 }
-function regionCharts(rg){
-  return `<div class="rgch"><div><div class="rgh"><b>Вологозабезпечення</b><span>опади − випаровування, мм до норми</span></div>${dvChart(rg.bal," мм",["wet","dry"])}</div>
-    ${rg.sun?`<div><div class="rgh"><b>Сонячна радіація</b><span>IV–IX, МДж/м² до норми ${rg.n.r}</span></div>${dvChart(rg.sun," МДж/м²",["sun","dim"])}</div>`:""}</div>
-    <p class="note" style="margin-top:4px">Останні 6 сезонів (квітень–вересень) у порівнянні з нормою 2016–2025. ${esc(rg.cl.src[0].toUpperCase()+rg.cl.src.slice(1))}.</p>`;
-}
-function regionKpi(rg){
+// Дві тематичні картки: волога (опади → урожай) і тепло (сонячна радіація → максимальне ФАО)
+function regionPanels(rg){
   const d=v=>v.toFixed(1).replace(".",",");
-  return `<div class="rgk">${rg.fmax?`<div><span class="rgi">${SUNI}</span><b>до ФАО ${rg.fmax}</b><span>максимальне ФАО за сонячною радіацією (норма ${rg.n.r} МДж/м²)</span></div>`:""}
-    <div><span class="rgi">${RAINI}</span><b>~${d(rg.yld)} т/га</b><span>середній урожай, який забезпечують опади вегетації (${rg.n.p} мм); за 6 років від ${d(rg.ylo)} до ${d(rg.yhi)}</span></div></div>
-    <p class="note">Орієнтир: ~50 мм вологи на 1 т зерна, без урахування весняного запасу вологи в ґрунті (кожні 100 мм запасу додають ~2 т/га).</p>`;
+  return `<div class="rgp">
+  <div class="rgc wat"><div class="rgt"><span class="rgi">${RAINI}</span><b>Волога</b></div>
+    <div class="rgh"><span>опади − випаровування, мм до норми</span></div>${dvChart(rg.bal," мм",["wet","dry"])}
+    <div class="rgv"><b>~${d(rg.yld)} т/га</b><span>урожай, який забезпечують опади вегетації (${rg.n.p} мм); за 6 років — ${d(rg.ylo)}–${d(rg.yhi)}</span></div></div>
+  ${rg.sun?`<div class="rgc sun"><div class="rgt"><span class="rgi">${SUNI}</span><b>Тепло</b></div>
+    <div class="rgh"><span>сонячна радіація IV–IX, МДж/м² до норми ${rg.n.r}</span></div>${dvChart(rg.sun," МДж/м²",["sun","dim"])}
+    ${rg.fmax?`<div class="rgv"><b>до ФАО ${rg.fmax}</b><span>максимальне ФАО, яке встигає дозріти за такої кількості сонця</span></div>`:""}</div>`:""}</div>
+  <p class="note" style="margin-top:6px">Останні 6 сезонів (квітень–вересень) у порівнянні з нормою 2016–2025. ${esc(rg.cl.src[0].toUpperCase()+rg.cl.src.slice(1))}. Урожай за опадами — орієнтир ~50 мм вологи на 1 т зерна, без весняного запасу вологи в ґрунті (кожні 100 мм запасу додають ~2 т/га).</p>`;
 }
 // 4 групи стиглості: найкращі гібриди для місця в кожній групі
 function grpRec(rg){
