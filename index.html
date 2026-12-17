@@ -113,6 +113,7 @@ textarea{height:80px;padding:10px 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .acct{margin-bottom:12px;display:flex;flex-direction:column;gap:8px}.acct.row{flex-direction:row;align-items:center;gap:12px}
 .acct .sub{font-size:13px;color:var(--mut)}
+.pch{display:flex;align-items:center;margin:0;font:700 17px Montserrat,sans-serif}.pch .hs{margin-right:12px}
 .acct .phl,.nmreq label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);font-weight:600}
 .acct .phl input,.nmreq input{height:48px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--card)}
 .acct #phc{letter-spacing:.4em;text-align:center;font-size:22px}
@@ -1821,19 +1822,19 @@ function kb(){
 
 // ---------- Профіль ----------
 function profile(){
-  app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default"><b>Обліковий запис</b><span class="sub">Вхід доступний у застосунку на сайті.</span></div>`}
+  app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default">${pch("acc","Обліковий запис")}<span class="sub">Вхід доступний у застосунку на сайті.</span></div>`}
   ${MGR?`<a class="card row mgrl" href="#orders"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Заявки клієнтів</b><span class="sub" style="display:block">${ORDERS?ORDERS.filter(o=>o.status==="new").length+" нових · "+ORDERS.length+" усього":"Завантажую…"}</span></span><span class="go">›</span></a>`:""}
   ${inboxBlock()}
   ${loyCard()}
   ${myOrders()}
-  <div class="card"><h4>Місцезнаходження</h4><p class="sub" style="margin:4px 0 10px">${LOC&&LOC.obl?`${esc([LOC.place,LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · зона «${esc(ZONES[ui.zone])}»`:"Не вказано — рекомендації гібридів показуються для зони Лісостеп."}</p>
+  <div class="card">${pch("loc","Місцезнаходження")}<p class="sub" style="margin:4px 0 10px">${LOC&&LOC.obl?`${esc([LOC.place,LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · зона «${esc(ZONES[ui.zone])}»`:"Не вказано — рекомендації гібридів показуються для зони Лісостеп."}</p>
     <button class="btn alt sm" data-locate>${LOC?"Оновити за GPS":"Визначити за GPS"}</button></div>
-  <div class="card"><h4>Мої дані</h4><p class="sub" style="margin:4px 0 10px">${S.fields.length} ${plural(S.fields.length,"поле","поля","полів")} · ${S.ops.length} ${plural(S.ops.length,"запис","записи","записів")} у щоденнику</p>
+  <div class="card">${pch("dat","Мої дані")}<p class="sub" style="margin:4px 0 10px">${S.fields.length} ${plural(S.fields.length,"поле","поля","полів")} · ${S.ops.length} ${plural(S.ops.length,"запис","записи","записів")} у щоденнику</p>
     <div class="acts" style="margin:0"><a class="btn alt sm" href="#fields">Мої поля</a><a class="btn alt sm" href="#log">Щоденник</a><button class="btn alt sm" data-csv>Скопіювати CSV</button></div>
     ${(()=>{const ks=satKeys();return ks.length?`<p class="sub" style="margin:12px 0 8px">Супутникові знімки на телефоні: <b>${fmtMB(satSize(ks))}</b> · ${(n=>n+" "+plural(n,"поле","поля","полів"))(new Set(ks.map(k=>k.slice(9,k.lastIndexOf("-")))).size)}</p><button class="btn alt sm" data-satclr>Видалити всі знімки</button>`:""})()}</div>
   <div class="list plinks">
-    ${ANDR&&!STANDALONE?`<a class="card row" href="install.html" target="_blank" rel="noopener"><span style="flex:1"><b>Застосунок для Android</b><span class="sub" style="display:block">Завантажити і встановити на телефон</span></span><span class="go">›</span></a>`:""}
-    <a class="card row" href="privacy.html" target="_blank" rel="noopener"><span style="flex:1"><b>Політика конфіденційності</b><span class="sub" style="display:block">І джерела даних, якими користується застосунок</span></span><span class="go">›</span></a>
+    ${ANDR&&!STANDALONE?`<a class="card row" href="install.html" target="_blank" rel="noopener"><span class="hs">${PRI.apk}</span><span style="flex:1"><b>Застосунок для Android</b><span class="sub" style="display:block">Завантажити і встановити на телефон</span></span><span class="go">›</span></a>`:""}
+    <a class="card row" href="privacy.html" target="_blank" rel="noopener"><span class="hs">${PRI.prv}</span><span style="flex:1"><b>Політика конфіденційності</b><span class="sub" style="display:block">І джерела даних, якими користується застосунок</span></span><span class="go">›</span></a>
   </div>
   ${USER?`<p class="note uidn">ID користувача: <span>${esc(USER.uid)}</span></p>`:""}`;
 }
@@ -2725,9 +2726,11 @@ async function nameSave(){
     toast("Збережено. Дякуємо, "+fn+"!");route();
   }catch(e){ui.nmErr=navigator.onLine?"Не вдалося зберегти, спробуйте ще раз":"Немає інтернету";route()}
 }
+const PRI={acc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>`, loc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>`, dat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.7"/><path d="M5 5.5v6.5c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7V5.5"/><path d="M5 12v6.3c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7V12"/></svg>`, prv: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l7.5 2.8v5.6c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10V5.6z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.3 10.5V9a1.7 1.7 0 0 1 3.4 0v1.5"/></svg>`, apk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M11 18.5h2"/></svg>`};
+const pch=(i,t)=>`<h4 class="pch"><span class="hs">${PRI[i]}</span>${t}</h4>`;
 function acctBlock(){
   if(!FB)return "";
-  if(!USER){const ph=ui.ph||{};return `<div class="card acct" id="acct" style="cursor:default"><b>Увійдіть у Maister</b>
+  if(!USER){const ph=ui.ph||{};return `<div class="card acct" id="acct" style="cursor:default">${pch("acc","Увійдіть у Maister")}
     <span class="sub">Записи щоденника не загубляться при зміні телефона, а за реєстрацію ви отримаєте ${fmtPts(PTS.signup)} балів.</span>
     ${ph.sent?`<label class="phl">Код з SMS на ${esc(fmtPhone(ph.num))}<input id="phc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
     <button class="btn" type="button" data-phcode ${ph.busy?"disabled":""}>${ph.busy?"Перевіряю…":"Увійти"}</button>
