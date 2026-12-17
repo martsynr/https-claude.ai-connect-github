@@ -1,5 +1,5 @@
 // Офлайн-кеш і пуш-сповіщення
-const CACHE = "agro-v125";
+const CACHE = "agro-v126";
 const FILES = ["./", "index.html", "manifest.webmanifest", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "privacy.html",
   "vendor/fonts/montserrat-cyrillic.woff2","vendor/fonts/montserrat-latin.woff2","vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js"];
 
