@@ -2785,7 +2785,7 @@ app.addEventListener("click",e=>{
   else if(b=g("data-rok"))revSet(b.dataset.rok,true);
   else if(b=g("data-rno")){if(confirm("Відхилити відгук? Бали не буде нараховано."))revSet(b.dataset.rno,false)}
   else if(b=g("data-rev"))revGo(b.dataset.rev);
-  else if(b=g("data-h2")){ui.pend=b.dataset.h2;location.hash="#catalog"}
+  else if(b=g("data-h2")){const v=b.dataset.h2,hh=byId(v)||H.find(x=>x.name===v)||H.find(x=>short(x.name)===short(v));if(hh){if(tab()==="catalog"){ui.hyb=hh.id;route()}else{ui.pend=hh.id;location.hash="#catalog"}scrollTo(0,0)}else location.hash="#catalog"}
   else if(b=g("data-oset"))orderSet(b.dataset.oset,{status:b.dataset.v});
   else if(b=g("data-onote")){const o=(ORDERS||[]).find(x=>x.id===b.dataset.onote),v=prompt("Нотатка до заявки",o&&o.note||"");if(v!=null)orderSet(b.dataset.onote,{note:v.trim().slice(0,500)})}
   else if(g("data-oxls"))ordersXLS();
