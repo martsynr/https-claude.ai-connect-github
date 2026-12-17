@@ -889,7 +889,7 @@ function wxBlock(){
   const A={g:a[0],p:a[1],e:a[2],h:a[3],hj:a[4],w:a[5],mp:a[6],mt:a[7]};
   const yr=ui.wxYr&&w.y[ui.wxYr]?ui.wxYr:last,b=w.y[yr],B={g:b[0],p:b[1],e:b[2],h:b[3],hj:b[4],w:b[5],mp:b[6],mt:b[7]};
   const nd=n.e-n.p,dd=cl.def-nd,verdict=dd>120?"значно посушливіше за норму":dd>50?"посушливіше за норму":dd<-50?"вологіше за норму":"близько до норми";
-  return `<div class="wxd"><span class="sub">${esc(cl.src[0].toUpperCase()+cl.src.slice(1))}. Джерело: архів Open-Meteo (ERA5).</span>
+  return `<div class="wxd"><span class="sub">${esc(cl.src[0].toUpperCase()+cl.src.slice(1))}.</span>
     ${LOC.lat!=null&&!LIVE&&ui.wxLoad?`<p class="sub">Завантажую погоду для вашої точки… Поки показано обласний центр.</p>`:""}
     <div class="hint" style="margin:10px 0">Останні 3 сезони: ${verdict} — дефіцит вологи ${Math.round(cl.def)} мм за сезон (норма ~${Math.round(nd)}), ${Math.round(cl.h)} спекотних днів, сума ефективних температур ${Math.round(cl.g)}. ${n.s?`Ґрунт (0–7 см) стійко прогрівається до +10°C зазвичай ${esc(doyStr(n.s))} — орієнтир для початку сівби.`:`Стійкий перехід повітря через +10°C зазвичай ${esc(doyStr(n.w))}.`}</div>
     ${wxHist(w,yr)}
@@ -926,7 +926,7 @@ function catalog(){
     <span class="sub">${esc(h.grp)}${h.extra?"":` · ${esc(ZONES[ui.zone])}: ${esc(h.dens[ui.zone]||"—")} тис./га`}</span>
     ${h.demo.n?`<span class="dm">Демо-полігони: ${h.demo.n}</span>`:""}</span>
     <span class="pot">${h.pot?`<b>${h.pot.toFixed(1)}</b><small>т/га потенціал</small>`:h.demo.avg?`<b style="font-size:18px">${h.demo.avg.toFixed(1)}</b><small>т/га сер. на полігонах</small>`:""}</span></button>`).join("")||`<p class="empty">Нічого не знайдено</p>`}</div>`}
-  <p class="note">Характеристики — з карток гібридів на mais-seeds.com (грудень 2026), решта — з каталогу гібридів 2025 і списку гібридів для полігонів. Перед використанням звірте з офіційним каталогом.</p>`;
+`;
   const ob=$("#obl");if(ob)ob.onchange=()=>{if(ob.value){ui.locMsg="";ui.pres=null;LIVE=null;setLoc({obl:ob.value})}catalog()};
   const pf=$("#pform");if(pf)pf.onsubmit=e=>{e.preventDefault();placeSearch(pf.pq.value)};
   const q=$("#q");q.oninput=()=>{ui.q=q.value;const p=q.selectionStart;catalog();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
@@ -959,7 +959,7 @@ function hybrid(h){
   </section>
   ${h.extra?`
   ${h.use?`<h3 class="sect">Напрям використання по зонах</h3><div class="ztiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">${["Південь","Центр","Захід","Північ"].map((z,i)=>`<div class="zt"><h5>${z}</h5><b>${esc(h.use[i]||"—")}</b></div>`).join("")}</div>`:""}
-  <p class="note">Гібрида немає в каталозі 2025 і на mais-seeds.com, тому характеристик (стійкість, густота, вегетація) поки немає. ${h.desc?"Опис — зі списку гібридів для полігонів 2025.":"Відоме лише ФАО."}</p>`:`
+  <p class="note">Характеристик (стійкість, густота, вегетація) для цього гібрида поки немає.${h.desc?"":" Відоме лише ФАО."}</p>`:`
   ${S1&&S1.z?`<div class="where"><i class="icoc zones" aria-hidden="true"></i><span>Де сіяти: <b>${esc(S1.z)}</b></span></div>`:""}
   ${rate.length?`<h3 class="sect">Стійкість і властивості</h3>
   <div>${(ui.hx==="rate"?rate:rate.slice(0,4)).map(([n,w,k])=>`<div class="rt"><span class="rn">${rIco(n)}${esc(n)}</span><span class="rv"><span class="dots" aria-hidden="true">${"<i class=f></i>".repeat(k)+"<i></i>".repeat(10-k)}</span><b>${esc(w)}</b></span></div>`).join("")}</div>
@@ -971,15 +971,12 @@ function hybrid(h){
   ${fm.length?`<h3 class="sect">Урожайність у господарствах</h3>
   <div class="yl">${(ui.allF?fm:fm.slice(0,5)).map(x=>`<div><div class="yn"><span>${esc(x[0])}<small>${x[1]?" · "+esc(x[1]):""}</small></span><small>${x[2]||""}</small></div><div class="yb"><i style="width:${(x[3]/maxF*100).toFixed(1)}%"><b>${dec(x[3])} т/га</b></i></div></div>`).join("")}</div>
   ${fm.length>5?`<button class="btn alt sm" data-allf style="margin-top:10px">${ui.allF?"Згорнути":"Показати всі "+fm.length}</button>`:""}
-  <p class="note">У перерахунку на 14% вологості зерна. Дані — зі сторінки гібрида на mais-seeds.com.</p>`:""}
+  <p class="note">У перерахунку на 14% вологості зерна.</p>`:""}
   ${spec.length?`<button class="wxbtn hxb" data-hx="spec" aria-expanded="${ui.hx==="spec"}"><span>Характеристики гібрида</span><span class="chev" aria-hidden="true">${ui.hx==="spec"?"⌃":"⌄"}</span></button>${ui.hx!=="spec"?"":`<dl class="spec">${spec.map(([k,v])=>`<div><dt>${k==="Рядів зерен у качані"?`<i class="icoc rows" aria-hidden="true"></i>`:k==="Реєстрація"?`<i class="icoc eu" aria-hidden="true"></i>`:k==="Тип зерна"&&/зуб/i.test(v)?`<i class="icoc dent" aria-hidden="true"></i>`:k.startsWith("Тип рослини")&&/Сухий/.test(v)?`<i class="icoc dleaf" aria-hidden="true"></i>`:k.startsWith("Тип рослини")&&/Живий/.test(v)?`<i class="icoc lleaf" aria-hidden="true"></i>`:""}${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>`}`:""}
-  ${S1?`<p class="note">Джерело — <a href="https://mais-seeds.com${esc(S1.u)}" target="_blank" rel="noopener">сторінка гібрида на mais-seeds.com</a>.</p>`:""}`}
+`}
   <h3 class="sect">Демо-полігони 2025–2026</h3>
-  ${h.demo.n?`<div class="acts" style="margin:0 0 10px"><button class="btn alt" data-hmap="${esc(h.short)}">Показати на карті</button></div>
-    <div class="list">${[...h.demo.list].sort((a,b)=>b.d.yr-a.d.yr||b.y-a.y).slice(0,ui.hx==="demo"?999:3).map(x=>`<button class="card fl" data-site="${DEMO.indexOf(x.d)}">
-      <span><h3 style="font-size:16px">${esc(x.d.p)}</h3><span class="sub">${x.d.yr} · ${esc(x.d.o)} обл.${x.m?" · волога "+x.m+"%":""}</span></span>
-      <span class="pot"><b style="font-size:20px">${x.y}</b><small>т/га</small></span></button>`).join("")}</div>
-    ${h.demo.list.length>3?`<button class="btn alt sm" data-hx="demo" style="margin-top:8px">${ui.hx==="demo"?"Згорнути":"Усі полігони ("+h.demo.list.length+")"}</button>`:""}
+  ${h.demo.n?`<div class="acts" style="margin:0 0 6px"><button class="btn alt" data-hmap="${esc(h.short)}">Показати на карті</button></div>
+    <p class="note">${h.demo.n} ${plural(h.demo.n,"полігон","полігони","полігонів")}${h.demo.avg?` · у середньому ${dec(h.demo.avg.toFixed(1))} т/га`:""}. Усі результати — на карті врожаю.</p>
     `
   :`<p class="note">Цього гібрида не було на демо-полігонах 2025–2026.</p>`}
   ${revBlock(h)}
@@ -994,8 +991,8 @@ function satLine(f){
   let t;
   if(!f.geo)t="Супутникові дані: окресліть поле на мапі";
   else{const cy=satYr();let c=null,y;for(y=cy;y>=cy-3&&!(c=satGet(f,y))?.s?.length;y--);
-    if(c&&c.s&&c.s.length){const x=c.s[c.s.length-1];t=`NDVI <b>${x.m.toFixed(2).replace(".",",")}</b> · знімок ${+x.d.slice(6)}.${x.d.slice(4,6)}.${y} · Sentinel-2`}
-    else t="Супутникові дані: завантажте знімки Sentinel-2"}
+    if(c&&c.s&&c.s.length){const x=c.s[c.s.length-1];t=`NDVI <b>${x.m.toFixed(2).replace(".",",")}</b> · знімок ${+x.d.slice(6)}.${x.d.slice(4,6)}.${y}`}
+    else t="Супутникові дані: завантажте знімки"}
   return `<div class="satl">${HICO.sat}<span>${t}</span></div>`;
 }
 function fields(){
@@ -1028,7 +1025,7 @@ function field(f){
     if(!ob)return `<p class="note">Вкажіть область поля, щоб бачити погоду сезону.</p>`;
     const sw=ops.filter(x=>x.type==="sow").map(x=>x.date.slice(0,4)).sort().pop()||String(new Date().getFullYear());
     const a=wxSeason(ob,sw);if(!a)return "";
-    return `<h4>Погода сезону ${sw} (${esc(ob)} обл.)</h4>${wxRows(a,a.n)}${wxMonths(a,a.n)}<p class="note">Стійкий перехід через +10°C: ${esc(doyStr(a.w))} (зазвичай ${esc(doyStr(a.n.w))}). Дані обласного центру, архів Open-Meteo.</p>`})()}
+    return `<h4>Погода сезону ${sw} (${esc(ob)} обл.)</h4>${wxRows(a,a.n)}${wxMonths(a,a.n)}<p class="note">Стійкий перехід через +10°C: ${esc(doyStr(a.w))} (зазвичай ${esc(doyStr(a.n.w))}). Дані обласного центру.</p>`})()}
   ${grouped(ops,false)}`;
 }
 
@@ -1043,7 +1040,7 @@ function satHTML(d){
   const a=SAT[d.p+"|"+d.yr];if(!a)return "";
   const i=Math.min(ui.satI??a.length-1,a.length-1),k=ui.satK||"rgb",x=a[i],dt=s=>+s.slice(6)+" "+["січ","лют","бер","квіт","трав","черв","лип","серп","вер","жовт","лист","груд"][+s.slice(4,6)-1];
   return `<h4 style="margin:12px 0 2px">Знімок з космосу</h4>
-  <span class="sub">Sentinel-2, 10 м/піксель, ділянка 2×2 км · кружок — точка поля</span>
+  <span class="sub">10 м/піксель, ділянка 2×2 км · кружок — точка поля</span>
   <div class="sat" data-satkey="${esc(d.p+"|"+d.yr)}">
     <div class="satimg"><img alt="Знімок поля ${esc(d.p)} ${dt(x[0])}" src="data:image/jpeg;base64,${x[k==="rgb"?2:3]}"><i class="satpt"></i></div>
     <div class="chips" role="group" aria-label="Вигляд" style="margin-top:6px"><button class="chip sm" data-satk="rgb" aria-pressed="${k==="rgb"}">Фото</button><button class="chip sm" data-satk="ndvi" aria-pressed="${k==="ndvi"}">NDVI</button></div>
@@ -1076,7 +1073,7 @@ function ndviHTML(d){
   if(LOCKED())return "";
   const a=NDVI[d.p+"|"+d.yr];if(!a||a.length<4)return "";
   return `<h4 style="margin:12px 0 2px">Супутниковий індекс NDVI</h4>
-  ${ndviChart(a,d.yr,`Sentinel-2, 10 м, у точці поля · ${a.length} безхмарних знімків`)}
+  ${ndviChart(a,d.yr,`10 м, у точці поля · ${a.length} безхмарних знімків`)}
   <p class="note">NDVI показує, наскільки густа й зелена рослинність: голий ґрунт ~0,1–0,2, добрий посів кукурудзи в липні — 0,7–0,85. Точки — окремі знімки, лінія — згладжена крива.</p>`;
 }
 function siteHTML(d,full){
@@ -1108,7 +1105,7 @@ function demo(){
   <div class="list">${(ui.dAllP?list:list.slice(0,6)).map(d=>`<button class="card fl" data-site="${DEMO.indexOf(d)}"><span><h3 style="font-size:16px">${esc(d.p)}</h3><span class="sub">${d.yr} · ${esc(d.o)} обл. · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}</span></span>
    <span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
   ${list.length>6?`<button class="btn alt" data-dall="P" style="width:100%;margin-top:8px">${ui.dAllP?"Згорнути":"Показати всі полігони ("+list.length+")"}</button>`:""}
-  <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>`:`<p class="note">${ui.dyr!=="all"&&+ui.dyr<2025?`Демо-полігони закладали з 2025 року. За ${ui.dyr} рік — результати гібридів у господарствах з mais-seeds.com.`:"За цим фільтром демо-полігонів немає."}</p>`}
+  <p class="note">Дані з таблиць «Демо-полігони 2025» і «2026» (лише заповнена врожайність). Звірте перед використанням.</p>`:`<p class="note">${ui.dyr!=="all"&&+ui.dyr<2025?`Демо-полігони закладали з 2025 року. За ${ui.dyr} рік — результати гібридів у господарствах.`:"За цим фільтром демо-полігонів немає."}</p>`}
   ${farmBlock()}`;
   const s=$("#dob");s.onchange=()=>{ui.dob=s.value;ui.msel=null;demo()};
   const mh=$("#mh");if(mh)mh.onchange=()=>{ui.mh=mh.value;ui.msel=null;demo()};
@@ -1126,7 +1123,7 @@ function farmBlock(){
   <div class="list">${(ui.dAllF?hs:hs.slice(0,6)).map(({h,a,avg})=>`<div class="card fh${ui.dfh===h.id?" on":""}"><button class="fhh" data-dfh="${h.id}" aria-expanded="${ui.dfh===h.id}"><span><b>${esc(h.name)}</b><span class="sub">ФАО ${h.fao} · ${a.length} ${plural(a.length,"господарство","господарства","господарств")}</span></span><span class="pot"><b>${dec(avg)}</b><small>т/га сер.</small></span></button>
     ${ui.dfh===h.id?`<div class="fhl">${a.map(r=>`<div><span>${esc(r.p)}<small>${ui.dob==="all"&&r.o?" · "+esc(r.o):""}</small></span><small>${r.yr}</small><b>${dec(r.y)} т/га</b></div>`).join("")}<button class="btn alt sm" data-h2="${esc(h.name)}">Сторінка гібрида</button></div>`:""}</div>`).join("")}</div>
   ${hs.length>6?`<button class="btn alt" data-dall="F" style="width:100%;margin-top:8px">${ui.dAllF?"Згорнути":"Усі гібриди ("+hs.length+")"}</button>`:""}
-  <p class="note">Урожайність у господарствах у перерахунку на 14% вологості — зі сторінок гібридів на mais-seeds.com.</p>`;
+  <p class="note">Урожайність у господарствах у перерахунку на 14% вологості.</p>`;
 }
 
 // ---------- Карта врожайності полігонів ----------
@@ -1180,7 +1177,7 @@ function mapBlock(list,farms){
   let info="";
   if(sel){const d=sel.d,top=Object.entries(d.r).sort((a,b)=>b[1][0]-a[1][0]).slice(0,3);
     const dc=v=>String(v).replace(".",",");
-    info=`<div class="minfo"><span><b>${esc(d.p)}</b> · ${esc(d.o)} обл.${sel.ys&&sel.ys.length>1?`<br>${sel.ys[0]}–${sel.ys[sel.ys.length-1]}, середнє <b>${dc(sel.v)} т/га</b> · нижче — ${d.yr}:`:` · ${d.yr}`}${sel.p.ap?" (≈ на карті)":""}<br><small>${d.farm?"господарство, дані mais-seeds.com":"демо-полігон"}</small><br>${hy?`${esc(hy)}: <b>${dc(d.r[hy][0])} т/га</b>${d.r[hy][1]?` · волога ${d.r[hy][1]}%`:""}`:`середнє <b>${dc(d.avg)} т/га</b>`} · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}${!hy&&top.length?`<br>${top.map(([k,v])=>`${esc(k)} ${dc(v[0])}`).join(" · ")}`:""}</span>
+    info=`<div class="minfo"><span><b>${esc(d.p)}</b> · ${esc(d.o)} обл.${sel.ys&&sel.ys.length>1?`<br>${sel.ys[0]}–${sel.ys[sel.ys.length-1]}, середнє <b>${dc(sel.v)} т/га</b> · нижче — ${d.yr}:`:` · ${d.yr}`}${sel.p.ap?" (≈ на карті)":""}<br><small>${d.farm?"господарство":"демо-полігон"}</small><br>${hy?`${esc(hy)}: <b>${dc(d.r[hy][0])} т/га</b>${d.r[hy][1]?` · волога ${d.r[hy][1]}%`:""}`:`середнє <b>${dc(d.avg)} т/га</b>`} · ${d.n} ${plural(d.n,"гібрид","гібриди","гібридів")}${!hy&&top.length?`<br>${top.map(([k,v])=>`${esc(k)} ${dc(v[0])}`).join(" · ")}`:""}</span>
       ${d.farm?"":`<button class="btn alt sm" data-site="${sel.i.slice(1)}">Полігон →</button>`}</div>`}
   return `<div class="card site" style="cursor:default"><h3>Карта врожайності</h3>
     <div class="bar" style="margin:8px 0 0"><select class="search" id="mh" aria-label="Гібрид на карті"><option value="" ${hy?"":"selected"}>Усі гібриди — середнє</option>${hys.map(([k,n])=>`<option value="${esc(k)}" ${k===hy?"selected":""}>${esc(k)} (${n})</option>`).join("")}</select></div>
@@ -1255,7 +1252,7 @@ function fieldForm(f){
   <label>Зона<select name="zone">${ZONES.map((z,i)=>`<option value="${i}" ${+f.zone===i?"selected":""}>${z}</option>`).join("")}</select></label></div>`}
   <label>Область<select name="obl"><option value="">—</option>${OBL.map(o=>`<option ${f.obl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select></label>
   <label>Розташування<input name="place" value="${esc(f.place)}" placeholder="Село, урочище"></label>
-  ${isNew&&NET?`<p class="note">Далі окресліть межі поля на супутниковій мапі — застосунок сам визначить площу і зону, завантажить знімки Sentinel-2 з NDVI за сезон.</p>`:""}
+  ${isNew&&NET?`<p class="note">Далі окресліть межі поля на супутниковій мапі — застосунок сам визначить площу і зону, завантажить супутникові знімки з NDVI за сезон.</p>`:""}
   <div class="acts"><button class="btn">${isNew&&NET?"Далі: межі на мапі":"Зберегти"}</button><button class="btn alt" type="button" data-close>Скасувати</button>${isNew?"":`<button class="btn warn" type="button" data-delf>Видалити поле</button>`}</div>`;
   frm.onclick=e=>{
     if(e.target.closest("[data-close]"))dlg.close();
@@ -1438,7 +1435,7 @@ function satField(f){
   if(run)body=`<p class="note" aria-live="polite"><span id="satst">${esc(SATRUN.msg)}</span></p><button class="btn alt sm" data-satstop>Зупинити</button>`;
   else if(!c||!c.s.length)body=`${c&&c.done?`<p class="note">За сезон ${yr} безхмарних знімків над полем не знайшлося.</p>`:""}
     <button class="btn" data-satrun>Завантажити знімки сезону ${yr}</button>
-    <p class="note">Безкоштовні знімки Sentinel-2 (Європейське космічне агентство), 10 м на піксель. Перше завантаження — до 30 МБ і 1–3 хвилини, краще через Wi-Fi. Потім усе зберігається на телефоні.</p>`;
+    <p class="note">Знімки 10 м на піксель. Перше завантаження — до 30 МБ і 1–3 хвилини, краще через Wi-Fi. Потім усе зберігається на телефоні.</p>`;
   else{
     const i=Math.min(ui.nsi??c.s.length-1,c.s.length-1),s=c.s[i],ph=ui.satK2==="ph";
     if(ph&&!s.ph)setTimeout(()=>satPhoto(f,yr,i));
@@ -1448,7 +1445,7 @@ function satField(f){
     <span class="sub satcap">${dt(s.d)} ${yr}: середній NDVI поля <b>${s.m.toFixed(2)}</b>; слабші 10% ділянок — до ${s.lo.toFixed(2)}, сильніші 10% — від ${s.hi.toFixed(2)}</span>
     ${ph?"":`<div class="satleg"><span>ґрунт</span><i></i><span>густа зелень</span></div>`}
     ${ndviChart(c.s.map(x=>[doyOf(x.d),x.m]),yr,`Середній NDVI поля · ${c.s.length} безхмарних знімків`)}
-    <p class="note">Велика різниця між слабшими й сильнішими ділянками — ознака неоднорідного поля (вологи, ґрунту, густоти). Плитка ${esc(c.tile)}.</p>
+    <p class="note">Велика різниця між слабшими й сильнішими ділянками — ознака неоднорідного поля (вологи, ґрунту, густоти).</p>
     ${!c.done||(yr===cur&&Date.now()-c.t>3*864e5&&new Date().getMonth()<10)?`<button class="btn alt sm" data-satrun>Оновити знімки</button>`:""}`;
   }
   return `<div class="card satc"><div class="fl"><h4 class="sath">${HICO.sat}Супутникові дані</h4><span class="note">${geoArea(g).toFixed(1)} га за обрисом</span></div>
@@ -1539,7 +1536,7 @@ function calc(el){
     <p class="hint" id="cdh"></p>
     <div class="g2">${inp("tkw","Маса 1000 насінин","г")}${inp("price","Ціна посівної одиниці","₴")}</div>
     <div class="res3" id="cr1"></div>
-    <p class="note">Посівна одиниця — 80 тис. насінин. Ціни на насіння — mais-seeds.com станом на 1 грудня 2025; густота і надбавка — за рекомендаціями «Технологія вирощування» (Крок 7). Розрахунок орієнтовний.</p>
+    <p class="note">Посівна одиниця — 80 тис. насінин. Ціни на насіння — станом на 1 грудня 2025. Розрахунок орієнтовний.</p>
     <button class="btn" type="button" data-order="calc">Замовити цей гібрид</button>`)}
   ${px("e",CXI.leaf,"Планований врожай",`
     ${calcLocUI()}
@@ -1603,14 +1600,12 @@ const KB=[{"id": "cal", "t": "Календар робіт за фазами", "d
 function kb(){
   const a=ui.kb&&KB.find(x=>x.id===ui.kb);
   if(a){app.innerHTML=`<button class="back" data-kbback>← База знань</button>
-    <article class="kba"><p class="eyebrow">${esc(a.d)}</p><h2>${esc(a.t)}</h2>${a.h}
-    <p class="src">Джерело: <a href="https://mais-seeds.com${a.u}" target="_blank" rel="noopener">mais-seeds.com</a></p></article>
+    <article class="kba"><p class="eyebrow">${esc(a.d)}</p><h2>${esc(a.t)}</h2>${a.h}</article>
     ${a.id[0]==="s"&&a.id.length===2?`<div class="acts">${+a.id[1]>1?`<button class="btn alt" data-kbid="s${+a.id[1]-1}">← Крок ${+a.id[1]-1}</button>`:""}${+a.id[1]<9?`<button class="btn" data-kbid="s${+a.id[1]+1}">Крок ${+a.id[1]+1} →</button>`:""}</div>`:""}`;return}
   const li=x=>`<button class="card row kbi" data-kbid="${x.id}"><span style="flex:1;text-align:left"><b>${esc(x.t)}</b><span class="sub" style="display:block">${esc(x.d)}</span></span><span class="go" aria-hidden="true">›</span></button>`;
   app.innerHTML=`<button class="card kbh" data-kbid="cal"><span class="hi">${HICO.kb}</span><b>Календар робіт за фазами</b><span>Що робити від підготовки поля до збирання</span></button>
   <h3 class="sect">Технологія вирощування — 9 кроків</h3><div class="list">${KB.filter(x=>/^s\d$/.test(x.id)).map(li).join("")}</div>
-  <h3 class="sect">Статті</h3><div class="list">${KB.filter(x=>x.id.length>2&&x.id!=="cal").map(li).join("")}</div>
-  <p class="note">Матеріали з розділу «Технологія вирощування» сайту mais-seeds.com.</p>`;
+  <h3 class="sect">Статті</h3><div class="list">${KB.filter(x=>x.id.length>2&&x.id!=="cal").map(li).join("")}</div>`;
 }
 
 // ---------- Профіль ----------
@@ -1625,9 +1620,8 @@ function profile(){
   <div class="card"><h4>Мої дані</h4><p class="sub" style="margin:4px 0 10px">${S.fields.length} ${plural(S.fields.length,"поле","поля","полів")} · ${S.ops.length} ${plural(S.ops.length,"запис","записи","записів")} у щоденнику</p>
     <div class="acts" style="margin:0"><a class="btn alt sm" href="#fields">Мої поля</a><a class="btn alt sm" href="#log">Щоденник</a><button class="btn alt sm" data-csv>Скопіювати CSV</button></div></div>
   <div class="list plinks">
-    <a class="card row" href="https://mais-seeds.com/" target="_blank" rel="noopener"><span style="flex:1"><b>Сайт Компанії Маїс</b><span class="sub" style="display:block">mais-seeds.com</span></span><span class="go">›</span></a>
     ${ANDR&&!STANDALONE?`<a class="card row" href="install.html" target="_blank" rel="noopener"><span style="flex:1"><b>Застосунок для Android</b><span class="sub" style="display:block">Завантажити і встановити на телефон</span></span><span class="go">›</span></a>`:""}
-    <a class="card row" href="privacy.html" target="_blank" rel="noopener"><span style="flex:1"><b>Політика конфіденційності</b></span><span class="go">›</span></a>
+    <a class="card row" href="privacy.html" target="_blank" rel="noopener"><span style="flex:1"><b>Політика конфіденційності</b><span class="sub" style="display:block">І джерела даних, якими користується застосунок</span></span><span class="go">›</span></a>
   </div>
   ${USER?`<p class="note uidn">ID користувача: <span>${esc(USER.uid)}</span></p>`:""}`;
 }
@@ -2115,7 +2109,7 @@ function contact(){
 }
 
 // ---------- Маршрути ----------
-const TITLES={home:["Maister","вирощування кукурудзи"],calc:["Калькулятор","Норма висіву та економіка гібрида"],cal:["Календар робіт","Що робити в полі щомісяця"],useful:["Корисне","Калькулятори, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],review:["Відгук про гібрид","+1000 балів після перевірки"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: дані mais-seeds.com і демо-полігони"],fields:["Мої поля","Супутникові дані і роботи по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Результати врожайності гібридів"]};
+const TITLES={home:["Maister","вирощування кукурудзи"],calc:["Калькулятор","Норма висіву та економіка гібрида"],cal:["Календар робіт","Що робити в полі щомісяця"],useful:["Корисне","Калькулятори, технології та результати"],contact:["Контакти","Компанія Маїс · насіння кукурудзи"],kb:["База знань","Технологія вирощування кукурудзи"],profile:["Профіль","Обліковий запис, сповіщення і дані"],order:["Замовлення","Менеджер передзвонить і оформить замовлення"],orders:["Заявки клієнтів","Замовлення дзвінка менеджера"],review:["Відгук про гібрид","+1000 балів після перевірки"],catalog:["Каталог гібридів",H.length+" гібридів кукурудзи: характеристики і демо-полігони"],fields:["Мої поля","Супутникові дані і роботи по кожному полю"],log:["Щоденник агронома","Усі роботи: посів, удобрення, захист, обробіток, збирання"],demo:["Врожай","Результати врожайності гібридів"]};
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"home"}
 const NAVOF={cal:"useful",fields:"home",log:"home",demo:"useful",order:"contact",orders:"profile",calc:"useful",kb:"useful",review:"catalog"};
 function route(){
@@ -2178,7 +2172,7 @@ app.addEventListener("click",e=>{
   else if(b=g("data-onote")){const o=(ORDERS||[]).find(x=>x.id===b.dataset.onote),v=prompt("Нотатка до заявки",o&&o.note||"");if(v!=null)orderSet(b.dataset.onote,{note:v.trim().slice(0,500)})}
   else if(g("data-oxls"))ordersXLS();
   else if(b=g("data-sheet")){const h=byId(b.dataset.sheet);frm.onsubmit=null;frm.onclick=null;frm.onchange=null;
-    frm.innerHTML=`<h3>${esc(h.name)}</h3><a href="img/hy/${h.id}-l.jpg" target="_blank" rel="noopener"><img class="sheetimg" src="img/hy/${h.id}-l.jpg" alt="Листівка гібрида ${esc(h.name)}"></a><p class="note">Листівка з сайту mais-seeds.com. Натисніть, щоб відкрити у повному розмірі.</p><div class="acts"><button class="btn" value="x">Закрити</button></div>`;dlg.showModal()}
+    frm.innerHTML=`<h3>${esc(h.name)}</h3><a href="img/hy/${h.id}-l.jpg" target="_blank" rel="noopener"><img class="sheetimg" src="img/hy/${h.id}-l.jpg" alt="Листівка гібрида ${esc(h.name)}"></a><p class="note">Натисніть, щоб відкрити у повному розмірі.</p><div class="acts"><button class="btn" value="x">Закрити</button></div>`;dlg.showModal()}
   else if(g("data-revall")){ui.revAll=!ui.revAll;const h=byId(ui.hyb);if(h)revLoad(h)}
   else if(b=g("data-dfh")){ui.dfh=ui.dfh===b.dataset.dfh?null:b.dataset.dfh;demo()}
   else if(b=g("data-dall")){ui["dAll"+b.dataset.dall]=!ui["dAll"+b.dataset.dall];demo()}
@@ -2230,7 +2224,7 @@ const LOCKED=()=>FB_ON&&!USER&&(AUTHOK||!AUTHHINT);
 const LOCKI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.6v2.6"/></svg>`;
 const lockCard=(t,d)=>`<div class="card lockc" style="cursor:default"><span class="lki">${LOCKI}</span><span class="lkt"><b>${t}</b><span class="sub">${d}</span><span class="lkm">Зареєструйтеся, щоб отримати доступ</span></span><button class="btn sm" type="button" data-signin>Зареєструватися</button></div>`;
 const LOCK_WX=()=>lockCard("Кліматичні дані","Посухи, вологозабезпечення, сонячна радіація, погода за сезони і строки сівби за прогрівом ґрунту");
-const LOCK_SAT=()=>lockCard("Супутникові дані","Знімки Sentinel-2 і NDVI: як розвивалися рослини на полі за сезон");
+const LOCK_SAT=()=>lockCard("Супутникові дані","Супутникові знімки і NDVI: як розвивалися рослини на полі за сезон");
 const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
 const onAcctTab=()=>["profile","order","review"].includes(tab());
 async function fbInit(){
