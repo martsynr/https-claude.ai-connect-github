@@ -86,6 +86,18 @@ service cloud.firestore {
       }
     }
 
+    // Історія покупок з обліку компанії: purchases/{uid} {items:[{y,h,q}], upd, by}.
+    // Клієнт лише читає свою; вносить і змінює менеджер на запит синхронізації.
+    match /purchases/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid) || isManager();
+      allow create, update: if isManager()
+        && request.resource.data.keys().hasOnly(['items','upd','by'])
+        && request.resource.data.items is list && request.resource.data.items.size() <= 300
+        && request.resource.data.upd == request.time
+        && str(request.resource.data.by, 0, 80);
+      allow delete: if false;
+    }
+
     // Відгуки: автор — увійшов користувач; публічні лише схвалені (status 'ok').
     match /reviews/{id} {
       allow create: if request.auth != null
