@@ -1829,7 +1829,7 @@ function kb(){
 
 // ---------- Профіль ----------
 function profile(){
-  app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default">${pch("acc","Обліковий запис")}<span class="sub">Вхід доступний у застосунку на сайті.</span></div>`}
+  app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default">${pch("acc","Я — Maister")}<span class="sub">Вхід доступний у застосунку на сайті.</span></div>`}
   ${MGR?`<a class="card row mgrl" href="#orders"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Заявки клієнтів</b><span class="sub" style="display:block">${ORDERS?ORDERS.filter(o=>o.status==="new").length+" нових · "+ORDERS.length+" усього":"Завантажую…"}</span></span><span class="go">›</span></a>`:""}
   ${inboxBlock()}
   ${loyCard()}
@@ -2737,7 +2737,7 @@ const PRI={acc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const pch=(i,t)=>`<h4 class="pch"><span class="hs">${PRI[i]}</span>${t}</h4>`;
 function acctBlock(){
   if(!FB)return "";
-  if(!USER){const ph=ui.ph||{};return `<div class="card acct" id="acct" style="cursor:default">${pch("acc","Увійдіть у Maister")}
+  if(!USER){const ph=ui.ph||{};return `<div class="card acct" id="acct" style="cursor:default">${pch("acc","Я — Maister")}<span class="sub" style="margin-top:-4px">Увійдіть в обліковий запис</span>
     <span class="sub">Записи щоденника не загубляться при зміні телефона, а за реєстрацію ви отримаєте ${fmtPts(PTS.signup)} балів.</span>
     ${ph.sent?`<label class="phl">Код з SMS на ${esc(fmtPhone(ph.num))}<input id="phc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
     <button class="btn" type="button" data-phcode ${ph.busy?"disabled":""}>${ph.busy?"Перевіряю…":"Увійти"}</button>
