@@ -300,6 +300,13 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .kbw{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.kbw li{font-size:14px;line-height:1.4;padding-left:10px;border-left:3px solid var(--lime)}.kbw li>b{font-weight:700}.kbw .kwh{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}.kbw li.kph{border-left-color:var(--deep);margin-top:4px}.kbw li.kph:first-child{margin-top:0}
 .kbw em.cat{display:table;font-style:normal;font:700 11px Montserrat,sans-serif;color:#fff;border-radius:99px;padding:2px 9px;margin:0 0 3px;background:#6b4f2a}.kbw em.k2{background:#2f7d4f}.kbw em.k3{background:#8a6d00}.kbw em.k4{background:#b0432b}.kbw em.k5{background:#2e6aa3}.kbw em.k6{background:#6b6f6a}
 .kbl{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;gap:8px;padding:10px 12px;margin:0 0 6px;border-radius:12px;background:var(--panel);font-size:14px;font-weight:600;cursor:pointer}.kbl span:first-child{flex:1}.kbl span:last-child{color:var(--leaf);font-size:18px}.kbl:active{transform:scale(.98)}
+.polf{display:grid;gap:8px;margin-bottom:10px}.polf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:600}.polf select,.polf input{height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:inherit;font-size:15px;color:var(--ink);background:var(--card)}
+.polk{border:1px solid var(--line);border-radius:14px;padding:10px 10px 4px;margin:10px 0;border-left:5px solid #2f7d4f}.polk.m{border-left-color:#f39200}.polk.hi{border-left-color:var(--red)}.polk h5{margin:0 0 4px;font:700 14px Montserrat,sans-serif}
+.polc{display:block;width:100%;height:auto;overflow:visible}.polc .pn{fill:light-dark(#cfd6cc,#3b4a40)}.polc .py{fill:#2f7d4f}.polc .pd{fill:var(--red)}.polc .pfl{fill:#f2c200;opacity:.28;stroke:#f2c200;stroke-width:1.2}.polc .h32{fill:#f39200}.polc .h35{fill:var(--red)}.polc .pb{stroke:var(--line)}.polc text{font:600 10px Montserrat,sans-serif;fill:var(--mut);text-anchor:middle}.polc .pv{fill:var(--ink)}.polc .pft{font-weight:700;fill:light-dark(#8a6d00,#f2c200)}
+.polv{margin:6px 0 4px;font-size:14px;line-height:1.35}.polk.ok .polv b,.polv.ok b{color:#2f7d4f}.polk.m .polv b,.polv.m b{color:light-dark(#b06a00,#f39200)}.polk.hi .polv b,.polv.hi b{color:var(--red)}
+.pleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut)}.pleg span{display:flex;align-items:center;gap:4px}.pleg i{width:10px;height:10px;border-radius:2px;display:inline-block}.pleg .py{background:#2f7d4f}.pleg .pn{background:light-dark(#cfd6cc,#3b4a40)}.pleg .pfl{background:#f2c20066;border:1px solid #f2c200}.pleg .h32{background:#f39200}.pleg .h35{background:var(--red)}
+.polh{margin:12px 0 6px;font:700 14px Montserrat,sans-serif}.poly{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.poly span{border-radius:10px;padding:5px 4px;text-align:center;font-size:11.5px;background:var(--panel);border-top:4px solid #2f7d4f;line-height:1.25}.poly span b{display:block;font-size:13px}.poly span.m{border-top-color:#f39200}.poly span.hi{border-top-color:var(--red)}
+.polb{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}.polb svg{width:20px;height:20px}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
@@ -610,7 +617,7 @@ function grouped(list,showField){
 }
 
 // ---------- Стан інтерфейсу ----------
-const ui={q:"",grp:"all",zone:1,sort:"fao",hyb:null,field:null,logType:"all"};
+const ui={pol:{h:null,d:"04-25",loc:"o:Дніпропетровська"},q:"",grp:"all",zone:1,sort:"fao",hyb:null,field:null,logType:"all"};
 try{const z=localStorage.getItem("agro-zone");if(z!==null)ui.zone=+z}catch(e){}
 const GRPS=[["all","Усі"],["ранньостиглий","Ранні"],["середньоранній","Середньоранні"],["середньостиглий","Середньостиглі"],["середньопізній","Середньопізні"]];
 
@@ -986,6 +993,7 @@ function hybrid(h){
     ${h.pot?`<div class="ht"><b>${dec(h.pot.toFixed(1))}<small> т/га</small></b><span>потенціал урожайності</span></div>`:""}
     ${avg?`<div class="ht"><b>${dec(avg.toFixed(1))}<small> т/га</small></b><span>сер. ${fm.length?"у господарствах":"у випробуваннях"}</span></div>`:h.demo.avg?`<div class="ht"><b>${dec(h.demo.avg.toFixed(1))}<small> т/га</small></b><span>сер. на полігонах</span></div>`:""}</div>
     <button class="btn ordb" data-order="${h.id}">Замовити</button>
+    ${h.fao?`<button class="btn alt polb" data-polgo="${h.id}">${POLI}Цвітіння і ризик спеки</button>`:""}
   </section>
   ${h.extra?`
   ${h.use?`<h3 class="sect">Напрям використання по зонах</h3><div class="ztiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">${["Південь","Центр","Захід","Північ"].map((z,i)=>`<div class="zt"><h5>${z}</h5><b>${esc(h.use[i]||"—")}</b></div>`).join("")}</div>`:""}
@@ -2233,6 +2241,106 @@ const UICO={
  cal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg>`,
  map:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>`};
 const FKI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 2.8v5.6c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10V5.6z"/><path d="M12 8v4.5M12 15.8h.01"/></svg>`;
+// ---------- Цвітіння і ризик стерилізації пилку ----------
+// Сума ефективних температур (>10 °C) від сівби до цвітіння — калібровано за щоденними даними ERA5 (ФАО 220 ≈ 550 °C: Дніпро — кінець червня–початок липня)
+const silkGDD=fao=>1.4*fao+240;
+const POLI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9"/><path d="M12 9l-3-5m3 5l3-5m-3 5V3"/><path d="M12 14c-2.5 0-4-1.5-4.5-3.5M12 17c2.5 0 4-1.5 4.5-3.5"/><circle cx="19" cy="5" r="2"/><path d="M19 1v1m0 6v1m4-4h-1m-6 0h-1"/></svg>`;
+const MST=[0,30,61,91,122,153,183]; // початки місяців IV–IX від 1 квітня
+const POLD={};
+const polKey=(la,lo)=>"pold|"+la.toFixed(2)+"|"+lo.toFixed(2);
+async function polData(la,lo){
+  const k=polKey(la,lo);if(POLD[k])return POLD[k];
+  try{const c=JSON.parse(localStorage.getItem(k));if(c&&c.v===1&&Date.now()-c.t<60*864e5)return POLD[k]=c}catch(e){}
+  const now=new Date(),ly=now.getMonth()>=9?now.getFullYear():now.getFullYear()-1;
+  const r=await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}&start_date=${ly-9}-04-01&end_date=${ly}-09-30&daily=temperature_2m_max,temperature_2m_mean,precipitation_sum,et0_fao_evapotranspiration&timezone=Europe%2FKyiv`);
+  const j=await r.json();if(!j.daily)throw new Error(j.reason||"wx");
+  const d=j.daily,c={v:1,t:Date.now(),y:{}},rd=v=>v==null?null:Math.round(v*10)/10;
+  d.time.forEach((t,i)=>{const m=+t.slice(5,7);if(m<4||m>9)return;const Y=(c.y[t.slice(0,4)]??={mx:[],me:[],pr:[],et:[]});
+    Y.mx.push(rd(d.temperature_2m_max[i]));Y.me.push(rd(d.temperature_2m_mean[i]));Y.pr.push(rd(d.precipitation_sum[i]));Y.et.push(rd(d.et0_fao_evapotranspiration[i]))});
+  for(const y in c.y)if(c.y[y].mx.length<183||c.y[y].mx.includes(null))delete c.y[y];
+  if(Object.keys(c.y).length<3)throw new Error("nodata");
+  try{localStorage.setItem(k,JSON.stringify(c))}catch(e){}
+  return POLD[k]=c;
+}
+function polSim(Y,sd,fao){
+  let g=0,k=sd;const G=silkGDD(fao);
+  while(k<183&&g<G){g+=Math.max(0,Y.me[k]-10);k++}
+  if(g<G)return null;
+  const s=k-1,a=Math.max(0,s-3),b=Math.min(182,s+7); // пилкування ~10 днів довкола появи приймочок
+  let h32=0,h35=0,tx=-99,P=0,E=0;
+  for(let q=a;q<=b;q++){const v=Y.mx[q];if(v>=32)h32++;if(v>=35)h35++;if(v>tx)tx=v}
+  for(let q=Math.max(0,s-20);q<=b;q++){P+=Y.pr[q];E+=Y.et[q]}
+  const D=E-P; // дефіцит вологи за ~4 тижні до і під час цвітіння
+  const lv=h35>=2||(h32>=4&&D>=110)?2:h32>=3||D>=140||(h32>=2&&D>=110)?1:0;
+  return {s,a,b,h32,h35,tx:Math.round(tx),P:Math.round(P),D:Math.round(D),lv};
+}
+const pDay=i=>{const m=MST.findIndex((x,k)=>i<MST[k+1]);return `${i-MST[m]+1} ${["квіт","трав","черв","лип","серп","вер"][m]}`};
+const mdIdx=md=>{const [m,d]=md.split("-").map(Number);return m>=4&&m<=9?MST[m-4]+d-1:0};
+function polChart(Y,r,norm){
+  const W=320,top=30,bh=76,base=top+bh,cw=W/6,X=d=>d/183*W;
+  const mp=MST.slice(0,6).map((a,i)=>Math.round(Y.pr.slice(a,MST[i+1]).reduce((x,y)=>x+y,0)));
+  const mx=Math.max(...mp,...norm,1)*1.12,hh=v=>v/mx*bh;
+  let h=`<svg class="polc" viewBox="0 0 ${W} ${base+34}" role="img" aria-label="Опади по місяцях і період цвітіння">`;
+  if(r)h+=`<rect class="pfl" x="${X(r.a).toFixed(1)}" y="18" width="${(X(r.b+1)-X(r.a)).toFixed(1)}" height="${base}" rx="4"/>`;
+  mp.forEach((v,i)=>{const x=i*cw;
+    h+=`<rect class="pn" x="${(x+cw*.16).toFixed(1)}" y="${(base-hh(norm[i])).toFixed(1)}" width="${(cw*.3).toFixed(1)}" height="${hh(norm[i]).toFixed(1)}" rx="2"/>`;
+    h+=`<rect class="${v<norm[i]*.5?"pd":"py"}" x="${(x+cw*.5).toFixed(1)}" y="${(base-hh(v)).toFixed(1)}" width="${(cw*.34).toFixed(1)}" height="${hh(v).toFixed(1)}" rx="2"/>`;
+    h+=`<text class="pv" x="${(x+cw*.67).toFixed(1)}" y="${(base-hh(v)-4).toFixed(1)}">${v}</text><text class="pm" x="${(x+cw/2).toFixed(1)}" y="${base+31}">${MON[i]}</text>`});
+  h+=`<line class="pb" x1="0" x2="${W}" y1="${base}" y2="${base}"/>`;
+  for(let q=0;q<183;q++){const v=Y.mx[q];if(v>=32)h+=`<rect class="${v>=35?"h35":"h32"}" x="${X(q).toFixed(1)}" y="${base+5}" width="${(W/183+.4).toFixed(1)}" height="9"/>`}
+  if(r)h+=`<text class="pft" x="${Math.min(W-24,Math.max(24,X((r.a+r.b)/2))).toFixed(1)}" y="13">цвітіння</text>`;
+  return h+`</svg>`;
+}
+const PLV=[["ok","Цвітіння в нормальних умовах — запилення без проблем"],["m","Помірний ризик: спека або сухість під час цвітіння, частина пилку може загинути"],["hi","Високий ризик стерилізації пилку: цвітіння збіглося зі спекою і посухою — можлива череззерниця"]];
+function polCard(t,yr,Y,r,norm){
+  if(!r)return `<div class="polk"><h5>${t} · ${yr}</h5><p class="note">До кінця вересня гібрид не зацвів би при такій даті сівби.</p></div>`;
+  return `<div class="polk ${PLV[r.lv][0]}"><h5>${t} · ${yr}</h5>${polChart(Y,r,norm)}
+  <p class="polv"><b>${PLV[r.lv][1]}</b></p>
+  <p class="note">Цвітіння ${pDay(r.a)} – ${pDay(r.b)} · днів зі спекою ≥32 °C: ${r.h32}${r.h35?` (з них ≥35 °C: ${r.h35})`:""} · макс. ${r.tx} °C · опади за 4 тижні: ${r.P} мм${r.D>0?`, дефіцит вологи ${r.D} мм`:""}</p></div>`;
+}
+function polWhere(){const P=ui.pol;
+  if(P.loc.startsWith("f:")){const f=S.fields.find(x=>x.id===P.loc.slice(2)),g=f&&geoOf(f);
+    if(g&&g.length)return {la:g.reduce((a,p)=>a+p[0],0)/g.length,lo:g.reduce((a,p)=>a+p[1],0)/g.length,nm:f.name};
+    const o=f&&oblBy(f.obl);if(o)return {la:o[1],lo:o[2],nm:f.name+" ("+o[0]+" обл.)"}}
+  if(P.loc==="loc"&&LOC){if(LOC.lat!=null)return {la:+LOC.lat,lo:+LOC.lon,nm:LOC.place||LOC.obl+" обл."};const o=oblBy(LOC.obl);if(o)return {la:o[1],lo:o[2],nm:o[0]+" обл."}}
+  const o=oblBy(P.loc.slice(2))||oblBy("Дніпропетровська");return {la:o[1],lo:o[2],nm:o[0]+" обл. (обласний центр)"}}
+function polBody(){
+  if(LOCKED())return LOCK_WX();
+  const P=ui.pol,h=byId(P.h)||[...H].sort((a,b)=>Math.abs(a.fao-220)-Math.abs(b.fao-220))[0];P.h=h.id;
+  const fl=S.fields.filter(f=>f.geo||f.obl);
+  let out=`<div class="polf"><label>Гібрид<select name="ph">${[...H].sort((a,b)=>a.fao-b.fao).map(x=>`<option value="${x.id}" ${x.id===h.id?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
+  <label>Дата сівби<input type="date" name="pd" value="${new Date().getFullYear()+1}-${P.d}" min="${new Date().getFullYear()+1}-04-01" max="${new Date().getFullYear()+1}-06-20"></label>
+  <label>Місце<select name="pl">${LOC?`<option value="loc" ${P.loc==="loc"?"selected":""}>Мій регіон: ${esc(LOC.place||LOC.obl+" обл.")}</option>`:""}${fl.map(f=>`<option value="f:${f.id}" ${P.loc==="f:"+f.id?"selected":""}>Поле: ${esc(f.name)}</option>`).join("")}${OBL.map(o=>`<option value="o:${o[0]}" ${P.loc==="o:"+o[0]?"selected":""}>${o[0]} обл.</option>`).join("")}</select></label></div>`;
+  if(!NET)return out+`<p class="note">Розрахунок працює у встановленому застосунку.</p>`;
+  const w=polWhere(),D=POLD[polKey(w.la,w.lo)];
+  if(!D){if(ui.polErr)return out+`<p class="err">Не вдалося завантажити погоду. Спробуйте пізніше.</p><button class="btn alt sm" data-polre>Спробувати ще</button>`;
+    setTimeout(()=>polLoad(w));return out+`<p class="note" style="text-align:center">Завантажую погоду за 10 сезонів…</p>`}
+  const ys=Object.keys(D.y).sort(),sd=mdIdx(P.d);
+  const def=y=>D.y[y].et.reduce((a,b)=>a+b,0)-D.y[y].pr.reduce((a,b)=>a+b,0);
+  const norm=MST.slice(0,6).map((a,i)=>Math.round(ys.reduce((s,y)=>s+D.y[y].pr.slice(a,MST[i+1]).reduce((x,z)=>x+z,0),0)/ys.length));
+  const R={};ys.forEach(y=>R[y]=polSim(D.y[y],sd,h.fao));
+  const ok=ys.filter(y=>R[y]),dy=[...ys].sort((a,b)=>def(b)-def(a))[0];
+  const st=r=>r.lv*1000+r.h35*60+r.h32*20+Math.max(0,r.D); // наскільки важкі умови цвітіння
+  const wy=[...ok].sort((a,b)=>st(R[b])-st(R[a]))[0],gy=[...ok].filter(y=>y!==wy).sort((a,b)=>st(R[a])-st(R[b]))[0]||wy;
+  const bad=ys.filter(y=>R[y]&&R[y].lv===2).length,mid=ys.filter(y=>R[y]&&R[y].lv===1).length;
+  out+=`<p class="note">${esc(w.nm)} · ${esc(h.name)}, ФАО ${h.fao}, сівба ${pDay(sd)}. Цвітіння розраховано за сумою ефективних температур (~${Math.round(silkGDD(h.fao))} °C від сівби).</p>
+  ${polCard("Сприятливий рік",gy,D.y[gy],R[gy],norm)}${polCard(R[wy]&&R[wy].lv?"Рік, коли цвітіння потрапило на посуху і спеку":"Найважчий рік для цвітіння",wy,D.y[wy],R[wy],norm)}
+  ${dy!==wy&&R[dy]?`<p class="note">У найпосушливішому сезоні ${dy} цей гібрид зацвів ${pDay(R[dy].s)} — ${R[dy].lv?"теж зі стресом.":"раніше чи пізніше за пік спеки і посухи, тож пилок постраждав менше."}</p>`:""}
+  <div class="pleg"><span><i class="py"></i>опади року</span><span><i class="pn"></i>норма</span><span><i class="pfl"></i>цвітіння</span><span><i class="h32"></i>≥32 °C</span><span><i class="h35"></i>≥35 °C</span></div>
+  <h5 class="polh">Усі ${ys.length} сезонів</h5><div class="poly">${ys.map(y=>{const r=R[y];return `<span class="${r?PLV[r.lv][0]:""}" title="${r?PLV[r.lv][1]:""}"><b>’${y.slice(2)}</b>${r?pDay(r.s):"—"}</span>`}).join("")}</div>
+  <p class="polv ${bad?"hi":mid>2?"m":"ok"}"><b>${bad?`У ${bad} з ${ys.length} сезонів цвітіння потрапляло на спеку з посухою`:mid?`Сильної спеки під час цвітіння не було; помірний ризик — у ${mid} з ${ys.length} сезонів`:"За 10 сезонів цвітіння жодного разу не потрапляло на спеку"}</b></p>`;
+  // що дало б менший ризик
+  const sc=(fao,d)=>ys.reduce((s,y)=>{const r=polSim(D.y[y],d,fao);return s+(r?r.lv*2:0)},0),cur=sc(h.fao,sd);
+  if(cur>0){const alt=[];
+    const fs=[...new Set(H.map(x=>x.fao))].map(f=>[f,sc(f,sd)]).filter(([f,v])=>v<cur).sort((a,b)=>a[1]-b[1]||Math.abs(a[0]-h.fao)-Math.abs(b[0]-h.fao)).slice(0,2);
+    for(const [f] of fs){const x=H.filter(q=>q.fao===f)[0];alt.push(`${esc(x.name)} (ФАО ${f}) при тій самій даті сівби`)}
+    for(const dd of [-10,10]){const d2=sd+dd;if(d2>=10&&d2<=75&&sc(h.fao,d2)<cur){alt.push(`сівба ${dd<0?"на 10 днів раніше":"на 10 днів пізніше"} (${pDay(d2)})`);break}}
+    if(alt.length)out+=`<p class="note"><b>Менше ризику:</b> ${alt.join("; ")}.</p>`}
+  return out+`<p class="note">Модель орієнтовна: погода ERA5 (сітка ~25 км — максимуми трохи нижчі, ніж на метеостанції), строк цвітіння ±5 днів. Пилок гине при температурі понад 32–35 °C і низькій вологості повітря, особливо коли бракує вологи в ґрунті.</p>`;
+}
+async function polLoad(w){const k=polKey(w.la,w.lo);if(ui.polBusy===k)return;ui.polBusy=k;ui.polErr=0;
+  try{await polData(w.la,w.lo)}catch(e){ui.polErr=1}ui.polBusy=null;polRender()}
+function polRender(){const el=document.getElementById("polw");if(el)el.innerHTML=polBody()}
 function useful(){
   const it=(h,ico,t,d,x="")=>`<a class="card row" href="${h}" ${x}><span class="hs">${ico}</span><span style="flex:1"><b>${t}</b><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></a>`;
   app.innerHTML=`<div class="hgrid">
@@ -2241,6 +2349,8 @@ function useful(){
   </div>
   <h3 class="sect">Калькулятори</h3>
   <div id="calcw"></div>
+  <section class="card cx pol${ui.polOn?" on":""}" id="polsec"><button type="button" class="cxh" data-polon aria-expanded="${!!ui.polOn}"><span class="hs">${POLI}</span><span class="cxt"><b>Цвітіння і ризик спеки</b><span class="sub">Коли зацвіте гібрид і чи не загине пилок у посуху</span></span><span class="chev" aria-hidden="true">›</span></button>
+    <div class="cxb" id="polw">${ui.polOn?polBody():""}</div></section>
   <section class="card cx fk${ui.fk?" on":""}"><button type="button" class="cxh" data-fk aria-expanded="${!!ui.fk}"><span class="hs">${FKI}</span><span class="cxt"><b>Повідомити про підробку</b><span class="sub">Підозріле насіння під маркою ДМС чи Маїс</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div class="cxb"><ul class="fkl">
       <li>Купуйте насіння в Компанії Маїс або в офіційних дилерів — менеджер підкаже найближчого.</li>
@@ -2318,6 +2428,8 @@ function route(){
 }
 addEventListener("hashchange",()=>{ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=ui.kbNext||null;ui.kbNext=null;if(tab()!=="order")ui.ord=null;if(tab()!=="review")ui.rev=null;else if(ui.revNext){ui.rev=ui.revNext;ui.revNext=null}route();scrollTo(0,0)});
 
+app.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#polw"))return;
+  if(t.name==="ph")ui.pol.h=t.value;else if(t.name==="pl"){ui.pol.loc=t.value;ui.polErr=0}else if(t.name==="pd"&&t.value){const md=t.value.slice(5);if(md>="04-01"&&md<="06-20")ui.pol.d=md}else return;polRender()});
 app.addEventListener("click",e=>{
   const g=k=>e.target.closest("["+k+"]");
   let b;
@@ -2343,6 +2455,9 @@ app.addEventListener("click",e=>{
   else if(b=g("data-fake")){e.preventDefault();orderGo("","",{photo:true,fake:true})}
   else if(b=g("data-srrun")){const f=S.fields.find(x=>x.id===ui.field);if(f)srRun(f)}
   else if(b=g("data-kbt")){const id=b.dataset.kbt;ui.kbt=ui.kbt===id?null:id;kb();if(ui.kbt)document.querySelector(`[data-kbt="${id}"]`).scrollIntoView({block:"nearest"})}
+  else if(b=g("data-polon")){ui.polOn=!ui.polOn;if(ui.polOn&&LOC&&ui.pol.loc==="o:Дніпропетровська")ui.pol.loc="loc";b.parentNode.classList.toggle("on",ui.polOn);b.setAttribute("aria-expanded",ui.polOn);if(ui.polOn)polRender()}
+  else if(b=g("data-polre")){ui.polErr=0;polRender()}
+  else if(b=g("data-polgo")){ui.pol.h=b.dataset.polgo;ui.polOn=1;if(LOC)ui.pol.loc="loc";location.hash="#useful";setTimeout(()=>{const e=document.getElementById("polsec");e&&e.scrollIntoView({block:"start"})},300)}
   else if(b=g("data-fk")){ui.fk=!ui.fk;b.parentNode.classList.toggle("on",ui.fk);b.setAttribute("aria-expanded",ui.fk)}
   else if(b=g("data-fphoto")){const f=fieldOf(b.dataset.fphoto);if(f){const sw=S.ops.filter(o=>o.field===f.id&&o.type==="sow"&&o.hybrid).sort((a,b)=>b.date.localeCompare(a.date))[0];const hh=sw&&H.find(x=>x.name===sw.hybrid);
     orderGo(hh?hh.id:"","",{photo:true,area:f.area||"",comment:`Поле «${f.name}»${f.area?", "+f.area+" га":""}${f.place?", "+f.place:""}${sw?`. Посів ${sw.date}: ${sw.hybrid}${sw.density?", "+sw.density+" тис./га":""}`:""}.`.replace(/\.\./g,".").slice(0,500)})}}
