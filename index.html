@@ -1138,7 +1138,13 @@ function field(f){
 }
 
 // ---------- Полігони ----------
-ui.dyr="all";ui.dob="all";ui.site=null;
+ui.dyr="all";ui.dob=null;ui.site=null;
+// Область за замовчуванням у «Врожаї»: де позначено поле користувача, інакше — його локація
+function dobAuto(obls){
+  const c=[];for(const f of S.fields||[]){if(f.obl)c.push(f.obl);else{const g=geoOf(f);if(g&&g.length){const o=oblAt(g.reduce((a,p)=>a+p[0],0)/g.length,g.reduce((a,p)=>a+p[1],0)/g.length);if(o)c.push(Array.isArray(o)?o[0]:o)}}}
+  if(LOC&&LOC.obl)c.push(LOC.obl);
+  return c.find(o=>obls.includes(o))||"all";
+}
 // NDVI Sentinel-2 L2A (10 м) у точці поля — лише для полігонів із точними координатами поля. [день року, NDVI]
 const NDVI={"Новоіванівське|2025":[[80,0.342],[105,0.494],[107,0.318],[110,0.489],[115,0.45],[120,0.393],[155,0.367],[157,0.418],[160,0.398],[165,0.299],[170,0.35],[175,0.366],[177,0.36],[185,0.379],[187,0.345],[190,0.338],[195,0.31],[197,0.28],[200,0.361],[205,0.364],[210,0.368],[217,0.461],[220,0.477],[225,0.423],[227,0.418],[240,0.431],[245,0.377],[250,0.393],[255,0.365],[257,0.334],[265,0.348],[270,0.107],[277,0.326],[287,0.269]]};
 // Знімки з космосу: Sentinel-2, ділянка 2×2 км навколо точки поля. [дата, NDVI у точці, фото, NDVI-карта]
@@ -1201,6 +1207,7 @@ const PLL={"Костянтинівка":[49.406,28.814],"Новоіванівс�
 function demo(){
   if(ui.site!=null){const d=DEMO[ui.site];app.innerHTML=`<button class="back" data-back>← Врожай</button><div class="card site" style="cursor:default">${siteHTML(d)}</div>`;return}
   const obls=[...new Set([...DEMO.map(d=>d.o),...H.flatMap(h=>h.site.f.map(x=>x[1]).filter(Boolean))])].sort((a,b)=>a.localeCompare(b,"uk"));
+  if(ui.dob==null)ui.dob=dobAuto(obls);
   const list=DEMO.filter(d=>(ui.dyr==="all"||d.yr===+ui.dyr)&&(ui.dob==="all"||d.o===ui.dob)).sort((a,b)=>b.yr-a.yr||a.o.localeCompare(b.o));
   // зведення: індекс гібридів у вибірці
   const agg={};for(const d of list)if(d.n>=3)for(const [k,[y]] of Object.entries(d.r)){(agg[k]=agg[k]||[]).push(y/d.avg*100)}
@@ -2737,7 +2744,7 @@ function route(){
   else if(t==="contact")contact();
   else profile();
 }
-addEventListener("hashchange",()=>{ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=ui.kbNext||null;ui.kbNext=null;if(tab()!=="order")ui.ord=null;if(tab()!=="review")ui.rev=null;else if(ui.revNext){ui.rev=ui.revNext;ui.revNext=null}route();scrollTo(0,0)});
+addEventListener("hashchange",()=>{if(tab()==="demo"&&!ui.dobKeep)ui.dob=null;ui.dobKeep=0;ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=ui.kbNext||null;ui.kbNext=null;if(tab()!=="order")ui.ord=null;if(tab()!=="review")ui.rev=null;else if(ui.revNext){ui.rev=ui.revNext;ui.revNext=null}route();scrollTo(0,0)});
 
 app.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#polw"))return;
   if(t.name==="ph")ui.pol.h=t.value;else if(t.name==="pl"){ui.pol.loc=t.value;ui.polErr=0}else if(t.name==="pd"&&t.value){const md=t.value.slice(5);if(md>="04-01"&&md<="06-20")ui.pol.d=md}else return;polRender()});
@@ -2813,7 +2820,7 @@ app.addEventListener("click",e=>{
     if(best!=null){ui.msel=ui.msel===best?null:best;demo()}}
   else if(b=g("data-mm")){ui.mm=b.dataset.mm;demo()}
   else if(b=g("data-mv")){ui.mv=b.dataset.mv;demo()}
-  else if(b=g("data-hmap")){ui.mh=b.dataset.hmap;ui.mm="abs";ui.msel=null;ui.dyr="all";ui.dob="all";ui.hyb=null;location.hash="#demo";scrollTo(0,0)}
+  else if(b=g("data-hmap")){ui.mh=b.dataset.hmap;ui.mm="abs";ui.msel=null;ui.dyr="all";ui.dob="all";ui.dobKeep=1;ui.hyb=null;location.hash="#demo";scrollTo(0,0)}
   else if(b=g("data-newop")){opForm(null,b.dataset.newop?{field:b.dataset.newop}:{})}
   else if(b=g("data-sowh")){opForm(null,{type:"sow",hybrid:byId(b.dataset.sowh).name})}
   else if(b=g("data-op")){const o=S.ops.find(x=>x.id===b.dataset.op);if(o)opForm(o)}
