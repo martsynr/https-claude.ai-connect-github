@@ -190,6 +190,7 @@ textarea{height:80px;padding:10px 12px}
 .satc h4{margin:0}
 .saov{position:absolute;inset:0;display:grid;place-items:center;background:light-dark(#ffffffb8,#0b1a12b8);border-radius:inherit}.saov .sani{width:80%;margin:0}
 .srlw rect{fill:#0b3b29;opacity:.55}.srleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin:6px 0 0}.srleg i{flex:0 0 90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#0b3b29,#4f8a55,#c4d40f,#f2c200,#b8740a)}.srleg b{margin-left:auto;font-weight:500;display:flex;align-items:center;gap:4px}.srleg u{width:10px;height:10px;background:#0b3b29;opacity:.55;border-radius:2px}
+.sload{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px 0;font-size:13px;color:var(--mut);text-align:center}.sload .sani{max-width:260px;margin:0 auto}.sload.sm{flex-direction:row;gap:10px;text-align:left;margin:6px 0}.sload.sm .sani{width:84px;flex:none;margin:0}
 .sani{display:block;width:100%;max-width:300px;margin:8px auto 2px;overflow:visible}
 .sani .safl{fill:light-dark(#dcebc4,#22472f);stroke:var(--leaf);stroke-width:1.5}.sani .sarw{stroke:light-dark(#6fa55a,#4f8a55)}
 .sani .sapn{fill:#c4d40f;stroke:#0b3b29;stroke-width:1.2}.sani .sabd{fill:#f2c200;stroke:#0b3b29;stroke-width:1.4}.sani .sadi{fill:#0b3b29}
@@ -825,6 +826,7 @@ function recBlock(){
     ${LOC?`<button class="back" data-locedit style="padding:0 4px">${edit?"Готово":"Змінити"}</button>`:""}</div>
     ${edit?`<div class="bar" style="margin:10px 0 0"><button class="btn" data-locate>📍 За GPS</button>${sel}</div>${placeUI()}`:""}
     ${LOC&&LOCKED()?`<div class="lkmap">${miniMap()}</div>${LOCK_WX()}`:LOC?`<div class="wgrid">${miniMap()}${drought()}</div>
+    ${LOC&&!LOCKED()&&LOC.lat!=null&&!LIVE&&ui.wxLoad?satLoad("Завантажую погоду для вашої точки… Поки показано обласний центр.",1):""}
     ${rg?regionCharts(rg)+regionKpi(rg):""}
     ${rg?`<div class="wxbtns"><button class="wxbtn" data-wxopen="p" aria-expanded="${ui.wxOpen&&ui.wxh!=="t"}"><span class="wxi">${RAINI}</span><span>Опади</span></button><button class="wxbtn" data-wxopen="t" aria-expanded="${ui.wxOpen&&ui.wxh==="t"}"><span class="wxi">${THERMI}</span><span>Температура</span></button></div>${ui.wxOpen?wxBlock():""}`:""}
     ${sowLine()}`:""}
@@ -840,7 +842,7 @@ function sowLine(){
   const k=LOC.lat!=null?LOC.lat.toFixed(2)+","+LOC.lon.toFixed(2):LOC.obl,S=SOIL&&SOIL.k===k&&SOIL.d?SOIL.d:null;
   return `<div class="sowl"><span class="sowi">${SPROUTI}</span><span><b>Сівба: ґрунт +10°C ${n.sx?"орієнтовно":"зазвичай"} ~${esc(doyStr(n.s))}</b>
     <span class="sub" style="display:block">За 10 років — від ${esc(doyStr(n.s0))} до ${esc(doyStr(n.s1))}. Глибина 0–7 см, стійкий прогрів.${n.sx&&LOC.lat==null?" Оцінка за температурою повітря — точніше для вашої точки за GPS.":""}</span>
-    ${S?`<span class="soilnow">Зараз ґрунт <b>${S.now.toFixed(1).replace(".",",")}°C</b>${S.now>=10?" — уже прогрівся до +10°C":S.at?` · за прогнозом +10°C з ~${esc(new Date(S.at).toLocaleDateString("uk-UA",{day:"numeric",month:"long"}))}`:" · за 10 днів +10°C не очікується"}</span>`:""}</span></div>`;
+    ${S?`<span class="soilnow">Зараз ґрунт <b>${S.now.toFixed(1).replace(".",",")}°C</b>${S.now>=10?" — уже прогрівся до +10°C":S.at?` · за прогнозом +10°C з ~${esc(new Date(S.at).toLocaleDateString("uk-UA",{day:"numeric",month:"long"}))}`:" · за 10 днів +10°C не очікується"}</span>`:SOIL&&SOIL.k===k&&SOIL.busy?satLoad("Отримую прогноз температури ґрунту…",1):""}</span></div>`;
 }
 async function soilLoad(){
   const o=oblBy(LOC.obl),la=LOC.lat??o[1],lo=LOC.lon??o[2],k=LOC.lat!=null?LOC.lat.toFixed(2)+","+LOC.lon.toFixed(2):LOC.obl;
@@ -927,7 +929,7 @@ function wxBlock(){
   const yr=ui.wxYr&&w.y[ui.wxYr]?ui.wxYr:last,b=w.y[yr],B={g:b[0],p:b[1],e:b[2],h:b[3],hj:b[4],w:b[5],mp:b[6],mt:b[7]};
   const nd=n.e-n.p,dd=cl.def-nd,verdict=dd>120?"значно посушливіше за норму":dd>50?"посушливіше за норму":dd<-50?"вологіше за норму":"близько до норми";
   return `<div class="wxd"><span class="sub">${esc(cl.src[0].toUpperCase()+cl.src.slice(1))}.</span>
-    ${LOC.lat!=null&&!LIVE&&ui.wxLoad?`<p class="sub">Завантажую погоду для вашої точки… Поки показано обласний центр.</p>`:""}
+    ${LOC.lat!=null&&!LIVE&&ui.wxLoad?satLoad("Завантажую погоду для вашої точки… Поки показано обласний центр.",1):""}
     <div class="hint" style="margin:10px 0">Останні 3 сезони: ${verdict} — дефіцит вологи ${Math.round(cl.def)} мм за сезон (норма ~${Math.round(nd)}), ${Math.round(cl.h)} спекотних днів, сума ефективних температур ${Math.round(cl.g)}. ${n.s?`Ґрунт (0–7 см) стійко прогрівається до +10°C зазвичай ${esc(doyStr(n.s))} — орієнтир для початку сівби.`:`Стійкий перехід повітря через +10°C зазвичай ${esc(doyStr(n.w))}.`}</div>
     ${wxHist(w,yr)}
     <h4 style="margin:12px 0 4px">Сезон ${yr}</h4>
@@ -1480,6 +1482,8 @@ const TER="https://elevation-tiles-prod.s3.amazonaws.com/terrarium/";
 const SGURL="https://rest.isric.org/soilgrids/v2.0/properties/query";
 let SRUN=null;
 const srKey=f=>"soilrel|"+f.id;
+// Завантаження погоди чи ґрунту — анімація супутника з підписом (sm — компактна, в рядок)
+const satLoad=(m,sm)=>`<span class="sload${sm?" sm":""}" role="status">${SATANI}<span>${esc(m)}</span></span>`;
 function srGet(f){try{const c=JSON.parse(localStorage.getItem(srKey(f)));return c&&c.g===f.geo?c:null}catch(e){return null}}
 function srPut(f,c){try{localStorage.setItem(srKey(f),JSON.stringify(c))}catch(e){}}
 const t2x=(lon,z)=>(lon+180)/360*2**z,t2y=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
@@ -1570,7 +1574,7 @@ const ASP=["північ","схід","південь","захід"];
 function soilField(f){
   if(LOCKED()||!NET||!geoOf(f))return "";
   const c=srGet(f),h=`<h4 class="sath">${SOILI}Ґрунт і рельєф</h4>`;
-  if(SRUN===f.id)return `<div class="card satc">${h}${SATANI}<p class="note" style="text-align:center">Визначаю ґрунт і рельєф поля…</p></div>`;
+  if(SRUN===f.id)return `<div class="card satc">${h}${satLoad("Визначаю ґрунт і рельєф поля…")}</div>`;
   if(!c)return `<div class="card satc">${h}<p class="note">Кислотність, гумус і механічний склад ґрунту, перепад висот, схили і пониження, де застоюється вода, — за межами вашого поля.</p><button class="btn" data-srrun>Визначити ґрунт і рельєф</button></div>`;
   const s=c.s,r=c.r,fx=(v,d=1)=>v==null?"—":String(v.toFixed?v.toFixed(d):v).replace(".",",");
   const tips=soilTips(s||{},r);
@@ -2314,7 +2318,7 @@ function polBody(){
   if(!NET)return out+`<p class="note">Розрахунок працює у встановленому застосунку.</p>`;
   const w=polWhere(),D=POLD[polKey(w.la,w.lo)];
   if(!D){if(ui.polErr)return out+`<p class="err">Не вдалося завантажити погоду. Спробуйте пізніше.</p><button class="btn alt sm" data-polre>Спробувати ще</button>`;
-    setTimeout(()=>polLoad(w));return out+`<p class="note" style="text-align:center">Завантажую погоду за 10 сезонів…</p>`}
+    setTimeout(()=>polLoad(w));return out+satLoad("Завантажую погоду за 10 сезонів…")}
   const ys=Object.keys(D.y).sort(),sd=mdIdx(P.d);
   const def=y=>D.y[y].et.reduce((a,b)=>a+b,0)-D.y[y].pr.reduce((a,b)=>a+b,0);
   const norm=MST.slice(0,6).map((a,i)=>Math.round(ys.reduce((s,y)=>s+D.y[y].pr.slice(a,MST[i+1]).reduce((x,z)=>x+z,0),0)/ys.length));
