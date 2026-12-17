@@ -2303,14 +2303,17 @@ function calSet(m,anim){
 function calLabels(r){document.querySelectorAll("#cwg .ck text").forEach((t,i)=>t.setAttribute("transform",`rotate(${-i*30-r} 0 ${CWLR})`))}
 function calBind(){
   const w=$("#cwh"),g=$("#cwg"),area=$(".calw");CALR=-ui.calM*30;
-  let x0=null,y0=0,r0=0,drag=false,id=null;
-  area.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;x0=e.clientX;y0=e.clientY;r0=CALR;drag=false;id=e.pointerId});
-  area.addEventListener("pointermove",e=>{if(x0==null||e.pointerId!==id)return;const dx=e.clientX-x0,dy=e.clientY-y0;
-    if(!drag){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;drag=true;try{area.setPointerCapture(id)}catch(x){}}
+  let x0=null,y0=0,r0=0,drag=false,id=null,mv=0,vert=false;
+  area.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;x0=e.clientX;y0=e.clientY;r0=CALR;drag=false;id=e.pointerId;mv=0;vert=false});
+  area.addEventListener("pointermove",e=>{if(x0==null||e.pointerId!==id)return;const dx=e.clientX-x0,dy=e.clientY-y0;mv=Math.max(mv,Math.hypot(dx,dy));
+    if(vert)return;
+    if(!drag){if(Math.abs(dy)>=10&&Math.abs(dy)>Math.abs(dx)){vert=true;return} // вертикальний жест — це прокрутка сторінки, колесо не чіпаємо
+      if(Math.abs(dx)<12||Math.abs(dx)<1.5*Math.abs(dy))return;drag=true;try{area.setPointerCapture(id)}catch(x){}}
     const r=r0+dx*.6;CALR=r;g.style.transition="none";g.style.transform=`rotate(${r}deg)`;calLabels(r);
     const m=((Math.round(-r/30)%12)+12)%12;if(m!==ui.calM){ui.calM=m;document.querySelectorAll("#cwg .ck").forEach((e,i)=>e.classList.toggle("on",i===m));try{navigator.vibrate&&navigator.vibrate(5)}catch(x){}const cm=$(".cwm");if(cm)cm.textContent=MS[m].toUpperCase()}});
   const end=e=>{if(x0==null)return;const wasDrag=drag;x0=null;drag=false;
     if(wasDrag){calSet(Math.round(-CALR/30));return}
+    if(vert||mv>8)return; // це був рух пальцем, а не дотик до зернини
     const k=e.target.closest&&e.target.closest("[data-cm]");if(k)calSet(+k.dataset.cm)};
   area.addEventListener("pointerup",end);area.addEventListener("pointercancel",()=>{if(drag)calSet(Math.round(-CALR/30));x0=null;drag=false});
   area.addEventListener("click",e=>{const b=e.target.closest("[data-cstep]");if(b)calSet(ui.calM+ +b.dataset.cstep)});
