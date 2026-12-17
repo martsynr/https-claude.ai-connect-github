@@ -1311,7 +1311,7 @@ function fieldForm(f){
   frm.onclick=e=>{
     if(e.target.closest("[data-close]"))dlg.close();
     const d=e.target.closest("[data-delf]");
-    if(d&&d.dataset.sure){const now=Date.now();S.fields=S.fields.filter(x=>x.id!==f.id);S.del[f.id]=now;S.ops.filter(o=>o.field===f.id).forEach(o=>S.del[o.id]=now);S.ops=S.ops.filter(o=>o.field!==f.id);save();ui.field=null;dlg.close();location.hash="#fields";route();toast("Поле видалено")}
+    if(d&&d.dataset.sure){const now=Date.now();S.fields=S.fields.filter(x=>x.id!==f.id);S.del[f.id]=now;satClear(satKeys(f.id));S.ops.filter(o=>o.field===f.id).forEach(o=>S.del[o.id]=now);S.ops=S.ops.filter(o=>o.field!==f.id);save();ui.field=null;dlg.close();location.hash="#fields";route();toast("Поле видалено")}
     else if(d){d.dataset.sure=1;d.textContent="Видалити разом із записами?"}
   };
   frm.onsubmit=e=>{e.preventDefault();const d=new FormData(frm);f.name=d.get("name").trim();f.place=d.get("place");f.obl=d.get("obl")||"";
@@ -1394,6 +1394,11 @@ const S2="https://sentinel-cogs.s3.us-west-2.amazonaws.com/";
 let SATRUN=null;
 const satYr=()=>{const n=new Date();return n.getMonth()>=3?n.getFullYear():n.getFullYear()-1};
 const satKey=(f,yr)=>"agro-sat-"+f.id+"-"+yr;
+// Збережені на телефоні знімки: перелік ключів і розмір (data-URL — ASCII, тож 1 символ ≈ 1 байт)
+function satKeys(fid){const p="agro-sat-"+(fid?fid+"-":""),o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(p))o.push(k)}return o}
+const satSize=ks=>ks.reduce((a,k)=>a+(localStorage.getItem(k)||"").length,0);
+const fmtMB=b=>b<1048576?Math.max(1,Math.round(b/1024))+" КБ":(b/1048576).toFixed(1).replace(".",",")+" МБ";
+function satClear(ks){ks.forEach(k=>localStorage.removeItem(k))}
 function satGet(f,yr){try{const c=JSON.parse(localStorage.getItem(satKey(f,yr)));return c&&c.g===f.geo?c:null}catch(e){return null}}
 function satPut(f,yr,c){for(let k=0;k<3;k++){try{localStorage.setItem(satKey(f,yr),JSON.stringify(c));return}catch(e){ // місця мало — спершу викидаємо фото, потім старші NDVI-картинки
   if(k===0)c.s.forEach(s=>delete s.ph);else c.s.slice(0,-4).forEach(s=>delete s.im)}}}
@@ -1630,7 +1635,7 @@ function satField(f){
   }
   return `<div class="card satc"><div class="fl"><h4 class="sath">${HICO.sat}Супутникові дані</h4><span class="note">${geoArea(g).toFixed(1)} га за обрисом</span></div>
   <div class="chips" role="group" aria-label="Сезон" style="margin-top:8px">${yrs}</div>${body}
-  <div class="acts" style="margin-top:8px"><button class="btn alt sm" data-geo>Змінити обрис</button></div></div>`;
+  <div class="acts" style="margin-top:8px"><button class="btn alt sm" data-geo>Змінити обрис</button>${run?"":(()=>{const ks=satKeys(f.id);return ks.length?`<button class="btn alt sm" data-satdel>Видалити знімки · ${fmtMB(satSize(ks))}</button>`:""})()}</div></div>`;
 }
 
 // ---------- Головний екран ----------
@@ -1823,7 +1828,8 @@ function profile(){
   <div class="card"><h4>Місцезнаходження</h4><p class="sub" style="margin:4px 0 10px">${LOC&&LOC.obl?`${esc([LOC.place,LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · зона «${esc(ZONES[ui.zone])}»`:"Не вказано — рекомендації гібридів показуються для зони Лісостеп."}</p>
     <button class="btn alt sm" data-locate>${LOC?"Оновити за GPS":"Визначити за GPS"}</button></div>
   <div class="card"><h4>Мої дані</h4><p class="sub" style="margin:4px 0 10px">${S.fields.length} ${plural(S.fields.length,"поле","поля","полів")} · ${S.ops.length} ${plural(S.ops.length,"запис","записи","записів")} у щоденнику</p>
-    <div class="acts" style="margin:0"><a class="btn alt sm" href="#fields">Мої поля</a><a class="btn alt sm" href="#log">Щоденник</a><button class="btn alt sm" data-csv>Скопіювати CSV</button></div></div>
+    <div class="acts" style="margin:0"><a class="btn alt sm" href="#fields">Мої поля</a><a class="btn alt sm" href="#log">Щоденник</a><button class="btn alt sm" data-csv>Скопіювати CSV</button></div>
+    ${(()=>{const ks=satKeys();return ks.length?`<p class="sub" style="margin:12px 0 8px">Супутникові знімки на телефоні: <b>${fmtMB(satSize(ks))}</b> · ${(n=>n+" "+plural(n,"поле","поля","полів"))(new Set(ks.map(k=>k.slice(9,k.lastIndexOf("-")))).size)}</p><button class="btn alt sm" data-satclr>Видалити всі знімки</button>`:""})()}</div>
   <div class="list plinks">
     ${ANDR&&!STANDALONE?`<a class="card row" href="install.html" target="_blank" rel="noopener"><span style="flex:1"><b>Застосунок для Android</b><span class="sub" style="display:block">Завантажити і встановити на телефон</span></span><span class="go">›</span></a>`:""}
     <a class="card row" href="privacy.html" target="_blank" rel="noopener"><span style="flex:1"><b>Політика конфіденційності</b><span class="sub" style="display:block">І джерела даних, якими користується застосунок</span></span><span class="go">›</span></a>
@@ -2575,6 +2581,8 @@ app.addEventListener("click",e=>{
   else if(g("data-geo"))mapEdit(fieldOf(ui.field));
   else if(g("data-satrun"))satRun(fieldOf(ui.field),+(ui.nyr||satYr()));
   else if(g("data-satstop")){if(SATRUN)SATRUN.stop=true}
+  else if(g("data-satdel")){const f=fieldOf(ui.field);if(f&&confirm("Видалити з телефона всі завантажені супутникові знімки цього поля? Їх можна буде завантажити знову."))satClear(satKeys(f.id)),ui.nsi=null,route(),toast("Знімки поля видалено")}
+  else if(g("data-satclr")){if(confirm("Видалити з телефона супутникові знімки всіх полів? Поля і записи щоденника залишаться."))satClear(satKeys()),route(),toast("Знімки видалено")}
   else if(b=g("data-nyr")){ui.nyr=b.dataset.nyr;ui.nsi=null;route()}
   else if(b=g("data-nsi")){ui.nsi=+b.dataset.nsi;route()}
   else if(b=g("data-satk2")){ui.satK2=b.dataset.satk2;route()}
