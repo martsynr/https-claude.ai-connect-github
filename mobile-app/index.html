@@ -418,6 +418,7 @@ body[data-t=home] #ttl{font-size:32px;line-height:1.05}body[data-t=home] #sub{fo
 .picadd{aspect-ratio:1;border:2px dashed var(--line);border-radius:12px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0!important;color:var(--leaf);font:700 12px Montserrat,sans-serif;cursor:pointer;text-align:center}
 .picadd input{display:none!important}.picadd span{font-size:28px;line-height:1}.picadd:active{transform:scale(.97)}
 .phb{background:var(--card);color:var(--ink);border:1.5px solid var(--deep)}
+.ibt{display:inline-flex;align-items:center;justify-content:center;gap:8px}.ibt svg{width:20px;height:20px;flex:none}.btn.sm.ibt svg{width:17px;height:17px}.phb.ibt svg{width:22px;height:22px;color:var(--leaf)}
 .phv{display:grid;gap:8px;max-height:65vh;overflow:auto}.phv img{width:100%;border-radius:10px;display:block}
 </style>
 </head>
@@ -1072,7 +1073,7 @@ function field(f){
     <div class="kpi"><b>${esc((ops.filter(o=>o.type==="sow").pop()||{}).hybrid||"—")}</b><span>гібрид</span></div>
     <div class="kpi"><b>${harv.length?esc(harv[harv.length-1].yield):"—"}</b><span>т/га урожай</span></div>
   </div>
-  <div class="acts" style="margin-bottom:6px"><button class="btn" data-newop="${esc(f.id)}">+ Запис</button><button class="btn alt" data-editfield="${esc(f.id)}">Змінити поле</button><button class="btn alt" data-fphoto="${esc(f.id)}">📷 Фото менеджеру</button></div>
+  <div class="acts" style="margin-bottom:6px"><button class="btn" data-newop="${esc(f.id)}">+ Запис</button><button class="btn alt" data-editfield="${esc(f.id)}">Змінити поле</button><button class="btn alt ibt" data-fphoto="${esc(f.id)}">${CAMI}Фото менеджеру</button></div>
   ${satField(f)}
   ${soilField(f)}
   ${LOCKED()?LOCK_WX():(()=>{const ob=oblBy(f.obl)?f.obl:OBL.find(x=>(f.place||"").startsWith(x[0]))?.[0];
@@ -2163,7 +2164,7 @@ function orders(){
     ${o.comment?`<p class="ocm">${esc(o.comment)}</p>`:""}
     ${o.uid?`<p class="sub loyo">${o.bags?`🎁 Нараховано ${fmtPts(o.bags*PTS.bag)} балів за ${o.bags} ${plural(o.bags,"мішок","мішки","мішків")}`:"🎁 Клієнт у бонусній програмі"}${o.usePts?" · <b>хоче використати бали</b>":""}</p>`:""}
     ${o.note?`<p class="sub" style="margin:4px 0 0">📝 ${esc(o.note)}${o.mgr?` — ${esc(o.mgr)}`:""}</p>`:""}
-    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm" data-ophoto="${o.id}">📷 Фото (${o.photos})</button>`:""}${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
+    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm ibt" data-ophoto="${o.id}">${CAMI}Фото (${o.photos})</button>`:""}${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
   <div class="acts"><button class="btn alt" data-oxls>Вивантажити в Excel</button></div>`;
 }
 // ---------- Статистика для менеджера ----------
@@ -2442,13 +2443,14 @@ function useful(){
 // ---------- Контакти ----------
 const CONTACT={hot:"0800302215",hotT:"0 800 30-22-15",off:"+380566322215",offT:"0 566 32-22-15",mob:"+380672304098",mobT:"067 230-40-98",mail:"marketing@mais-seeds.com",
   addr:"вул. Музейна, 11, м. Синельникове, 52502",map:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("вул. Музейна 11, Синельникове, Дніпропетровська область")};
+const CAMI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h3l1.6-2.5h5.8l1.6 2.5h3A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5V9a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13.5" r="3.6"/><path d="M17.6 10.4h.01"/></svg>`;
 function contact(){
   const C=CONTACT,ln=(h,ico,t,d)=>`<a class="card row" href="${h}" ${/^https/.test(h)?'target="_blank" rel="noopener"':""}><span class="hs">${ico}</span><span style="flex:1"><b>${t}</b><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></a>`;
   const PH=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l1.8 4.6-2.4 1.5a11 11 0 0 0 6.5 6.5l1.5-2.4 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>`;
   const ML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>`;
   app.innerHTML=`<a class="hotl" href="tel:${C.hot}"><span class="hi">${PH}</span><span><small>Гаряча лінія · безкоштовно</small><b>${C.hotT}</b><small>Пн–Пт, 8:00–17:00</small></span></a>
   <button class="btn big" data-order="">Замовити дзвінок менеджера</button>
-  <button class="btn big alt phb" data-photo="">📷 Надіслати фото менеджеру</button>
+  <button class="btn big alt phb ibt" data-photo="">${CAMI}Надіслати фото менеджеру</button>
     <div class="hmore" style="margin-top:12px"><a class="card row fk" href="#order" data-fake><span class="hs">${FKI}</span><span style="flex:1"><b>Повідомити про підробку</b><span class="sub" style="display:block">Підозріле насіння під маркою ДМС чи Маїс</span></span><span class="go" aria-hidden="true">›</span></a></div>
   <h3 class="sect">Месенджери</h3>
   <div class="msgb">
