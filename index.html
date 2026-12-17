@@ -373,6 +373,11 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .ord{border-left:4px solid var(--line)}.ord.st-new{border-left-color:var(--corn)}.ord.st-work{border-left-color:#2e6aa3}.ord.st-done{border-left-color:#2f7d4f;opacity:.85}.ord.st-cancel{opacity:.6}
 .ord a{color:var(--leaf);font-weight:700}.ord a.btn{color:#fff;text-decoration:none;background:var(--deep)}.ord .btn{color:#fff}.ord .btn.alt{color:var(--ink)}
 .stb{font:700 11px Montserrat,sans-serif;padding:3px 9px;border-radius:99px;background:var(--panel);white-space:nowrap}.st-new .stb{background:var(--corn);color:var(--deep)}
+.purk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.purk>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut)}.purk b{display:block;font:800 22px/1.1 Montserrat,sans-serif;color:var(--ink)}
+.pury h5{display:flex;justify-content:space-between;margin:14px 0 2px;font:800 15px Montserrat,sans-serif;color:light-dark(#0b3b29,#cfe0c6)}.pury h5 span{font:600 13px Montserrat,sans-serif;color:var(--mut)}
+.purr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.purr a{color:var(--leaf);font-weight:700;text-decoration:none}.purr span{font-weight:700}.purr b{white-space:nowrap}
+.purst{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#fff6d6,#3a3214);font-size:13px}.pur .lnk{background:none;border:0;color:var(--leaf);font:inherit;font-size:14px;font-weight:700;padding:8px 0 0;cursor:pointer}
+.pure{display:grid;grid-template-columns:84px 1fr 70px 34px;gap:6px;margin-bottom:6px}.pure select,.pure input{height:40px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font:inherit;font-size:15px;background:var(--card);color:var(--ink);min-width:0}.pure .pdel{border:0;background:var(--panel);border-radius:10px;font-size:20px;color:var(--mut);cursor:pointer}
 .loy .loyh{display:flex;align-items:center;gap:10px;font:700 17px Montserrat,sans-serif}.loy .hs svg,.loyhm .hs svg{width:22px;height:22px}
 .loyb{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px}.loyb b{font:800 40px/1 Montserrat,sans-serif;color:light-dark(var(--deep),var(--corn))}.loyb span{color:var(--mut)}
 .loyr{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.loyr li{display:flex;gap:10px;align-items:baseline;font-size:14px}.loyr b{min-width:58px;font:800 15px Montserrat,sans-serif;color:var(--leaf)}
@@ -1833,6 +1838,7 @@ function profile(){
   ${MGR?`<a class="card row mgrl" href="#orders"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Заявки клієнтів</b><span class="sub" style="display:block">${ORDERS?ORDERS.filter(o=>o.status==="new").length+" нових · "+ORDERS.length+" усього":"Завантажую…"}</span></span><span class="go">›</span></a>`:""}
   ${inboxBlock()}
   ${loyCard()}
+  ${purCard()}
   ${myOrders()}
   <div class="card">${pch("loc","Місцезнаходження")}<p class="sub" style="margin:4px 0 10px">${LOC&&LOC.obl?`${esc([LOC.place,LOC.raion,LOC.obl+" обл."].filter(Boolean).join(", "))} · зона «${esc(ZONES[ui.zone])}»`:"Не вказано — рекомендації гібридів показуються для зони Лісостеп."}</p>
     <button class="btn alt sm" data-locate>${LOC?"Оновити за GPS":"Визначити за GPS"}</button></div>
@@ -1880,6 +1886,7 @@ function picsBind(){const o=ui.ord,w=$("#pics");if(!w)return;w.innerHTML=picsHTM
   w.querySelectorAll("[data-picdel]").forEach(b=>b.onclick=()=>{o.pics.splice(+b.dataset.picdel,1);picsBind()})}
 function order(){
   const o=ui.ord||(ui.ord={h:(ui.hyb||CALC.h||""),qty:"",sent:false,err:"",pics:[]});o.pics=o.pics||[];o.v=o.v||{};
+  if(o.sync)return purSyncForm(o);
   if(o.fake){$("#ttl").textContent="Повідомити про підробку";$("#sub").textContent="Ми перевіримо партію і продавця"}
   else if(o.photo){$("#ttl").textContent="Фото менеджеру";$("#sub").textContent="Поле, качан чи листя — менеджер подивиться і передзвонить"}
   if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>${o.fake?"Дякуємо за повідомлення":o.photo?"Фото надіслано":"Заявку надіслано"}</h2>
@@ -1988,12 +1995,12 @@ if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("messag
 // 100 за мішок (посівну одиницю) — нараховує менеджер у заявці, 1000 за відгук — після схвалення менеджером.
 const PTS={signup:1000,bag:100,review:1000};
 const TX_N={signup:"Реєстрація",buy:"Купівля насіння",review:"Відгук про гібрид",spend:"Використано бали"};
-let LOY=null,LOY_UNSUB=[];
+let LOY=null,LOY_UNSUB=[],PUR=null;
 const sts=()=>firebase.firestore.FieldValue.serverTimestamp();
 const loyRef=uid=>FB.db.doc("loyalty/"+uid);
 const fmtPts=n=>(n||0).toLocaleString("uk-UA");
 async function loyInit(){
-  LOY_UNSUB.forEach(f=>f());LOY_UNSUB=[];LOY=null;
+  LOY_UNSUB.forEach(f=>f());LOY_UNSUB=[];LOY=null;PUR=null;
   if(!USER||!FB)return;
   const uid=USER.uid,ref=loyRef(uid);
   try{
@@ -2005,6 +2012,10 @@ async function loyInit(){
   }catch(e){}
   if(!USER||USER.uid!==uid)return;
   LOY={bal:null,tx:[]};
+  // Історія покупок з обліку компанії: purchases/{uid} {items:[{y,h,q}],upd} — вносить менеджер на запит синхронізації
+  LOY_UNSUB.push(FB.db.doc("purchases/"+uid).onSnapshot(s=>{PUR=s.exists?s.data():{items:[]};loyUpd();
+    const t=PUR.upd&&PUR.upd.toMillis?PUR.upd.toMillis():0;
+    if(t)inboxAdd({id:"pur_"+uid+"_"+t,t,kind:"app",title:"Покупки синхронізовано",body:`${(PUR.items||[]).length} ${plural((PUR.items||[]).length,"позиція","позиції","позицій")} з обліку Компанії Маїс`,link:"#profile",read:Date.now()-t>3*864e5})},()=>{PUR={items:[],err:1};loyUpd()}));
   LOY_UNSUB.push(ref.onSnapshot(s=>{LOY.bal=s.exists?s.data().bal:0;loyUpd()},()=>{}));
   LOY_UNSUB.push(ref.collection("tx").orderBy("created","desc").limit(30).onSnapshot(s=>{LOY.tx=s.docs.map(x=>({id:x.id,...x.data()}));loyUpd();
     for(const x of LOY.tx){if(!x.created||!x.created.toMillis)continue;const t=x.created.toMillis(),p=+x.pts||0;
@@ -2029,6 +2040,103 @@ function loyCard(){
     <div class="acts" style="margin:10px 0 0"><a class="btn sm" href="#catalog">Обрати гібрид</a><button class="btn alt sm" data-rev="">Залишити відгук</button></div>
     ${tx.length?`<h4 style="margin:14px 0 4px">Історія</h4><div class="loyt">${tx.map(x=>{const d=x.created&&x.created.toDate?x.created.toDate():null;return `<div><span>${esc(TX_N[x.type]||x.type)}${x.note?`<small>${esc(x.note)}</small>`:""}</span><span><b class="${x.pts<0?"m":""}">${x.pts>0?"+":""}${fmtPts(x.pts)}</b><small>${d?d.toLocaleDateString("uk-UA"):""}</small></span></div>`}).join("")}</div>`:""}
   </div>`;
+}
+const PURI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7.5h11l1.3 12.2a1.6 1.6 0 0 1-1.6 1.8H6.8a1.6 1.6 0 0 1-1.6-1.8z"/><path d="M9 9.5V6.5a3 3 0 0 1 6 0v3"/><path d="M9.5 15l1.8 1.8 3.4-3.6"/></svg>`,SYNI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/></svg>`;
+let PSYNC=null;try{PSYNC=JSON.parse(localStorage.getItem("agro-pursync")||"null")}catch(e){}
+const isSync=o=>/^СИНХРОНІЗАЦІЯ/.test(o.hybrid||"");
+// Мої покупки: облік компанії (PUR) + покупки, за які нараховано бали в застосунку (LOY.tx type buy)
+function purItems(){
+  const a=(PUR&&PUR.items||[]).map(x=>({y:+x.y||0,h:String(x.h||""),q:+x.q||0}));
+  const seen=new Set(a.map(x=>x.y+"|"+x.h.toLowerCase()));
+  (LOY?LOY.tx:[]).filter(x=>x.type==="buy"&&x.bags).forEach(x=>{const y=x.created&&x.created.toDate?x.created.toDate().getFullYear():new Date().getFullYear(),h=String(x.note||"").split(",")[0].trim();
+    if(!seen.has(y+"|"+h.toLowerCase()))a.push({y,h,q:+x.bags,app:1})});
+  return a.filter(x=>x.h&&x.q>0);
+}
+function purCard(){
+  const head=`<div class="loyh"><span class="hs">${PURI}</span><b>Мої покупки</b></div>`;
+  if(!FB)return `<div class="card loy pur">${head}<p class="sub">Історія покупок доступна в застосунку на сайті після входу.</p></div>`;
+  if(!USER)return `<div class="card loy pur">${head}<p class="sub">Увійдіть, щоб бачити, які гібриди і скільки посівних одиниць ви купували в Компанії Маїс.</p><button class="btn alt sm" data-signin>Увійти</button></div>`;
+  const it=purItems(),ys=[...new Set(it.map(x=>x.y))].sort((a,b)=>b-a),tot=it.reduce((s,x)=>s+x.q,0),nh=new Set(it.map(x=>x.h.toLowerCase())).size;
+  const upd=PUR&&PUR.upd&&PUR.upd.toDate?PUR.upd.toDate():null,rq=PSYNC&&(!upd||upd.getTime()<PSYNC.t)?new Date(PSYNC.t):null;
+  const op=ui.purAll,show=op?ys:ys.slice(0,2);
+  return `<div class="card loy pur">${head}
+    ${PUR==null?`<p class="sub">Завантажую…</p>`:it.length?`<div class="purk"><div><b>${fmtPts(tot)}</b><span>п. о. усього</span></div><div><b>${nh}</b><span>${plural(nh,"гібрид","гібриди","гібридів")}</span></div><div><b>${ys.length}</b><span>${plural(ys.length,"сезон","сезони","сезонів")}</span></div></div>
+    ${show.map(y=>{const r=it.filter(x=>x.y===y).sort((a,b)=>b.q-a.q);return `<div class="pury"><h5>${y||"Рік не вказано"}<span>${fmtPts(r.reduce((s,x)=>s+x.q,0))} п. о.</span></h5>${r.map(x=>{const h=H.find(z=>z.name.toLowerCase()===x.h.toLowerCase()||short(z.name).toLowerCase()===x.h.toLowerCase());
+      return `<div class="purr">${h?`<a href="#catalog" data-hh="${h.id}">${esc(x.h)}</a>`:`<span>${esc(x.h)}</span>`}<b>${fmtPts(x.q)} п. о.</b></div>`}).join("")}</div>`}).join("")}
+    ${ys.length>2?`<button class="lnk" type="button" data-purall>${op?"Згорнути":"Усі сезони ("+ys.length+")"}</button>`:""}`
+    :`<p class="sub">Тут з'явиться, які гібриди і скільки посівних одиниць ви вже купували. Попередні покупки підтягнемо з обліку компанії — надішліть запит.</p>`}
+    ${rq?`<p class="purst">Запит надіслано ${rq.toLocaleDateString("uk-UA")} — менеджер звірить покупки з обліком компанії і додасть їх сюди.</p>`:upd?`<p class="sub" style="margin:8px 0 0">Звірено з обліком компанії ${upd.toLocaleDateString("uk-UA")}.</p>`:""}
+    <button class="btn alt sm ibt" style="margin-top:10px" data-pursync>${SYNI}${it.length||upd?"Оновити з обліку компанії":"Запросити синхронізацію покупок"}</button>
+  </div>`;
+}
+// Форма запиту синхронізації (окремий режим екрана «Замовлення»)
+function purSyncForm(o){
+  $("#ttl").textContent="Мої покупки";$("#sub").textContent="Синхронізація з обліком Компанії Маїс";
+  if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>Запит надіслано</h2>
+    <p>Менеджер Компанії Маїс знайде ваші покупки в обліку компанії й додасть їх у профіль. За потреби — передзвонить на <b>${esc(fmtPhone(o.phone))}</b>.</p>
+    <div class="acts"><a class="btn" href="#profile">До профілю</a></div></div>`;return}
+  const V=o.v,val=(k,d)=>V[k]!=null?V[k]:d,obl=ME.obl||(LOC&&LOC.obl)||"";
+  app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button>
+  <form id="ordf" class="calc" novalidate>
+  <div class="card"><h3 class="sect" style="margin-top:0">Під ким купували</h3>
+    <p class="hint" style="margin-top:0">Щоб знайти ваші покупки, менеджеру потрібна назва господарства, на яке виписували рахунки, або код ЄДРПОУ / ІПН.</p>
+    <label>Назва господарства або ПІБ<input name="farm" maxlength="120" value="${esc(val("farm",""))}" placeholder="ФГ «…», ТОВ «…» або ПІБ"></label>
+    <label>ЄДРПОУ / ІПН<input name="code" inputmode="numeric" maxlength="12" value="${esc(val("code",""))}" placeholder="необов'язково"></label>
+    <label>З якого року купуєте<input name="since" inputmode="numeric" maxlength="4" value="${esc(val("since",""))}" placeholder="напр., 2019"></label>
+  </div>
+  <div class="card"><h3 class="sect" style="margin-top:0">Контакт</h3>
+    <label>Ім'я<input name="name" autocomplete="name" maxlength="80" value="${esc(val("name",ME.name||(USER&&USER.displayName)||""))}" required></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" value="${esc(val("phone",fmtPhone(ME.phone||(USER&&USER.phoneNumber)||"")))}" required></label>
+    <label>Область<select name="obl"><option value="">—</option>${OBL.map(x=>`<option ${x[0]===obl?"selected":""}>${x[0]}</option>`).join("")}</select></label>
+    <label class="chk"><input type="checkbox" name="ok" ${ME.phone?"checked":""}><span>Погоджуюсь на обробку моїх даних, щоб звірити покупки (<a href="privacy.html" target="_blank" rel="noopener">політика конфіденційності</a>)</span></label>
+  </div>
+  ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:""}
+  <button class="btn big" type="submit" id="ordbtn">Надіслати запит</button>
+  </form>`;
+  $("#ordf").onsubmit=e=>{e.preventDefault();purSyncSend(e.target)};
+}
+async function purSyncSend(F){
+  const o=ui.ord,E=F.elements,phone=normPhone(E.phone.value),name=E.name.value.trim(),farm=E.farm.value.trim(),code=E.code.value.replace(/\D/g,""),since=E.since.value.replace(/\D/g,"");
+  const err=m=>{o.err=m;let p=$("#ordf .err");if(!p){p=document.createElement("p");p.className="err";p.setAttribute("role","alert");$("#ordbtn").before(p)}p.textContent=m;p.scrollIntoView({block:"center"})};
+  if(!USER)return err("Спершу увійдіть у профілі — покупки прив'язуються до вашого облікового запису.");
+  if(farm.length<2&&code.length<8)return err("Вкажіть назву господарства або код ЄДРПОУ / ІПН.");
+  if(name.length<2)return err("Вкажіть ім'я.");
+  if(!phone)return err("Перевірте номер телефону: потрібен український номер, наприклад 067 123 45 67.");
+  if(!E.ok.checked)return err("Підтвердьте згоду на обробку даних.");
+  if(!navigator.onLine)return err("Немає інтернету. Запит можна буде надіслати, щойно з'явиться зв'язок.");
+  const d={hybrid:"СИНХРОНІЗАЦІЯ ПОКУПОК",fao:0,qty:null,area:null,name,phone,obl:E.obl.value,place:"",comment:[farm&&"Господарство: "+farm,code&&"ЄДРПОУ/ІПН: "+code,since&&"Купує з "+since].filter(Boolean).join(" · ").slice(0,500),
+    status:"new",uid:USER.uid,src:"app",created:firebase.firestore.FieldValue.serverTimestamp()};
+  const b=$("#ordbtn");b.disabled=true;b.textContent="Надсилаю…";
+  try{const ref=await Promise.race([FB.db.collection("orders").add(d),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
+    ME={...ME,name,phone,obl:d.obl};PSYNC={t:Date.now()};try{localStorage.setItem("agro-me",JSON.stringify(ME));localStorage.setItem("agro-pursync",JSON.stringify(PSYNC))}catch(x){}
+    o.sent=true;o.phone=phone;o.err="";purSyncForm(o);scrollTo(0,0);
+    inboxAdd({id:"o_"+ref.id,kind:"app",read:true,title:"Запит на синхронізацію покупок надіслано",body:"Менеджер звірить покупки з обліком компанії"});
+  }catch(x){b.disabled=false;b.textContent="Надіслати запит";err("Не вдалося надіслати запит ("+(x.code||x.message)+"). Спробуйте ще раз або зателефонуйте на гарячу лінію "+HOTLINE+".")}
+}
+// Менеджер: внести покупки клієнта з обліку компанії
+async function purEdit(id){
+  const o=(ORDERS||[]).find(x=>x.id===id);if(!o||!o.uid)return;
+  frm.onclick=null;frm.onchange=null;
+  frm.innerHTML=`<h3>Покупки клієнта</h3><p class="note">Завантажую…</p><div class="acts"><button class="btn alt" value="x">Закрити</button></div>`;dlg.showModal();
+  let it=[];try{const d=await FB.db.doc("purchases/"+o.uid).get();it=d.exists&&d.data().items||[]}catch(e){frm.innerHTML=`<h3>Покупки клієнта</h3><p class="err">Немає доступу: ${esc(e.code||e.message)}. Перевірте правила Firestore (purchases).</p><div class="acts"><button class="btn alt" value="x">Закрити</button></div>`;return}
+  const cy=new Date().getFullYear(),yo=y=>Array.from({length:15},(_,i)=>cy-i).map(v=>`<option ${v===+y?"selected":""}>${v}</option>`).join("");
+  const row=x=>`<div class="pure"><select name="y" aria-label="Сезон">${yo(x.y||cy)}</select><input name="h" list="purhl" value="${esc(x.h||"")}" placeholder="Гібрид" aria-label="Гібрид"><input name="q" inputmode="numeric" value="${x.q||""}" placeholder="п. о." aria-label="Посівних одиниць"><button type="button" class="pdel" data-pdel aria-label="Видалити рядок">×</button></div>`;
+  frm.innerHTML=`<h3>Покупки клієнта</h3><p class="note" style="margin-top:0">${esc(o.name)} · ${esc(fmtPhone(o.phone))}${o.comment?`<br>${esc(o.comment)}`:""}</p>
+    <datalist id="purhl">${[...H].sort((a,b)=>a.fao-b.fao).map(h=>`<option value="${esc(h.name)}">`).join("")}</datalist>
+    <div id="purrows">${(it.length?it:[{}]).map(row).join("")}</div>
+    <button type="button" class="btn alt sm" data-padd>+ Рядок</button>
+    <p class="note">Посівна одиниця — 80 тис. насінин. Покупки через застосунок (з балами) клієнт бачить окремо — їх сюди не вносьте. Бали за ці покупки не нараховуються.</p>
+    <div class="acts"><button class="btn" type="button" data-psave>Зберегти${o.status!=="done"?" і закрити заявку":""}</button><button class="btn alt" value="x">Скасувати</button></div>`;
+  frm.onclick=async e=>{const t=e.target;
+    if(t.closest("[data-padd]"))$("#purrows").insertAdjacentHTML("beforeend",row({}));
+    else if(t.closest("[data-pdel]"))t.closest(".pure").remove();
+    else if(t.closest("[data-psave]")){e.preventDefault();
+      const items=[...frm.querySelectorAll(".pure")].map(r=>({y:+r.querySelector("[name=y]").value,h:r.querySelector("[name=h]").value.trim().slice(0,60),q:parseInt(r.querySelector("[name=q]").value,10)})).filter(x=>x.h&&x.q>0&&x.q<100000);
+      const b=t.closest("[data-psave]");b.disabled=true;b.textContent="Зберігаю…";
+      try{const B=FB.db.batch();B.set(FB.db.doc("purchases/"+o.uid),{items,upd:sts(),by:(USER.displayName||USER.email||"").slice(0,80)});
+        if(o.status!=="done")B.update(FB.db.doc("orders/"+id),{status:"done",mgr:USER.displayName||USER.email||"",updated:sts()});
+        await B.commit();dlg.close();toast(`Збережено ${items.length} ${plural(items.length,"позицію","позиції","позицій")} — клієнт побачить їх у профілі`)}
+      catch(x){b.disabled=false;b.textContent="Зберегти";toast("Не вдалося: "+(x.code||x.message))}}};
 }
 function loyHome(){
   if(!FB)return "";
@@ -2173,7 +2281,7 @@ function orders(){
     ${o.comment?`<p class="ocm">${esc(o.comment)}</p>`:""}
     ${o.uid?`<p class="sub loyo">${o.bags?`🎁 Нараховано ${fmtPts(o.bags*PTS.bag)} балів за ${o.bags} ${plural(o.bags,"мішок","мішки","мішків")}`:"🎁 Клієнт у бонусній програмі"}${o.usePts?" · <b>хоче використати бали</b>":""}</p>`:""}
     ${o.note?`<p class="sub" style="margin:4px 0 0">📝 ${esc(o.note)}${o.mgr?` — ${esc(o.mgr)}`:""}</p>`:""}
-    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm ibt" data-ophoto="${o.id}">${CAMI}Фото (${o.photos})</button>`:""}${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
+    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm ibt" data-ophoto="${o.id}">${CAMI}Фото (${o.photos})</button>`:""}${isSync(o)?(o.uid?`<button class="btn sm" data-opur="${o.id}">Внести покупки</button>`:""):`${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}`}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
   <div class="acts"><button class="btn alt" data-oxls>Вивантажити в Excel</button></div>`;
 }
 // ---------- Статистика для менеджера ----------
@@ -2187,7 +2295,7 @@ function mgrStats(){
   if(!STU){setTimeout(stuLoad);return satLoad("Збираю статистику…")}
   if(STU.busy)return satLoad("Збираю статистику…");
   const now=Date.now(),D30=30*864e5,ts=v=>v&&v.toDate?v.toDate().getTime():0;
-  const U=STU.u||[],O=(ORDERS||[]).filter(o=>!isFake(o)),FK=(ORDERS||[]).filter(isFake);
+  const U=STU.u||[],O=(ORDERS||[]).filter(o=>!isFake(o)&&!isSync(o)),FK=(ORDERS||[]).filter(isFake);
   const pts=U.flatMap(u=>u.fpts||[]),ha=Math.round(pts.reduce((t,p)=>t+(p.ha||0),0));
   const nu=U.filter(u=>now-ts(u.created)<D30).length,au=U.filter(u=>now-ts(u.last)<D30).length;
   const kpi=(v,t,sub,c="")=>`<div class="stk ${c}"><b>${v}</b><span>${t}</span>${sub?`<small>${sub}</small>`:""}</div>`;
@@ -2550,6 +2658,9 @@ app.addEventListener("click",e=>{
     orderGo(hh?hh.id:"","",{photo:true,area:f.area||"",comment:`Поле «${f.name}»${f.area?", "+f.area+" га":""}${f.place?", "+f.place:""}${sw?`. Посів ${sw.date}: ${sw.hybrid}${sw.density?", "+sw.density+" тис./га":""}`:""}.`.replace(/\.\./g,".").slice(0,500)})}}
   else if(b=g("data-ophoto"))orderPhotos(b.dataset.ophoto);
   else if(b=g("data-obuy"))ordBuy(b.dataset.obuy);
+  else if(b=g("data-opur"))purEdit(b.dataset.opur);
+  else if(g("data-pursync")){ui.ord={sync:true,sent:false,err:"",pics:[],v:{}};location.hash="#order"}
+  else if(g("data-purall")){ui.purAll=!ui.purAll;profile()}
   else if(b=g("data-ospend"))ordSpend(b.dataset.ospend);
   else if(b=g("data-mtab")){ui.mtab=b.dataset.mtab;orders()}
   else if(b=g("data-stre")){STU=null;orders()}
