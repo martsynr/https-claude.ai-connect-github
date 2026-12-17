@@ -322,6 +322,11 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .stbars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:130px}.stbars>div{display:flex;flex-direction:column;align-items:center;gap:3px}.stbars .b{flex:1;width:60%;display:flex;align-items:flex-end}.stbars .b i{display:block;width:100%;background:#2f7d4f;border-radius:4px 4px 0 0;min-height:2px}.stbars .v{font-size:12px;font-weight:700}.stbars .m{font-size:11px;color:var(--mut)}
 .sthy{list-style:none;margin:0;padding:0}.sthy li{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.sthy li span{flex:1}.sthy small{color:var(--mut);min-width:56px;text-align:right}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
+.wrb{margin:2px 0 6px;width:100%}.wrh{margin:0 0 6px}
+.wre{background:var(--panel);border-radius:14px;padding:12px;margin:4px 0 8px;border-left:4px solid var(--leaf)}.wre .sub{font-size:13px;margin:6px 0 0}.wre .note{margin:8px 0 0;font-size:12px}
+.wrt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.wrt b{font:800 20px Montserrat,sans-serif}.wrt em{font-style:normal;font-weight:700;font-size:13px;padding:3px 8px;border-radius:8px;background:var(--card)}.wrt em.pos{color:light-dark(#14513a,#9fd88d)}.wrt em.neg{color:var(--red)}
+.wrbars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:10px}.wrbars span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.wrbars i{width:100%;border-radius:4px 4px 0 0;background:var(--corn)}.wrbars i.pos{background:light-dark(#0b3b29,#4f9a62)}.wrbars i.neg{background:var(--red)}.wrbars small{font-size:10px;color:var(--mut);margin-top:2px}
+.wre .lnk{background:none;border:0;color:var(--leaf);font:inherit;font-size:13px;font-weight:700;padding:6px 0 0;cursor:pointer}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}#cr1{grid-template-columns:1fr 1fr}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
 .res3>div b{display:block;font:800 18px Montserrat,sans-serif;color:var(--ink);margin-bottom:2px}
@@ -1704,6 +1709,65 @@ function calcLocUI(){
   ${(()=>{if(!ui.calcGps)return "";if(ui.locMsg){const m=ui.locMsg;ui.calcGps=0;return `<p class="err" role="alert">${esc(m)}</p>`}return `<p class="hint" id="locst" aria-live="polite">Визначаю місце…</p>`})()}
   ${v==="obl"?`<div class="g2"><label>Область<select name="lobl"><option value="">—</option>${OBL.map(o=>`<option ${c.lobl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select></label><label>Місто чи село<input name="lpl" maxlength="60" value="${esc(c.lpl||"")}" placeholder="необов'язково"></label></div>`:""}`;
 }
+// ---------- Запас продуктивної вологи навесні: ERA5-Land (модель із супутниковими даними, ~9 км) + ґрунт SoilGrids ----------
+// Шари ERA5-Land: 0–7, 7–28, 28–100 см. Індекс вологості відносно ґрунту моделі (в'янення 0,151, НВ 0,346 м³/м³),
+// далі — у мм продуктивної вологи за механічним складом і гумусом ґрунту місця.
+const WRL=[["soil_moisture_0_to_7cm",70],["soil_moisture_7_to_28cm",210],["soil_moisture_28_to_100cm",720]],WRPWP=.151,WRFC=.346;
+function srAWC(s){ // доступна волога в метровому шарі при НВ, м³/м³ — довідкові значення за механічним складом + поправка на гумус
+  if(!s||s.clay==null)return .17;
+  const t=soilTex(s),b={"пісок":.06,"супісок":.10,"легкий суглинок":.14,"середній суглинок":.17,"важкий суглинок":.18,"глина":.16}[t]??.17;
+  return b+Math.max(0,Math.min(.015,((s.hum??3)-3)*.005))}
+const wrMM=(v,awc)=>Math.round(WRL.reduce((a,[,d],i)=>a+Math.max(0,Math.min(1.1,(v[i]-WRPWP)/(WRFC-WRPWP)))*awc*d,0));
+const wrRate=m=>m>=160?["відмінний","pos"]:m>=130?["добрий","pos"]:m>=90?["задовільний",""]:m>=60?["поганий","neg"]:["дуже поганий","neg"];
+function wrWhere(){ // координати для «Планованого врожаю»
+  const v=CALC.loc||"";
+  if(v.startsWith("f:")){const f=fieldOf(v.slice(2)),g=geoOf(f);if(g)return {la:g.reduce((a,p)=>a+p[0],0)/g.length,lo:g.reduce((a,p)=>a+p[1],0)/g.length,lbl:`поле «${f.name}»`};
+    const o=f&&oblBy(fieldObl(f));return o?{la:o[1],lo:o[2],lbl:`${o[0]} обл. (поле без меж — за центром області)`}:null}
+  if(v==="loc"&&LOC&&LOC.lat!=null)return {la:LOC.lat,lo:LOC.lon,lbl:LOC.place||LOC.obl+" обл."};
+  if(v==="obl"&&CALC.lobl){const o=oblBy(CALC.lobl);return o?{la:o[1],lo:o[2],lbl:CALC.lobl+" обл."}:null}
+  return null}
+const wrKey=w=>"wrc|"+w.la.toFixed(2)+"|"+w.lo.toFixed(2);
+let WRRUN=null;
+async function wrFetch(la,lo,y0,end){
+  const base=`https://archive-api.open-meteo.com/v1/archive?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}&timezone=auto&models=era5_land`;
+  // спершу добові середні; якщо сервер їх не дає — погодинні значення за 1 квітня кожного року
+  try{const r=await fetch(`${base}&start_date=${y0}-01-01&end_date=${end}&daily=${WRL.map(x=>x[0]+"_mean").join(",")}`);
+    if(r.ok){const j=await r.json(),d=j.daily;if(d&&d.time&&d[WRL[0][0]+"_mean"])return d.time.map((t,i)=>[t,WRL.map(x=>d[x[0]+"_mean"][i])])}}catch(e){}
+  const out=[],ys=[];for(let y=y0;y<=+end.slice(0,4);y++){const t=`${y}-04-01`;if(t<=end)ys.push(t)}ys.push(end);
+  await pool(ys,3,async t=>{const r=await fetch(`${base}&start_date=${t}&end_date=${t}&hourly=${WRL.map(x=>x[0]).join(",")}`);if(!r.ok)throw new Error("om "+r.status);
+    const h=(await r.json()).hourly;out.push([t,WRL.map(x=>{const a=h[x[0]].filter(v=>v!=null);return a.length?a.reduce((p,q)=>p+q,0)/a.length:null})])});
+  return out.sort((a,b)=>a[0].localeCompare(b[0]))}
+async function wrRun(){
+  const w=wrWhere();if(!w||WRRUN)return;WRRUN=1;calcOut();
+  try{
+    const now=new Date(),cy=now.getFullYear(),end=new Date(now-6*864e5).toISOString().slice(0,10),y0=cy-11;
+    const [rows,soil]=await Promise.all([wrFetch(w.la,w.lo,y0,end),soilCalc(w.la,w.lo).catch(()=>null)]);
+    const awc=srAWC(soil),byY={};
+    for(const [t,v] of rows){if(v.some(x=>x==null))continue;const md=t.slice(5);if(md>="03-29"&&md<="04-03"){(byY[t.slice(0,4)]=byY[t.slice(0,4)]||[]).push(v)}}
+    const sp=Object.entries(byY).map(([y,a])=>[+y,wrMM(WRL.map((_,i)=>a.reduce((p,q)=>p+q[i],0)/a.length),awc)]).sort((a,b)=>a[0]-b[0]);
+    if(!sp.length)throw new Error("nodata");
+    const last=rows.filter(x=>x[1].every(v=>v!=null)).slice(-1)[0];
+    const res={t:Date.now(),lbl:w.lbl,sp,awc:+awc.toFixed(3),tex:soil?soilTex(soil):"",now:last?{d:last[0],mm:wrMM(last[1],awc)}:null};
+    try{localStorage.setItem(wrKey(w),JSON.stringify(res))}catch(e){}
+    const ly=sp[sp.length-1];CALC.wr=ly[1];
+  }catch(e){toast(navigator.onLine===false?"Немає інтернету":"Не вдалося отримати дані про вологу ґрунту. Спробуйте пізніше")}
+  WRRUN=null;calc();
+}
+function wrBlock(){
+  const w=wrWhere();
+  if(LOCKED())return "";
+  if(!w)return `<p class="hint wrh">Оберіть поле або локацію — і запас вологи можна буде оцінити за даними супутника.</p>`;
+  if(WRRUN)return satLoad("Оцінюю запас вологи в метровому шарі ґрунту…",1);
+  let c=null;try{c=JSON.parse(localStorage.getItem(wrKey(w)));if(c&&Date.now()-c.t>7*864e5)c=null}catch(e){}
+  if(!c)return `<button class="btn alt sm ibt wrb" type="button" data-wrrun>${CXI.drop}Оцінити запас вологи за даними супутника</button>`;
+  const ly=c.sp[c.sp.length-1],prev=c.sp.slice(0,-1).slice(-10),nr=prev.length?Math.round(prev.reduce((a,x)=>a+x[1],0)/prev.length):null,rt=wrRate(ly[1]),mx=Math.max(...c.sp.map(x=>x[1]),200);
+  const dt=d=>new Date(d).toLocaleDateString("uk-UA",{day:"numeric",month:"long"});
+  return `<div class="wre"><div class="wrt"><span><b>${ly[1]} мм</b> на 1 квітня ${ly[0]} · шар 0–100 см</span><em class="${rt[1]}">${rt[0]}</em></div>
+    <p class="sub">${nr!=null?`Норма за ${prev.length} ${plural(prev.length,"рік","роки","років")} — ${nr} мм (${ly[1]-nr>=0?"+":""}${ly[1]-nr}). `:""}${c.now&&c.now.d.slice(5)!=="04-01"?`Зараз (${dt(c.now.d)}): ~${c.now.mm} мм. `:""}Значення підставлено в поле вище — його можна змінити.</p>
+    <div class="wrbars" role="img" aria-label="Запас вологи на 1 квітня по роках">${c.sp.slice(-11).map(([y,m])=>`<span title="${y}: ${m} мм"><i class="${wrRate(m)[1]}" style="height:${Math.max(4,m/mx*100)}%"></i><small>’${String(y).slice(2)}</small></span>`).join("")}</div>
+    <p class="note">ERA5-Land (Copernicus) — модель, яка враховує супутникові й станційні спостереження, квадрат ~9 км: ${esc(c.lbl)}; перерахунок у продуктивну вологу — за ґрунтом ${c.tex?esc(c.tex)+" ":""}(SoilGrids). Схили, пониження і попередник не враховано — точніше покаже відбір проб буром.</p>
+    <button class="lnk" type="button" data-wrrun>Оновити</button></div>`;
+}
 const NUTR={N:28,P:12,K:30,Mg:6,S:3},WPT=500;
 const NUI={N:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-.5 9-5.5 14-13.5 14"/><path d="M5 19l7-7"/></svg>`,P:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M12 11c-3 0-5 2-6 5M12 11c3 0 5 2 6 5M12 11v9M9 15l-2 4M15 15l2 4"/></svg>`,K:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"/><path d="M12 8c0-3 1.5-5 4-5 0 3-1.5 5-4 5zM12 13c0-3-1.5-5-4-5 0 3 1.5 5 4 5z"/><path d="M9 21h6"/></svg>`,Mg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>`,S:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l6.5 6.5L12 21 5.5 9.5z"/><path d="M5.5 9.5h13M9.5 9.5L12 21l2.5-11.5L12 3 9.5 9.5"/></svg>`,T:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V8.5h10v8M13 11h4l3 3v2.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>`};
 const nuT=(k,el,v,u,nm)=>`<div class="nu n${k}"><span class="nuh"><i>${NUI[k]}</i><em>${el}</em></span><b>${v}</b>${u}<small>${nm}</small></div>`;
@@ -1735,6 +1799,7 @@ function calc(el){
   ${px("e",CXI.leaf,"Планований врожай",`
     ${calcLocUI()}
     <div class="g2">${inp("yld","Очікувана врожайність","т/га")}${inp("wr","Запас вологи навесні","мм")}</div>
+    <div id="cwr">${wrBlock()}</div>
     <div id="cwb"></div>
     <div id="chist"></div>
     <p class="hint" id="ceh"></p>
@@ -1754,6 +1819,7 @@ function calc(el){
   F.onclick=e=>{
     if(e.target.closest("[data-cagain]")){const cu=c.cur;if(cu){c.hist=[cu,...(c.hist||[]).filter(x=>!(x.lbl===cu.lbl&&x.y===cu.y))].slice(0,5)}c.loc="";calc(el);const s=$("select[name=loc]");if(s){s.scrollIntoView({block:"center"});s.focus()}return}
     if(e.target.closest("[data-chclr]")){c.hist=[];calcOut();return}
+    if(e.target.closest("[data-wrrun]")){wrRun();return}
     const b=e.target.closest("[data-cx]");if(!b)return;const k=b.dataset.cx,on=!op[k];op[k]=on;b.parentNode.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
   calcOut();
 }
@@ -1766,6 +1832,7 @@ function calcOut(){
   $("#cr1").innerHTML=`<div><b>${f1(seeds/1000)}</b>тис. насінин/га</div><div><b>${f2(units)}</b>п. о./га</div>
     <div class="w"><b>${f0(tot)}</b>посівних одиниць на ${f1(num("area"))} га</div>
     <div class="w"><b>${num("price")?f0(sc)+" ₴":"—"}</b>насіння на 1 га${num("price")?` · ${f0(tot*num("price"))} ₴ на площу`:""}</div>`;
+  const wrel=$("#cwr");if(wrel)wrel.innerHTML=wrBlock();
   const lc=calcLoc(),cl=lc&&lc.p&&!LOCKED()?lc:null,y=num("yld"),ar=lc&&lc.ar?lc.ar:num("area"),nu=k=>y*NUTR[k],wn=y*WPT/10,pr=cl?cl.p:0,av=num("wr")+pr,wb=av-wn;
   $("#cr2").innerHTML=nuT("N","N",f0(nu("N")),"кг/га","азот")+nuT("P","P₂O₅",f0(nu("P")),"кг/га","фосфор")+nuT("K","K₂O",f0(nu("K")),"кг/га","калій")
     +nuT("Mg","MgO",f0(nu("Mg")),"кг/га","магній")+nuT("S","S",f0(nu("S")),"кг/га","сірка")+nuT("T","N",f1(nu("N")*ar/1000),"т",`азоту на ${f1(ar)} га`);
