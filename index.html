@@ -280,6 +280,7 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .cwp{fill:var(--deep)}
 .cwa{position:absolute;bottom:0;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}.cwa.l{left:-10px}.cwa.r{right:-10px}
 .cml em.k7{background:#b8740a}.cml{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cml li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4}
+.cml a.ckb{display:block;margin-top:6px;font:600 12.5px Montserrat,sans-serif;color:var(--leaf);text-decoration:none}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
@@ -2003,9 +2004,13 @@ function calWheel(){
   <path d="M0,-126 l-7,-11 h14z" class="cwp"/></svg>
   <button type="button" class="cwa l" data-cstep="-1" aria-label="Попередній місяць">‹</button><button type="button" class="cwa r" data-cstep="1" aria-label="Наступний місяць">›</button></div>`;
 }
+// Стаття бази знань до роботи календаря: спершу за ключовими словами, потім за видом робіт
+const CKB=[[/ремонт|консерв|облік/i,null],[/калібруван|норм[аиу] висіву|густот/i,"s7"],[/силос/i,"kukuruza-na-silos"],[/сівозмін|попередник/i,"s1"],[/агрохім/i,"s2"],[/міжрядн|боронуван.*сход/i,"s9"],[/гербіцид|бур'ян/i,"s8"],[/протру|підготовк[аи] насіння/i,"s5"],[/гібрид|ФАО/,"s4"],[/прогрів|сівб/i,"s6"]];
+const CKD={o:"s3",n:"s2",w:"s8",p:"s9",s:"s6",h:"cal"};
+function calKb(k,t){const r=CKB.find(([re])=>re.test(t));const id=r?r[1]:CKD[k];return id&&KB.find(x=>x.id===id)}
 function calList(){
   const m=ui.calM??new Date().getMonth();
-  return `<h3 class="sect" id="cmh" aria-live="polite">${MONF[m]}</h3><ul class="cml">${CALM[m].map(([k,t])=>`<li><em class="cat ${CK[k][0]}">${CK[k][1]}</em><span>${esc(t)}</span></li>`).join("")}</ul>`;
+  return `<h3 class="sect" id="cmh" aria-live="polite">${MONF[m]}</h3><ul class="cml">${CALM[m].map(([k,t])=>{const a=calKb(k,t);return `<li><em class="cat ${CK[k][0]}">${CK[k][1]}</em><span>${esc(t)}</span>${a?`<a class="ckb" href="#kb" data-kbid="${a.id}">${esc(a.t.replace(/^\d\.\s*/,"").replace(/\u00a0/g," "))} — у базі знань ›</a>`:""}</li>`}).join("")}</ul>`;
 }
 function calScreen(){
   if(ui.calM==null)ui.calM=new Date().getMonth();
