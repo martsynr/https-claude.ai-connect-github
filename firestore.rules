@@ -1,5 +1,5 @@
 rules_version = '2';
-// Користувач бачить і змінює лише власні дані: профіль users/{uid} і щоденник users/{uid}/diary/main.
+// Користувач бачить і змінює лише власні дані: профіль users/{uid} і щоденник users/{uid}/diary/main; менеджер може читати профілі (не щоденник).
 // Заявки orders/{id}: будь-хто може лише СТВОРИТИ заявку з перевіреними полями;
 // читати й змінювати статус можуть тільки менеджери (документ managers/{uid}, створюється вручну в консолі).
 service cloud.firestore {
@@ -12,6 +12,9 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      // Менеджер бачить профілі (ім'я, телефон, область, кількість і площа полів, центри полів ~1 км) — для статистики.
+      // Щоденник diary/* менеджерові недоступний.
+      allow read: if isManager();
       match /diary/{doc} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }

@@ -315,6 +315,11 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .pleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut)}.pleg span{display:flex;align-items:center;gap:4px}.pleg i{width:10px;height:10px;border-radius:2px;display:inline-block}.pleg .py{background:#2f7d4f}.pleg .pn{background:light-dark(#cfd6cc,#3b4a40)}.pleg .pfl{background:#f2c20066;border:1px solid #f2c200}.pleg .h32{background:#f39200}.pleg .h35{background:var(--red)}
 .polh{margin:12px 0 6px;font:700 14px Montserrat,sans-serif}.poly{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.poly span{border-radius:10px;padding:5px 4px;text-align:center;font-size:11.5px;background:var(--panel);border-top:4px solid #2f7d4f;line-height:1.25}.poly span b{display:block;font-size:13px}.poly span.m{border-top-color:#f39200}.poly span.hi{border-top-color:var(--red)}
 .polb{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}.polb svg{width:20px;height:20px}
+.stks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.stk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;border-top:4px solid var(--leaf)}.stk b{display:block;font:800 26px/1.1 Montserrat,sans-serif}.stk span{display:block;font-size:13px;font-weight:600;margin-top:2px}.stk small{display:block;font-size:12px;color:var(--mut);margin-top:4px;line-height:1.3}.stk.fk{border-top-color:var(--red)}.stk.fk b{color:var(--red)}
+.stmap .mmap{width:100%;height:auto}.stmap .mmap path.fk{fill:light-dark(#f6d3ca,#5a2a20)}.stmap .fp{fill:#0b3b29;fill-opacity:.75;stroke:#fff;stroke-width:.8}.stmap .pleg{margin-top:6px}.pleg .fpi{background:#0b3b29;border-radius:50%}.pleg .fki{background:light-dark(#f6d3ca,#5a2a20)}
+.sttb{padding:4px 8px;overflow-x:auto}.sttb table{width:100%;border-collapse:collapse;font-size:13px}.sttb th{font:700 11px Montserrat,sans-serif;color:var(--mut);text-align:right;padding:6px 4px}.sttb th:first-child,.sttb td:first-child{text-align:left}.sttb td{padding:7px 4px;border-top:1px solid var(--line);text-align:right}.sttb td.fk{color:var(--red);font-weight:700}
+.stbars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:130px}.stbars>div{display:flex;flex-direction:column;align-items:center;gap:3px}.stbars .b{flex:1;width:60%;display:flex;align-items:flex-end}.stbars .b i{display:block;width:100%;background:#2f7d4f;border-radius:4px 4px 0 0;min-height:2px}.stbars .v{font-size:12px;font-weight:700}.stbars .m{font-size:11px;color:var(--mut)}
+.sthy{list-style:none;margin:0;padding:0}.sthy li{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.sthy li span{flex:1}.sthy small{color:var(--mut);min-width:56px;text-align:right}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .res3>div{background:var(--panel);border-radius:12px;padding:10px;font-size:12px;color:var(--mut);line-height:1.3}
@@ -1829,7 +1834,7 @@ function profile(){
 // ---------- Замовлення: заявка на дзвінок менеджера ----------
 const HOTLINE="0 800 30-22-15";
 const ORD_ST={new:"Нова",work:"В роботі",done:"Виконана",cancel:"Скасована"};
-let MGR=false,ORDERS=null,ORD_UNSUB=null,REVS=null,REV_UNSUB=null;
+let MGR=false,ORDERS=null,ORD_UNSUB=null,REVS=null,REV_UNSUB=null,STU=null;
 let ME={};try{ME=JSON.parse(localStorage.getItem("agro-me")||"{}")}catch(e){}
 let MYORD=[];try{MYORD=JSON.parse(localStorage.getItem("agro-myord")||"[]")}catch(e){}
 const normPhone=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("380"))d=d.slice(3);else if(d.startsWith("80"))d=d.slice(2);else if(d.startsWith("0"))d=d.slice(1);return d.length===9?"+380"+d:""};
@@ -2139,8 +2144,9 @@ const odate=o=>o.created&&o.created.toDate?o.created.toDate():null;
 function orders(){
   if(!MGR){app.innerHTML=`<div class="card"><b>Немає доступу</b><p class="sub">Розділ доступний менеджерам компанії. Увійдіть у Профілі тим обліковим записом, якому надано доступ.</p></div>`;return}
   if(!ORDERS){app.innerHTML=`<p class="note">Завантажую заявки…</p>`;return}
-  const mseg=`<div class="seg" role="group"><button data-mtab="o" ${ui.mtab!=="r"?'aria-current="page"':""}>Заявки</button><button data-mtab="r" ${ui.mtab==="r"?'aria-current="page"':""}>Відгуки${REVS&&REVS.length?" · "+REVS.length:""}</button></div>`;
+  const mseg=`<div class="seg" role="group"><button data-mtab="o" ${ui.mtab!=="r"&&ui.mtab!=="s"?'aria-current="page"':""}>Заявки</button><button data-mtab="r" ${ui.mtab==="r"?'aria-current="page"':""}>Відгуки${REVS&&REVS.length?" · "+REVS.length:""}</button><button data-mtab="s" ${ui.mtab==="s"?'aria-current="page"':""}>Статистика</button></div>`;
   if(ui.mtab==="r"){app.innerHTML=mseg+revsMgr();return}
+  if(ui.mtab==="s"){app.innerHTML=mseg+`<div id="mst">${mgrStats()}</div>`;return}
   const f=ui.ost||"new",cnt=k=>ORDERS.filter(o=>o.status===k).length;
   const list=ORDERS.filter(o=>f==="all"||o.status===f);
   app.innerHTML=`${mseg}<div class="chips" role="group" aria-label="Статус">${[...Object.keys(ORD_ST),"all"].map(k=>`<button class="chip" data-ost="${k}" aria-pressed="${f===k}">${k==="all"?"Усі "+ORDERS.length:{new:"Нові",work:"В роботі",done:"Виконані",cancel:"Скасовані"}[k]+" "+cnt(k)}</button>`).join("")}</div>
@@ -2154,6 +2160,55 @@ function orders(){
     ${o.note?`<p class="sub" style="margin:4px 0 0">📝 ${esc(o.note)}${o.mgr?` — ${esc(o.mgr)}`:""}</p>`:""}
     <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm" data-ophoto="${o.id}">📷 Фото (${o.photos})</button>`:""}${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
   <div class="acts"><button class="btn alt" data-oxls>Вивантажити в Excel</button></div>`;
+}
+// ---------- Статистика для менеджера ----------
+const isFake=o=>/^ПІДРОБКА/.test(o.hybrid||"");
+async function stuLoad(){
+  STU={busy:1};try{const q=await FB.db.collection("users").limit(5000).get();STU={t:Date.now(),u:q.docs.map(d=>d.data())}}
+  catch(e){STU={t:Date.now(),err:e.code||e.message}}
+  if(tab()==="orders"&&ui.mtab==="s"){const el=document.getElementById("mst");if(el)el.innerHTML=mgrStats()}
+}
+function mgrStats(){
+  if(!STU){setTimeout(stuLoad);return satLoad("Збираю статистику…")}
+  if(STU.busy)return satLoad("Збираю статистику…");
+  const now=Date.now(),D30=30*864e5,ts=v=>v&&v.toDate?v.toDate().getTime():0;
+  const U=STU.u||[],O=(ORDERS||[]).filter(o=>!isFake(o)),FK=(ORDERS||[]).filter(isFake);
+  const pts=U.flatMap(u=>u.fpts||[]),ha=Math.round(pts.reduce((t,p)=>t+(p.ha||0),0));
+  const nu=U.filter(u=>now-ts(u.created)<D30).length,au=U.filter(u=>now-ts(u.last)<D30).length;
+  const kpi=(v,t,sub,c="")=>`<div class="stk ${c}"><b>${v}</b><span>${t}</span>${sub?`<small>${sub}</small>`:""}</div>`;
+  let h=`${STU.err?`<p class="err">Немає доступу до профілів користувачів (${esc(STU.err)}). Оновіть правила Firestore — див. firestore.rules: менеджер має читати users/{uid}.</p>`:""}
+  <div class="stks">${kpi(STU.err?"—":U.length,"користувачів",STU.err?"":`+${nu} за 30 днів · активних ${au}`)}
+  ${kpi(STU.err?"—":pts.length,"полів на мапі",STU.err?"":`${ha.toLocaleString("uk-UA")} га · у ${U.filter(u=>(u.fpts||[]).length).length} користувачів`)}
+  ${kpi(O.length,"заявок",`нових ${O.filter(o=>o.status==="new").length} · виконано ${O.filter(o=>o.status==="done").length}`)}
+  ${kpi(FK.length,"повідомлень про підробку",`нових ${FK.filter(o=>o.status==="new").length}`,"fk")}</div>`;
+  // мапа полів
+  const X=lo=>(lo-UAMAP.lon0)*UAMAP.k*UAMAP.s,Y=la=>(UAMAP.lat1-la)*UAMAP.s;
+  const fkObl={};FK.forEach(o=>{if(o.obl)fkObl[o.obl]=(fkObl[o.obl]||0)+1});
+  h+=`<h3 class="sect">Де поля користувачів</h3><div class="card stmap"><svg class="mmap" viewBox="0 0 ${UAMAP.w} ${UAMAP.h}" role="img" aria-label="Поля користувачів на карті України">
+    ${UAMAP.p.map(([n,d])=>`<path d="${d}" class="${fkObl[n]?"fk":""}"><title>${esc(n)}</title></path>`).join("")}
+    ${pts.map(p=>`<circle cx="${X(p.lo).toFixed(1)}" cy="${Y(p.la).toFixed(1)}" r="${(2.6+Math.min(4,Math.sqrt(p.ha||1)/4)).toFixed(1)}" class="fp"/>`).join("")}</svg>
+    <div class="pleg"><span><i class="fpi"></i>поле (розмір — площа)</span><span><i class="fki"></i>область, звідки повідомляли про підробку</span></div>
+    ${!pts.length?`<p class="note">Поки жодне поле не окреслене на мапі${STU.err?" або немає доступу":""}.</p>`:""}</div>`;
+  // таблиця по областях
+  const ob={},add=(n,k,v=1)=>{if(!n)return;(ob[n]??={u:0,f:0,o:0,k:0});ob[n][k]+=v};
+  U.forEach(u=>add(u.obl,"u"));pts.forEach(p=>add(oblAt(p.la,p.lo),"f"));O.forEach(o=>add(o.obl,"o"));FK.forEach(o=>add(o.obl,"k"));
+  const rows=Object.entries(ob).sort((a,b)=>(b[1].u+b[1].f+b[1].o+b[1].k)-(a[1].u+a[1].f+a[1].o+a[1].k));
+  if(rows.length)h+=`<h3 class="sect">По областях</h3><div class="card sttb"><table><thead><tr><th>Область</th><th>Корист.</th><th>Поля</th><th>Заявки</th><th>Підробки</th></tr></thead><tbody>${rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.u||"·"}</td><td>${v.f||"·"}</td><td>${v.o||"·"}</td><td class="${v.k?"fk":""}">${v.k||"·"}</td></tr>`).join("")}</tbody></table></div>`;
+  // заявки по місяцях і гібридах
+  const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push([d.getFullYear(),d.getMonth()])}
+  const mc=ms.map(([y,m])=>O.filter(o=>{const d=odate(o);return d&&d.getFullYear()===y&&d.getMonth()===m}).length),mmx=Math.max(1,...mc);
+  const MS3=["січ","лют","бер","кві","тра","чер","лип","сер","вер","жов","лис","гру"];
+  h+=`<h3 class="sect">Заявки по місяцях</h3><div class="card"><div class="stbars">${ms.map(([y,m],i)=>`<div><span class="v">${mc[i]}</span><span class="b"><i style="height:${(mc[i]/mmx*100).toFixed(0)}%"></i></span><span class="m">${MS3[m]}</span></div>`).join("")}</div>`;
+  const hy={};O.forEach(o=>{const k=o.hybrid||"—";(hy[k]??={n:0,q:0});hy[k].n++;hy[k].q+=+o.qty||0});
+  const top=Object.entries(hy).sort((a,b)=>b[1].n-a[1].n||b[1].q-a[1].q).slice(0,8);
+  if(top.length)h+=`<p class="kbq" style="margin-top:12px">Найчастіше замовляють</p><ul class="sthy">${top.map(([n,v])=>`<li><span>${esc(n)}</span><b>${v.n}</b><small>${v.q?v.q+" п. о.":""}</small></li>`).join("")}</ul>`;
+  h+=`</div>`;
+  // підробки
+  h+=`<h3 class="sect">Повідомлення про підробку</h3>${FK.length?`<div class="list">${FK.slice(0,20).map(o=>{const d=odate(o);return `<div class="card ord st-${esc(o.status)}"><div class="fl"><b>${esc(o.hybrid.replace(/^ПІДРОБКА · /,""))}</b><span class="stb">${ORD_ST[o.status]||esc(o.status)}</span></div>
+    <p class="sub" style="margin:4px 0 0">${esc([o.place,o.obl&&o.obl+" обл."].filter(Boolean).join(", "))}${d?` · ${d.toLocaleDateString("uk-UA")}`:""}${o.photos?` · фото: ${o.photos}`:""}</p>${o.comment?`<p class="ocm">${esc(o.comment)}</p>`:""}</div>`}).join("")}</div>`:`<p class="note">Повідомлень про підробку ще не було.</p>`}
+  <p class="note">Дані: профілі користувачів, які входили в застосунок; останні 300 заявок. Розташування полів — центр поля з точністю ~1 км.${STU.t?` Оновлено ${new Date(STU.t).toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})}.`:""}</p>
+  <button class="btn alt sm" data-stre>Оновити статистику</button>`;
+  return h;
 }
 async function orderSet(id,patch){
   try{await FB.db.doc("orders/"+id).update({...patch,mgr:USER.displayName||USER.email||"",updated:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){toast("Не вдалося зберегти: "+(e.code||e.message))}
@@ -2477,6 +2532,7 @@ app.addEventListener("click",e=>{
   else if(b=g("data-obuy"))ordBuy(b.dataset.obuy);
   else if(b=g("data-ospend"))ordSpend(b.dataset.ospend);
   else if(b=g("data-mtab")){ui.mtab=b.dataset.mtab;orders()}
+  else if(b=g("data-stre")){STU=null;orders()}
   else if(b=g("data-rok"))revSet(b.dataset.rok,true);
   else if(b=g("data-rno")){if(confirm("Відхилити відгук? Бали не буде нараховано."))revSet(b.dataset.rno,false)}
   else if(b=g("data-rev"))revGo(b.dataset.rev);
@@ -2570,6 +2626,10 @@ function mergeDiary(a,b){
   return {fields,ops:un(a.ops||[],b.ops||[]).filter(o=>ids.has(o.field)),del};
 }
 const diaryRef=()=>FB.db.doc("users/"+USER.uid+"/diary/main");
+// Для статистики компанії: кількість і площа полів, центри полів округлено до 0,01° (~1 км), без назв і записів
+function fieldStat(){const F=S.fields.filter(f=>!f.sample),ha=f=>+String(f.area).replace(",",".")||0;
+  return {fields:F.length,ha:Math.round(F.reduce((t,f)=>t+ha(f),0)),fpts:F.map(f=>{const g=geoOf(f);if(!g||!g.length)return null;
+    return {la:+(g.reduce((a,p)=>a+p[0],0)/g.length).toFixed(2),lo:+(g.reduce((a,p)=>a+p[1],0)/g.length).toFixed(2),ha:Math.round(ha(f)*10)/10}}).filter(Boolean)}}
 async function cloudPull(){
   if(!USER)return;lastPull=Date.now();SYNC="sync";acctUpd();
   try{
@@ -2582,12 +2642,13 @@ async function cloudPull(){
     if(changed&&!dlg.open)route();
     await cloudPush();
     const uref=FB.db.doc("users/"+USER.uid),us=await uref.get(),ts=firebase.firestore.FieldValue.serverTimestamp();
-    await uref.set({name:USER.displayName||"",email:USER.email||"",phone:USER.phoneNumber||"",obl:LOC?LOC.obl:"",fields:S.fields.length,ha:Math.round(S.fields.reduce((t,f)=>t+(+String(f.area).replace(",",".")||0),0)),last:ts,...(us.exists?{}:{created:ts})},{merge:true});
+    await uref.set({name:USER.displayName||"",email:USER.email||"",phone:USER.phoneNumber||"",obl:LOC?LOC.obl:"",...fieldStat(),last:ts,...(us.exists?{}:{created:ts})},{merge:true});
   }catch(e){SYNC="err";acctUpd()}
 }
 async function cloudPush(){
   if(!USER)return;clearTimeout(pushT);SYNC="sync";acctUpd();
-  try{await diaryRef().set({...JSON.parse(JSON.stringify({fields:S.fields,ops:S.ops,del:S.del})),t:firebase.firestore.FieldValue.serverTimestamp()});SYNC="ok"}
+  try{await diaryRef().set({...JSON.parse(JSON.stringify({fields:S.fields,ops:S.ops,del:S.del})),t:firebase.firestore.FieldValue.serverTimestamp()});SYNC="ok";
+    FB.db.doc("users/"+USER.uid).set(fieldStat(),{merge:true}).catch(()=>{})}
   catch(e){SYNC="err"}
   acctUpd();
 }
