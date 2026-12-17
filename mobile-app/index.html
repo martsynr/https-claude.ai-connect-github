@@ -153,7 +153,7 @@ textarea{height:80px;padding:10px 12px}
 .hero.wp{padding-top:0}.hero.wp::after{display:none}.hph{position:relative;margin:0 -18px 16px;aspect-ratio:16/11;overflow:hidden;background:#1c4a36}.hph img{display:block;width:100%;height:100%;object-fit:cover}.hph.ct{background:#fff}.hph.ct img{object-fit:contain}
 .hsheet{position:absolute;right:12px;bottom:12px;border:0;border-radius:99px;padding:8px 14px;background:rgba(11,59,41,.88);color:#fff;font:700 13px Montserrat,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
 .fao.ph{background-size:cover;background-position:center;align-content:end;padding-bottom:5px}.fao.ph b{background:rgba(11,59,41,.88);color:#fff;border-radius:7px;padding:1px 6px;font-size:15px;line-height:1.3}.fao.ph small{display:none}
-.sheetimg{display:block;width:100%;height:auto;border-radius:10px}.sowl{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#eef4e2,#1f3a26);font-size:14px}.sowl .sowi{width:28px;height:28px;margin:0;vertical-align:0;color:light-dark(var(--deep),var(--lime))}.soilnow{display:block;margin-top:4px;font-size:14px}.soilnow b{color:var(--leaf)}.hdesc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.hdesc.on{display:block}.hxb{margin:22px 0 0}
+.sheetimg{display:block;width:100%;height:auto;border-radius:10px}.sowl{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#eef4e2,#1f3a26);font-size:14px}.sowl .sowi{display:inline-flex;flex:none;width:28px;height:28px;color:var(--leaf)}.sowl .sowi svg{width:28px;height:28px}.bhd{display:flex;align-items:center;gap:8px}.bli{display:inline-flex;flex:none;width:24px;height:24px;color:var(--leaf)}.bli svg{width:24px;height:24px}.soilnow{display:block;margin-top:4px;font-size:14px}.soilnow b{color:var(--leaf)}.hdesc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.hdesc.on{display:block}.hxb{margin:22px 0 0}
 .rec5{display:grid;gap:6px}.rec5 button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 15px system-ui,sans-serif;text-align:start;cursor:pointer}
 .rec5 b{min-width:44px;text-align:center;font:800 15px Montserrat,sans-serif;color:var(--deep);background:var(--corn);border-radius:8px;padding:3px 6px}.rec5 span:nth-child(2){flex:1}.rec5 .chev{color:var(--mut)}
 .umap{display:block;width:100%;height:auto;margin:8px 0 4px}
@@ -800,7 +800,7 @@ function sowLine(){
   const n=cl.w.n,mo=new Date().getMonth()+1,spring=mo>=3&&mo<=5;
   if(spring)soilLoad();
   const k=LOC.lat!=null?LOC.lat.toFixed(2)+","+LOC.lon.toFixed(2):LOC.obl,S=SOIL&&SOIL.k===k&&SOIL.d?SOIL.d:null;
-  return `<div class="sowl"><i class="ico start sowi" aria-hidden="true"></i><span><b>Сівба: ґрунт +10°C ${n.sx?"орієнтовно":"зазвичай"} ~${esc(doyStr(n.s))}</b>
+  return `<div class="sowl"><span class="sowi">${SPROUTI}</span><span><b>Сівба: ґрунт +10°C ${n.sx?"орієнтовно":"зазвичай"} ~${esc(doyStr(n.s))}</b>
     <span class="sub" style="display:block">За 10 років — від ${esc(doyStr(n.s0))} до ${esc(doyStr(n.s1))}. Глибина 0–7 см, стійкий прогрів.${n.sx&&LOC.lat==null?" Оцінка за температурою повітря — точніше для вашої точки за GPS.":""}</span>
     ${S?`<span class="soilnow">Зараз ґрунт <b>${S.now.toFixed(1).replace(".",",")}°C</b>${S.now>=10?" — уже прогрівся до +10°C":S.at?` · за прогнозом +10°C з ~${esc(new Date(S.at).toLocaleDateString("uk-UA",{day:"numeric",month:"long"}))}`:" · за 10 днів +10°C не очікується"}</span>`:""}</span></div>`;
 }
@@ -858,6 +858,9 @@ function grpRec(rg){
       ${top.map(x=>`<button data-h="${x.h.id}"><b>${x.h.fao}</b><span>${esc(x.h.name.replace(/^ДМС?\s+/,""))}</span></button>`).join("")}
       <button class="grall" data-grp="${k}">Усі (${g.length}) ›</button></div>`}).join("")}</div>`;
 }
+const SPROUTI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12C12 7.6 9.2 5 4.5 5c0 4.4 2.8 7 7.5 7z"/><path d="M12 10.5c0-4 2.6-6.5 7.5-6.5 0 4-2.6 6.5-7.5 6.5z"/><path d="M7 21h10"/></svg>`;
+const BELLI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.6 6.4 2.5 7.2H3.5C4.4 15.9 6 14.1 6 9.5z"/><path d="M10 20a2.1 2.1 0 0 0 4 0"/></svg>`;
+const BELLOFFI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.6 1.6 6.4 2.5 7.2H3.5C4.4 15.9 6 14.1 6 9.5z"/><path d="M10 20a2.1 2.1 0 0 0 4 0"/><path d="M3.5 3.5l17 17"/></svg>`;
 const SUNI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>`;
 const RAINI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15.5a4.5 4.5 0 0 1-.6-8.96A5.5 5.5 0 0 1 17 7.5h.5a4 4 0 0 1 0 8H7z"/><path d="M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/></svg>`;
 const THERMI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/><path d="M12 9v7"/><circle cx="12" cy="17.6" r="1.4" fill="currentColor"/></svg>`;
@@ -2399,11 +2402,11 @@ function pushSaveToken(t){
 function rerenderPush(){if(["catalog","fields","log"].includes(tab())&&!ui.field&&!ui.hyb&&!dlg.open)route()}
 function pushBlock(compact){
   if(!FB)return "";
-  if(IOS&&!STANDALONE)return compact?"":`<div class="card acct" style="cursor:default"><b>🔔 Сповіщення на iPhone</b><span class="sub">Щоб отримувати новини й нагадування, додайте застосунок на головний екран: «Поділитися» → «На екран „Додому“», і відкрийте його звідти.</span></div>`;
+  if(IOS&&!STANDALONE)return compact?"":`<div class="card acct" style="cursor:default"><b class="bhd"><span class="bli">${BELLI}</span>Сповіщення на iPhone</b><span class="sub">Щоб отримувати новини й нагадування, додайте застосунок на головний екран: «Поділитися» → «На екран „Додому“», і відкрийте його звідти.</span></div>`;
   if(!PUSH_OK)return "";
-  if(Notification.permission==="denied")return compact?"":`<div class="card acct" style="cursor:default"><b>🔕 Сповіщення заблоковано</b><span class="sub">Дозвольте сповіщення для цього сайту в налаштуваннях браузера.</span></div>`;
-  if(PUSH)return compact?"":`<div class="card acct row" style="cursor:default"><span style="flex:1"><b>🔔 Сповіщення увімкнено</b><span class="sub" style="display:block">Новини, нагадування про строки робіт і результати полігонів.</span></span><button class="btn alt sm" data-pushoff>Вимкнути</button></div>`;
-  return `<div class="card acct" style="cursor:default"><b>🔔 Новини і поради агронома</b><span class="sub">Нагадування про строки сівби, нові гібриди й свіжі результати демо-полігонів.</span><button class="btn" data-pushon>Увімкнути сповіщення</button></div>`;
+  if(Notification.permission==="denied")return compact?"":`<div class="card acct" style="cursor:default"><b class="bhd"><span class="bli">${BELLOFFI}</span>Сповіщення заблоковано</b><span class="sub">Дозвольте сповіщення для цього сайту в налаштуваннях браузера.</span></div>`;
+  if(PUSH)return compact?"":`<div class="card acct row" style="cursor:default"><span style="flex:1"><b class="bhd"><span class="bli">${BELLI}</span>Сповіщення увімкнено</b><span class="sub" style="display:block">Новини, нагадування про строки робіт і результати полігонів.</span></span><button class="btn alt sm" data-pushoff>Вимкнути</button></div>`;
+  return `<div class="card acct" style="cursor:default"><b class="bhd"><span class="bli">${BELLI}</span>Новини і поради агронома</b><span class="sub">Нагадування про строки сівби, нові гібриди й свіжі результати демо-полігонів.</span><button class="btn" data-pushon>Увімкнути сповіщення</button></div>`;
 }
 
 function copyCSV(){
