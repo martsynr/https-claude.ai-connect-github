@@ -455,7 +455,17 @@ const RAW=[
 ];
 const RES=["Посухостійкість","Жаростійкість","Пухирчаста сажка","Летюча сажка","Кукурудзяний метелик","Вилягання"];
 const LET={"В":"висока","С":"середня","Н":"низька","?":"—"};
-const ZONES=["Степ","Лісостеп","Полісся"];
+const ZONES=["Степ","Лісостеп","Полісся"]
+// Межі природних зон (наближено): [довгота, широта]. Північніше ZLP — Полісся, південніше ZLS — Степ
+const ZLP=[[23.5,50.85],[24.3,50.8],[25.3,50.8],[26.2,50.55],[27.2,50.55],[28.0,50.45],[28.7,50.2],[29.5,50.35],[30.5,50.45],[31.0,50.6],[31.8,50.95],[32.6,51.15],[33.3,51.3],[34.0,51.55],[34.6,51.8]];
+const ZLS=[[28.0,47.55],[29.0,47.75],[29.6,47.9],[30.2,48.05],[30.9,48.15],[31.6,48.35],[32.3,48.6],[33.0,48.7],[33.5,48.95],[34.2,49.15],[35.0,49.3],[35.6,49.45],[36.3,49.6],[37.2,49.6],[38.0,49.55],[39.0,49.7],[40.3,49.6]];
+const zLat=(L,lo,out)=>{if(lo<L[0][0]||lo>L[L.length-1][0])return out(lo);for(let k=1;k<L.length;k++)if(lo<=L[k][0]){const [a,p]=L[k-1],[b,q]=L[k];return p+(q-p)*(lo-a)/(b-a)}};
+function zoneAt(la,lo){
+  if(la>zLat(ZLP,lo,x=>x<ZLP[0][0]?ZLP[0][1]:99))return 2;
+  if(la<zLat(ZLS,lo,x=>x<ZLS[0][0]?-99:ZLS[ZLS.length-1][1]))return 0;
+  return 1}
+function fz(f){const g=f&&f.geo&&geoOf(f);if(g&&g.length){const la=g.reduce((a,p)=>a+p[0],0)/g.length,lo=g.reduce((a,p)=>a+p[1],0)/g.length;return zoneAt(la,lo)}
+  return f&&f.zone!=null&&f.zone!==""?+f.zone:f&&f.obl&&oblBy(f.obl)?oblBy(f.obl)[3]:ui.zone};
 const H=RAW.map((r,i)=>({id:"h"+i,name:r[0],fao:r[1],grp:r[2],pot:r[3],rows:r[4],grain:r[5],leaf:r[6],res:r[7],cold:r[8][0],start:r[8][1],dry:r[8][2],dens:r[9],veg:r[10],
   trials:r[11].split(";").map(s=>{const m=s.trim().match(/^(.+?)\s+([\d.]+)$/);return m?{p:m[1],y:+m[2]}:null}).filter(Boolean),tag:r[12]}));
 // Гібриди з демо-полігонів, яких немає в каталозі 2025 («Загальний список гібридів для полігонів, 2025»)
@@ -746,7 +756,7 @@ const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r
 const oblBy=n=>OBL.find(o=>o[0]===n);
 let LOC=null;try{LOC=JSON.parse(localStorage.getItem("agro-loc"))}catch(e){}
 if(LOC&&!oblBy(LOC.obl))LOC=null;
-function setLoc(l){LOC=l;if(ui.calcGps){CALC.loc="loc";ui.calcGps=0}ui.locEdit=false;ui.zone=oblBy(l.obl)[3];try{localStorage.setItem("agro-loc",JSON.stringify(l));localStorage.setItem("agro-zone",ui.zone)}catch(e){}}
+function setLoc(l){LOC=l;if(ui.calcGps){CALC.loc="loc";ui.calcGps=0}ui.locEdit=false;ui.zone=l.lat!=null&&l.lon!=null?zoneAt(+l.lat,+l.lon):oblBy(l.obl)[3];try{localStorage.setItem("agro-loc",JSON.stringify(l));localStorage.setItem("agro-zone",ui.zone)}catch(e){}}
 function recommend(all){
   if(!LOC)return [];
   const o=oblBy(LOC.obl),lat=LOC.lat??o[1],lon=LOC.lon??o[2],z=o[3],[f0,f1]=FAOWIN[z];
@@ -1022,7 +1032,7 @@ function fields(){
     const ops=S.ops.filter(o=>o.field===f.id).sort((a,b)=>b.date.localeCompare(a.date));
     const sow=ops.find(o=>o.type==="sow"),last=ops[0];
     return `<button class="card" data-f="${esc(f.id)}"><span class="fl"><span><h3>${esc(f.name)}</h3>
-      <span class="sub">${esc([f.area?f.area+" га":"",f.place||(f.obl?f.obl+" обл.":""),ZONES[f.zone]||""].filter(Boolean).join(" · "))}</span></span>
+      <span class="sub">${esc([f.area?f.area+" га":"",f.place||(f.obl?f.obl+" обл.":""),ZONES[fz(f)]||""].filter(Boolean).join(" · "))}</span></span>
       <span class="pot"><b style="font-size:18px">${esc(sow?sow.hybrid:"—")}</b><small>гібрид</small></span></span>
       ${last?`<div class="last">Остання робота: ${esc(OPS[last.type].n)}, ${esc(fmtD(last.date))}</div>`:""}${satLine(f)}</button>`}).join("")||`<p class="empty">Поки немає полів</p>`}</div>
   ${S.fields.some(f=>f.sample)?`<p class="note">Поля «Поле за фермою» і «Біля траси» — приклад, їх можна видалити.</p>`:""}`;
@@ -1033,7 +1043,7 @@ function field(f){
   app.innerHTML=`
   <button class="back" data-back>← Мої поля</button>
   <h2>${esc(f.name)}</h2>
-  <div class="note">${esc([f.area?f.area+" га":"",f.place||(f.obl?f.obl+" обл.":""),ZONES[f.zone]||""].filter(Boolean).join(" · "))}</div>
+  <div class="note">${esc([f.area?f.area+" га":"",f.place||(f.obl?f.obl+" обл.":""),ZONES[fz(f)]||""].filter(Boolean).join(" · "))}</div>
   <div class="kpis">
     <div class="kpi"><b>${ops.length}</b><span>записів</span></div>
     <div class="kpi"><b>${esc((ops.filter(o=>o.type==="sow").pop()||{}).hybrid||"—")}</b><span>гібрид</span></div>
@@ -1240,7 +1250,7 @@ function opForm(o,preset={}){
     <label>Дата<input type="date" name="date" value="${esc(frm.date?.value||o.date)}" required></label></div>
     ${type==="sow"?`
       <label>Гібрид<select name="hybrid"><option value="">— оберіть —</option>${(()=>{const v=frm.hybrid?.value||o.hybrid;return v&&!byName(v)?`<option selected>${esc(v)}</option>`:""})()}${H.map(x=>`<option ${x.name===(h&&h.name)?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
-      ${h?`<div class="hint">${esc(h.name)}, ФАО ${h.fao}: рекомендована густота для зони «${esc(ZONES[f.zone])}» — <b>${esc(h.dens[f.zone]||"—")} тис./га</b></div>`:""}
+      ${h?`<div class="hint">${esc(h.name)}, ФАО ${h.fao}: рекомендована густота для зони «${esc(ZONES[fz(f)])}» — <b>${esc(h.dens[fz(f)]||"—")} тис./га</b></div>`:""}
       <label>Густота посіву, тис./га<input name="density" inputmode="decimal" value="${esc(o.density||"")}"></label>`:""}
     ${["fert","herb","till"].includes(type)?`
       <label>${type==="till"?"Вид обробітку":"Препарат / добриво"}<input name="product" value="${esc(o.product||"")}" placeholder="${type==="fert"?"Напр., NPK 16:16:16":type==="herb"?"Напр., Нікосульфурон":"Напр., дискування 10–12 см"}"></label>
@@ -1270,7 +1280,7 @@ function fieldForm(f){
   frm.innerHTML=`<h3>${isNew?"Нове поле":"Редагувати поле"}</h3>
   <label>Назва поля<input name="name" value="${esc(f.name)}" required placeholder="Напр., Поле №3 за ставком"></label>
   ${isNew&&NET?"":`<div class="two"><label>Площа, га<input name="area" inputmode="decimal" value="${esc(f.area)}" required></label>
-  <label>Зона<select name="zone">${ZONES.map((z,i)=>`<option value="${i}" ${+f.zone===i?"selected":""}>${z}</option>`).join("")}</select></label></div>`}
+  ${f.geo?`<label>Зона<input value="${ZONES[fz(f)]} — за межами поля" readonly tabindex="-1" style="color:var(--mut)"></label>`:`<label>Зона<select name="zone">${ZONES.map((z,i)=>`<option value="${i}" ${fz(f)===i?"selected":""}>${z}</option>`).join("")}</select></label>`}</div>`}
   <label>Область<select name="obl"><option value="">—</option>${OBL.map(o=>`<option ${f.obl===o[0]?"selected":""}>${o[0]}</option>`).join("")}</select></label>
   <label>Розташування<input name="place" value="${esc(f.place)}" placeholder="Село, урочище"></label>
   ${isNew&&NET?`<p class="note">Далі окресліть межі поля на супутниковій мапі — застосунок сам визначить площу і зону, завантажить супутникові знімки з NDVI за сезон.</p>`:""}
@@ -1282,7 +1292,7 @@ function fieldForm(f){
     else if(d){d.dataset.sure=1;d.textContent="Видалити разом із записами?"}
   };
   frm.onsubmit=e=>{e.preventDefault();const d=new FormData(frm);f.name=d.get("name").trim();f.place=d.get("place");f.obl=d.get("obl")||"";
-    if(d.has("area")){f.area=d.get("area");f.zone=+d.get("zone")}else{f.area="";f.zone=f.obl?oblBy(f.obl)[3]:ui.zone}delete f.sample;
+    if(d.has("area"))f.area=d.get("area");else f.area="";f.zone=d.has("zone")?+d.get("zone"):fz(Object.assign({},f,{zone:null}));delete f.sample;
     f.t=Date.now();if(isNew)S.fields.push(f);save();dlg.close();if(isNew&&ui.calcAddF){CALC.loc="f:"+f.id;ui.calcAddF=0}
     if(isNew&&NET){ui.field=f.id;ui.sat1=f.id;route();scrollTo(0,0);mapEdit(f)}else{route();toast("Поле збережено")}};
   dlg.showModal();
@@ -1350,7 +1360,7 @@ async function mapEdit(f){
       if(dx>8||dy>8)return toast("Поле завелике: обрис має вміщатися у 8×8 км");
       const ha=geoArea(pts);f.geo=pts.map(p=>p[0].toFixed(6)+","+p[1].toFixed(6)).join(";");
       if(!(+f.area>0))f.area=ha.toFixed(1);
-      if(!f.obl){const cy=la.reduce((a,b)=>a+b)/la.length,cx=lo.reduce((a,b)=>a+b)/lo.length,n=oblAt(cy,cx),ob=n&&oblBy(n);if(ob){f.obl=ob[0];f.zone=ob[3]}}
+      {const cy=la.reduce((a,b)=>a+b)/la.length,cx=lo.reduce((a,b)=>a+b)/lo.length;if(!f.obl){const n=oblAt(cy,cx),ob=n&&oblBy(n);if(ob)f.obl=ob[0]}f.zone=zoneAt(cy,cx)}
       const go=ui.sat1===f.id;ui.sat1=null;f.t=Date.now();save();close();route();toast(`Обрис збережено: ${ha.toFixed(1)} га`);
       if(go){const sc=$(".satc");sc&&sc.scrollIntoView({block:"start"});satRun(f,satYr())}}
   });
