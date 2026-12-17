@@ -189,6 +189,7 @@ textarea{height:80px;padding:10px 12px}
 .satleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:4px}.satleg i{flex:0 0 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,#a6805c,#d6c496,#b5d68c,#5fa651,#185224)}
 .satc h4{margin:0}
 .saov{position:absolute;inset:0;display:grid;place-items:center;background:light-dark(#ffffffb8,#0b1a12b8);border-radius:inherit}.saov .sani{width:80%;margin:0}
+.srlw rect{fill:#0b3b29;opacity:.55}.srleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin:6px 0 0}.srleg i{flex:0 0 90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#0b3b29,#4f8a55,#c4d40f,#f2c200,#b8740a)}.srleg b{margin-left:auto;font-weight:500;display:flex;align-items:center;gap:4px}.srleg u{width:10px;height:10px;background:#0b3b29;opacity:.55;border-radius:2px}
 .sani{display:block;width:100%;max-width:300px;margin:8px auto 2px;overflow:visible}
 .sani .safl{fill:light-dark(#dcebc4,#22472f);stroke:var(--leaf);stroke-width:1.5}.sani .sarw{stroke:light-dark(#6fa55a,#4f8a55)}
 .sani .sapn{fill:#c4d40f;stroke:#0b3b29;stroke-width:1.2}.sani .sabd{fill:#f2c200;stroke:#0b3b29;stroke-width:1.4}.sani .sadi{fill:#0b3b29}
@@ -1040,6 +1041,7 @@ function field(f){
   </div>
   <div class="acts" style="margin-bottom:6px"><button class="btn" data-newop="${esc(f.id)}">+ Запис</button><button class="btn alt" data-editfield="${esc(f.id)}">Змінити поле</button><button class="btn alt" data-fphoto="${esc(f.id)}">📷 Фото менеджеру</button></div>
   ${satField(f)}
+  ${soilField(f)}
   ${LOCKED()?LOCK_WX():(()=>{const ob=oblBy(f.obl)?f.obl:OBL.find(x=>(f.place||"").startsWith(x[0]))?.[0];
     if(!ob)return `<p class="note">Вкажіть область поля, щоб бачити погоду сезону.</p>`;
     const sw=ops.filter(x=>x.type==="sow").map(x=>x.date.slice(0,4)).sort().pop()||String(new Date().getFullYear());
@@ -1455,6 +1457,115 @@ const SATANI=`<svg class="sani" viewBox="0 0 240 132" role="img" aria-label="С�
     <path d="M-16 0h6M10 0h6" stroke="#9aa59d" stroke-width="2"/>
     <rect x="-10" y="-11" width="20" height="22" rx="4" class="sabd"/><circle cx="0" cy="13" r="4" class="sadi"/></g></g>
 </svg>`;
+// ---------- Ґрунт і рельєф поля: SoilGrids (ISRIC, 250 м) + висоти SRTM ~30 м (AWS Terrain Tiles) ----------
+const TER="https://elevation-tiles-prod.s3.amazonaws.com/terrarium/";
+const SGURL="https://rest.isric.org/soilgrids/v2.0/properties/query";
+let SRUN=null;
+const srKey=f=>"soilrel|"+f.id;
+function srGet(f){try{const c=JSON.parse(localStorage.getItem(srKey(f)));return c&&c.g===f.geo?c:null}catch(e){return null}}
+function srPut(f,c){try{localStorage.setItem(srKey(f),JSON.stringify(c))}catch(e){}}
+const t2x=(lon,z)=>(lon+180)/360*2**z,t2y=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
+const imgLoad=u=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>no(new Error("tile"));i.src=u});
+async function reliefCalc(g){
+  const la=g.map(p=>p[0]),lo=g.map(p=>p[1]),la0=Math.min(...la),la1=Math.max(...la),lo0=Math.min(...lo),lo1=Math.max(...lo);
+  let z=15;while(z>10&&(Math.floor(t2x(lo1,z))-Math.floor(t2x(lo0,z))+1)*(Math.floor(t2y(la0,z))-Math.floor(t2y(la1,z))+1)>9)z--;
+  const X0=Math.floor(t2x(lo0,z)),X1=Math.floor(t2x(lo1,z)),Y0=Math.floor(t2y(la1,z)),Y1=Math.floor(t2y(la0,z));
+  const W=(X1-X0+1)*256,H=(Y1-Y0+1)*256,cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d",{willReadFrequently:true});
+  await Promise.all((()=>{const a=[];for(let x=X0;x<=X1;x++)for(let y=Y0;y<=Y1;y++)a.push(imgLoad(`${TER}${z}/${x}/${y}.png`).then(i=>cx.drawImage(i,(x-X0)*256,(y-Y0)*256)));return a})());
+  const px=cx.getImageData(0,0,W,H).data;
+  const el=(lat,lon)=>{const fx=(t2x(lon,z)-X0)*256-.5,fy=(t2y(lat,z)-Y0)*256-.5,x=Math.max(0,Math.min(W-2,Math.floor(fx))),y=Math.max(0,Math.min(H-2,Math.floor(fy))),dx=fx-x,dy=fy-y;
+    const v=(i,j)=>{const q=((y+j)*W+x+i)*4;return px[q]*256+px[q+1]+px[q+2]/256-32768};
+    return v(0,0)*(1-dx)*(1-dy)+v(1,0)*dx*(1-dy)+v(0,1)*(1-dx)*dy+v(1,1)*dx*dy};
+  // сітка ~10–25 м усередині меж поля
+  const mLat=111320,mLon=111320*Math.cos((la0+la1)/2*Math.PI/180),wm=(lo1-lo0)*mLon,hm=(la1-la0)*mLat;
+  const st=Math.max(10,Math.sqrt(wm*hm)/90),nx=Math.max(8,Math.round(wm/st)),ny=Math.max(8,Math.round(hm/st)),sx=wm/nx,sy=hm/ny;
+  const E=[],IN=[];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const lat=la1-(j+.5)*sy/mLat,lon=lo0+(i+.5)*sx/mLon;E.push(el(lat,lon));IN.push(pip(lat,lon,g))}
+    const sm=A=>A.map((_,q)=>{const i=q%nx,j=(q-i)/nx;let a=0,n=0;for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const ii=i+c,jj=j+b;if(ii>=0&&jj>=0&&ii<nx&&jj<ny){a+=A[jj*nx+ii];n++}}return a/n});
+  let S=E;for(let k=0,K=Math.max(2,Math.round(60/Math.min(sx,sy)));k<K;k++)S=sm(S); // ~60 м згладжування проти шуму SRTM
+  const ins=S.filter((_,q)=>IN[q]);if(ins.length<4)throw new Error("small");
+  const srt=[...ins].sort((a,b)=>a-b),qn=p=>srt[Math.min(srt.length-1,Math.floor(p*srt.length))];
+  const lo2=qn(.02),hi2=qn(.98);
+  let sl=[],asp=[0,0,0,0],low=0;
+  // пониження: нижче за середнє в околі ~150 м більш ніж на 1 м і з майже рівним дном — тут застоюється вода
+  const R=Math.max(2,Math.round(150/Math.min(sx,sy)));
+  const loc=S.map((_,q)=>{const i=q%nx,j=(q-i)/nx;let a=0,n=0;for(let b=-R;b<=R;b+=1)for(let c=-R;c<=R;c+=1){const ii=i+c,jj=j+b;if(ii>=0&&jj>=0&&ii<nx&&jj<ny){a+=S[jj*nx+ii];n++}}return a/n});
+  const D=Math.max(1,Math.round(50/Math.min(sx,sy))); // ухил по базі ~100 м
+  const slp=q=>{const i=q%nx,j=(q-i)/nx,i0=Math.max(0,i-D),i1=Math.min(nx-1,i+D),j0=Math.max(0,j-D),j1=Math.min(ny-1,j+D);return Math.hypot((S[j*nx+i1]-S[j*nx+i0])/(sx*(i1-i0)),(S[j1*nx+i]-S[j0*nx+i])/(sy*(j1-j0)))*100};
+  const LOW=S.map((v,q)=>IN[q]&&v<loc[q]-1&&slp(q)<1.5); // плоске дно, нижче за околицю — вода стоїть, а не стікає
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=j*nx+i;if(!IN[q])continue;
+    const i0=Math.max(0,i-D),i1=Math.min(nx-1,i+D),j0=Math.max(0,j-D),j1=Math.min(ny-1,j+D),gx=(S[j*nx+i1]-S[j*nx+i0])/(sx*(i1-i0)),gy=(S[j0*nx+i]-S[j1*nx+i])/(sy*(j1-j0));
+    const p=Math.hypot(gx,gy)*100;sl.push(p);
+    if(p>.5){const a=(Math.atan2(-gx,-gy)*180/Math.PI+360)%360;asp[Math.round(a/90)%4]++} // напрям, куди спадає схил: 0 Пн, 1 Сх, 2 Пд, 3 Зх
+    if(LOW[q])low++}
+  sl.sort((a,b)=>a-b);
+  // картинка: висоти + тіньовий рельєф, пониження — темною штриховкою
+  const c2=document.createElement("canvas");c2.width=nx;c2.height=ny;const x2=c2.getContext("2d"),id=x2.createImageData(nx,ny);
+  const STP=[[0,[11,59,41]],[.35,[79,138,85]],[.65,[196,212,15]],[.85,[242,194,0]],[1,[184,116,10]]];
+  const col=t=>{t=Math.max(0,Math.min(1,t));for(let k=1;k<STP.length;k++)if(t<=STP[k][0]){const [a,ca]=STP[k-1],[b,cb]=STP[k],u=(t-a)/(b-a);return ca.map((v,m)=>v+(cb[m]-v)*u)}return STP[4][1]};
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=j*nx+i,v=S[q];
+    const dzx=(S[j*nx+Math.min(nx-1,i+1)]-S[j*nx+Math.max(0,i-1)])/(2*sx),dzy=(S[Math.min(ny-1,j+1)*nx+i]-S[Math.max(0,j-1)*nx+i])/(2*sy);
+    const hs=Math.max(.55,Math.min(1.15,.85+(-dzx+(-dzy))*6));
+    let c=col(hi2>lo2?(v-lo2)/(hi2-lo2):.5).map(x=>x*hs);
+    if(!IN[q])c=c.map(x=>x*.4+90*.6);
+    id.data.set([c[0],c[1],c[2],255],q*4)}
+  x2.putImageData(id,0,0);
+  const pp=g.map(([lat,lon])=>(((lon-lo0)*mLon/sx).toFixed(1)+","+((la1-lat)*mLat/sy).toFixed(1))).join(" ");
+  const lowPts=[];for(let q=0;q<LOW.length;q++)if(LOW[q])lowPts.push(`${q%nx},${(q-q%nx)/nx}`);
+  return {w:nx,h:ny,pp,im:c2.toDataURL("image/png"),lw:lowPts.join(" "),mn:+lo2.toFixed(0),mx:+hi2.toFixed(0),d:+(hi2-lo2).toFixed(1),sl:+(sl.reduce((a,b)=>a+b,0)/sl.length).toFixed(1),sl9:+sl[Math.floor(sl.length*.9)].toFixed(1),st3:Math.round(sl.filter(v=>v>3).length/sl.length*100),low:Math.round(low/ins.length*100),asp:asp.reduce((m,v,k)=>v>asp[m]?k:m,0),flat:sl.filter(v=>v<=1).length/sl.length};
+}
+async function soilCalc(lat,lon){
+  const q=["phh2o","soc","clay","sand","silt","cec","nitrogen"].map(p=>"property="+p).join("&")+"&"+["0-5cm","5-15cm","15-30cm"].map(d=>"depth="+d).join("&");
+  const r=await fetch(`${SGURL}?lon=${lon.toFixed(5)}&lat=${lat.toFixed(5)}&${q}&value=mean`);if(!r.ok)throw new Error("sg "+r.status);
+  const j=await r.json(),o={};
+  for(const L of j.properties.layers){const k=L.unit_measure.d_factor||1;let a=0,n=0;
+    for(const d of L.depths){const w=d.range.bottom_depth-d.range.top_depth,v=d.values.mean;if(v!=null){a+=v/k*w;n+=w}}
+    o[L.name]=n?a/n:null}
+  if(o.phh2o==null&&o.clay==null)throw new Error("nodata");
+  return {ph:o.phh2o&&+o.phh2o.toFixed(1),hum:o.soc!=null?+(o.soc/10*1.724).toFixed(1):null,clay:o.clay!=null?Math.round(o.clay):null,sand:o.sand!=null?Math.round(o.sand):null,silt:o.silt!=null?Math.round(o.silt):null,cec:o.cec!=null?Math.round(o.cec):null,n:o.nitrogen!=null?+o.nitrogen.toFixed(1):null};
+}
+function soilTex(s){if(s.clay==null)return "—";const c=s.clay,sa=s.sand??0;
+  return sa>85&&c<8?"пісок":c<8?"супісок":c<18?"легкий суглинок":c<28?"середній суглинок":c<45?"важкий суглинок":"глина"} // за вмістом глини (USDA) — наближено до класифікації Качинського
+function soilTips(s,r){const t=[];
+  if(s.ph!=null){if(s.ph<5.5)t.push("Кислий ґрунт — кукурудзі потрібне вапнування: без нього гірше засвоюються фосфор і молібден.");
+    else if(s.ph<6)t.push("Слабокислий ґрунт — бажане вапнування; кукурудзі найкраще pH 6,0–7,5.");
+    else if(s.ph>7.8)t.push("Лужний ґрунт — ризик нестачі цинку: заплануйте позакореневе підживлення цинком у фазі 4–8 листків.");
+    else t.push("Кислотність оптимальна для кукурудзи (pH 6,0–7,5).")}
+  if(s.hum!=null)t.push(s.hum<2?"Мало гумусу — менше власного азоту і вологи; норми добрив беріть за повним виносом.":s.hum<3.5?"Середній вміст гумусу.":s.clay>=18&&s.ph>=6?"Високий вміст гумусу — типовий чорнозем, добрий запас поживи.":"Високий вміст органічної речовини — добрий запас поживи.");
+  if(s.clay!=null&&s.clay<8)t.push("Легкий ґрунт швидко прогрівається, але погано тримає вологу — у посушливих зонах вибирайте посухостійкі гібриди.");
+  if(s.clay!=null&&s.clay>=45)t.push("Важкий ґрунт повільно прогрівається навесні — не поспішайте з сівбою, орієнтуйтеся на +10 °C на глибині 5 см.");
+  if(r){if(r.st3>=15)t.push(`${r.st3}% площі мають ухил понад 3% — ризик водної ерозії: обробіток і сівба впоперек схилу, не лишайте ґрунт голим.`);
+    if(r.low>=5)t.push(`Близько ${r.low}% площі в пониженнях — навесні там застоюється вода і пізніше прогрівається ґрунт; сійте ці ділянки останніми.`);
+    if(r.flat>.85&&r.low<5)t.push("Поле рівне — без помітних схилів і понижень.");}
+  return t}
+async function srRun(f){
+  if(SRUN)return;SRUN=f.id;route();const g=geoOf(f),c={g:f.geo,t:Date.now()};
+  const la=g.reduce((a,p)=>a+p[0],0)/g.length,lo=g.reduce((a,p)=>a+p[1],0)/g.length;
+  const [r,s]=await Promise.allSettled([reliefCalc(g),soilCalc(la,lo)]);
+  if(r.status==="fulfilled")c.r=r.value;if(s.status==="fulfilled")c.s=s.value;
+  if(!c.r&&!c.s)toast(navigator.onLine===false?"Немає інтернету":"Не вдалося завантажити дані. Спробуйте пізніше");
+  else{if(!c.s)c.se=1;if(!c.r)c.re=1;srPut(f,c)}
+  SRUN=null;route();
+}
+const SOILI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l5-4 4 3 4-4 5 5"/><path d="M3 13h18M3 17h18M3 21h18"/><circle cx="8" cy="15" r=".6"/><circle cx="15" cy="19" r=".6"/></svg>`;
+const ASP=["північ","схід","південь","захід"];
+function soilField(f){
+  if(LOCKED()||!NET||!geoOf(f))return "";
+  const c=srGet(f),h=`<h4 class="sath">${SOILI}Ґрунт і рельєф</h4>`;
+  if(SRUN===f.id)return `<div class="card satc">${h}${SATANI}<p class="note" style="text-align:center">Визначаю ґрунт і рельєф поля…</p></div>`;
+  if(!c)return `<div class="card satc">${h}<p class="note">Кислотність, гумус і механічний склад ґрунту, перепад висот, схили і пониження, де застоюється вода, — за межами вашого поля.</p><button class="btn" data-srrun>Визначити ґрунт і рельєф</button></div>`;
+  const s=c.s,r=c.r,fx=(v,d=1)=>v==null?"—":String(v.toFixed?v.toFixed(d):v).replace(".",",");
+  const tips=soilTips(s||{},r);
+  return `<div class="card satc">${h}
+  ${s?`<div class="kpis"><div class="kpi"><b>${fx(s.ph)}</b><span>pH (водний)</span></div><div class="kpi"><b>${fx(s.hum)}%</b><span>гумус</span></div><div class="kpi"><b style="font-size:15px;line-height:1.25">${esc(soilTex(s))}</b><span>мех. склад</span></div></div>`:`<p class="note">Дані про ґрунт зараз недоступні — сервіс SoilGrids не відповів. Спробуйте оновити пізніше.</p>`}
+  ${r?`<div class="satimg fld" style="aspect-ratio:${r.w}/${r.h}"><img alt="Рельєф поля" src="${r.im}"><svg viewBox="0 0 ${r.w} ${r.h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="${r.pp}"/>${r.lw?`<g class="srlw">${r.lw.split(" ").map(p=>{const [x,y]=p.split(",");return `<rect x="${x}" y="${y}" width="1" height="1"/>`}).join("")}</g>`:""}</svg></div>
+  <div class="srleg"><span>нижче</span><i></i><span>вище</span><b><u></u>пониження</b></div>
+  <div class="kpis"><div class="kpi"><b>${fx(r.d)} м</b><span>перепад висот</span></div><div class="kpi"><b>${fx(r.sl)}%</b><span>середній ухил</span></div><div class="kpi"><b>${r.low}%</b><span>площі в пониженнях</span></div></div>
+  <p class="note">Висота над рівнем моря ${r.mn}–${r.mx} м.${r.flat<.85?` Схили переважно спадають на ${ASP[r.asp]}${r.asp===2?" — ґрунт там прогрівається раніше":r.asp===0?" — ґрунт там прогрівається пізніше":""}.`:""}</p>`:`<p class="note">Рельєф зараз недоступний. Спробуйте оновити пізніше.</p>`}
+  ${tips.length?`<ul class="fkl" style="margin-top:6px">${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+  <p class="note">Ґрунт — модель SoilGrids (ISRIC, сітка 250 м, шар 0–30 см), орієнтовно: для норм добрив краще агрохімічний аналіз. Рельєф — висоти SRTM (~30 м).</p>
+  <button class="btn alt sm" data-srrun>Оновити</button></div>`;
+}
 function satField(f){
   if(LOCKED())return LOCK_SAT();
   if(!NET)return `<p class="note">Супутникова мапа працює у встановленому застосунку.</p>`;
@@ -2220,6 +2331,7 @@ app.addEventListener("click",e=>{
   else if(b=g("data-ost")){ui.ost=b.dataset.ost;orders()}
   else if(b=g("data-photo")){e.preventDefault();orderGo("","",{photo:true})}
   else if(b=g("data-fake")){e.preventDefault();orderGo("","",{photo:true,fake:true})}
+  else if(b=g("data-srrun")){const f=S.fields.find(x=>x.id===ui.field);if(f)srRun(f)}
   else if(b=g("data-kbt")){const id=b.dataset.kbt;ui.kbt=ui.kbt===id?null:id;kb();if(ui.kbt)document.querySelector(`[data-kbt="${id}"]`).scrollIntoView({block:"nearest"})}
   else if(b=g("data-fk")){ui.fk=!ui.fk;b.parentNode.classList.toggle("on",ui.fk);b.setAttribute("aria-expanded",ui.fk)}
   else if(b=g("data-fphoto")){const f=fieldOf(b.dataset.fphoto);if(f){const sw=S.ops.filter(o=>o.field===f.id&&o.type==="sow"&&o.hybrid).sort((a,b)=>b.date.localeCompare(a.date))[0];const hh=sw&&H.find(x=>x.name===sw.hybrid);
