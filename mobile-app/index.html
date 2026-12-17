@@ -2691,8 +2691,7 @@ function contact(){
   const C=CONTACT,ln=(h,ico,t,d)=>`<a class="card row" href="${h}" ${/^https/.test(h)?'target="_blank" rel="noopener"':""}><span class="hs">${ico}</span><span style="flex:1"><b>${t}</b><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></a>`;
   const PH=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l1.8 4.6-2.4 1.5a11 11 0 0 0 6.5 6.5l1.5-2.4 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>`;
   const ML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>`;
-  app.innerHTML=`<a class="hotl" href="tel:${C.hot}"><span class="hi">${PH}</span><span><small>Гаряча лінія · безкоштовно</small><b>${C.hotT}</b><small>Пн–Пт, 8:00–17:00</small></span></a>
-  <button class="btn big" data-order="">Замовити дзвінок менеджера</button>
+  app.innerHTML=`<button class="btn big" data-order="">Замовити дзвінок менеджера</button>
   <button class="btn big alt phb ibt" data-photo="">${CAMI}Надіслати фото менеджеру</button>
     <div class="hmore" style="margin-top:12px"><a class="card row fk" href="#order" data-fake><span class="hs">${FKI}</span><span style="flex:1"><b>Повідомити про підробку</b><span class="sub" style="display:block">Підозріле насіння під брендом Mais</span></span><span class="go" aria-hidden="true">›</span></a></div>
   <h3 class="sect">Месенджери</h3>
