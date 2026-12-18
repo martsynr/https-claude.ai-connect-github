@@ -151,6 +151,9 @@ label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 @media(max-width:640px){.cjg{gap:8px 14px}.cjs{padding:14px}.cr{grid-template-columns:minmax(0,1fr);gap:0;padding:6px 0}.cr>span{font-size:12px;line-height:1.2}.cr>span b{min-width:0;margin-right:4px}.cr>div{flex-direction:column;align-items:flex-start}.cr i{display:none}.cw{font-size:15px;padding:0;min-height:26px;white-space:nowrap}}
 .cw{min-height:36px;padding:0 6px;border:0;background:none;font-weight:600;font-size:17px;border-radius:6px;text-align:left;justify-self:start}
 .cw:hover{background:var(--soft)}
+.cw{display:inline-flex;align-items:center;gap:3px}
+.gi{width:20px;height:20px;flex:none;fill:currentColor}.gm{color:light-dark(#2463a8,#86b7f0)}.gf{color:var(--red)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:-4px 0 12px}.leg span{display:inline-flex;align-items:center;gap:3px}.leg .gi{width:16px;height:16px}
 .cjn{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .tnav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px}
 .tnav>button{font-weight:600}.tnav>button:last-child{justify-self:end}.tnav>button:first-child{justify-self:start}
@@ -635,19 +638,24 @@ const CJ={
 /* відмінювання: теперішній → минулий → майбутній → умовний → наказовий */
 const CP=[['I','ja'],['II','ty'],['III','on, ona, ono'],['I','my'],['II','wy'],['III','oni, one']],BE=['będę','będziesz','będzie','będziemy','będziecie','będą'];
 const CST=['Теперішній час','Минулий час','Майбутній час','Умовний спосіб','Наказовий спосіб'];
-const cw=f=>`<button class="cw" data-sayt="${esc(f)}">${esc(f)}</button>`;
+const GI={m:'<svg class="gi gm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="2.6"/><path d="M8 9a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6h-1.2v7.2h-2.3V15.6h-1v6.6H9.2V15H8z"/></svg>',
+ f:'<svg class="gi gf" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="2.6"/><path d="M10.2 7h3.6a1.6 1.6 0 0 1 1.5 1l3.2 8.4h-3.6V22h-1.9v-5.6h-2V22H9.1v-5.6H5.5L8.7 8a1.6 1.6 0 0 1 1.5-1z"/></svg>'};
+const GT={m:'чоловічий рід',f:'жіночий рід',mf:'група, де є чоловік',ff:'лише жінки, діти чи предмети'};
+const gico=g=>g==='mf'?GI.m+GI.f:g==='ff'?GI.f:GI[g]||'';
+const cw=(f,g)=>`<button class="cw" data-sayt="${esc(f)}"${g&&GT[g]?` title="${GT[g]}"`:''}>${g?gico(g):''}${esc(f)}</button>`;
 /* 2 стовпчики (однина, множина) × 3 рядки (I, II, III особа); у клітинці кілька форм через / */
-const tbl=rows=>`<div class="cjg">${[0,3].map(o=>`<div><h4>${o?'Множина':'Однина'}</h4>${[0,1,2].map(i=>{const r=rows[o+i],p=CP[o+i];return `<div class="cr"><span><b>${p[0]}</b> ${p[1]}</span><div>${r.length?r.map(cw).join('<i>/</i>'):'<span class="hint">—</span>'}</div></div>`}).join('')}</div>`).join('')}</div>`;
+const tbl=rows=>`<div class="cjg">${[0,3].map(o=>`<div><h4>${o?'Множина':'Однина'}</h4>${[0,1,2].map(i=>{const r=rows[o+i],p=CP[o+i];return `<div class="cr"><span><b>${p[0]}</b> ${p[1]}</span><div>${r.length?r.map(x=>Array.isArray(x)?cw(x[0],x[1]):cw(x)).join('<i>/</i>'):'<span class="hint">—</span>'}</div></div>`}).join('')}</div>`).join('')}</div>`;
 const six=(a,s)=>tbl(a.map(x=>[x+s]));
 function gend(c,e){const s=c.sie?' się':'',[m,f,n,v,nv]=c.past,E=e?['bym','byś','by','byśmy','byście','by']:['em','eś','','śmy','ście',''],F=e?E:['m','ś','','śmy','ście',''];
-  return tbl([[m+E[0]+s,f+F[0]+s],[m+E[1]+s,f+F[1]+s],[m+E[2]+s,f+F[2]+s,n+E[2]+s],[v+E[3]+s,nv+F[3]+s],[v+E[4]+s,nv+F[4]+s],[v+E[5]+s,nv+F[5]+s]])}
+  const g=(x,t)=>[x,t];
+  return `<div class="leg"><span>${GI.m} чоловічий рід</span><span>${GI.f} жіночий рід</span><span>${GI.m+GI.f} у множині: група, де є чоловік</span><span>${GI.f} у множині: лише жінки, діти чи предмети</span></div>`+tbl([[g(m+E[0]+s,'m'),g(f+F[0]+s,'f')],[g(m+E[1]+s,'m'),g(f+F[1]+s,'f')],[g(m+E[2]+s,'m'),g(f+F[2]+s,'f'),n+E[2]+s],[g(v+E[3]+s,'mf'),g(nv+F[3]+s,'ff')],[g(v+E[4]+s,'mf'),g(nv+F[4]+s,'ff')],[g(v+E[5]+s,'mf'),g(nv+F[5]+s,'ff')]])}
 function cjStep(c,i){const s=c.sie?' się':'',[m,f]=c.past,inf=c.inf+(c.sie?' się':'');
   if(i===0)return c.pres?[`${inf} — ${c.asp} вид${c.pair?' (доконаний: '+c.pair+')':''}. Займенник зазвичай пропускають, бо особу видно із закінчення: ${c.pres[0]}${s} = ja ${c.pres[0]}${s}.`,six(c.pres,s)]
     :[`${inf} — доконаний вид, тому теперішнього часу не має. Для «тепер» беремо пару недоконаного виду ${c.pf.inf}:`,six(c.pf.pres,c.pf.inf.endsWith(' się')?' się':'')];
-  if(i===1)return[`В однині форми йдуть у порядку: чоловічий, жіночий (і середній) рід. чоловік каже ${m}em${s}, жінка — ${f}m${s}. У множині перша форма — для групи, де є хоча б один чоловік (oni), друга — лише жінки, діти чи предмети (one).`,gend(c,0)];
+  if(i===1)return[`Чоловік каже ${m}em${s}, жінка — ${f}m${s}. Форма без значка в III особі однини — середній рід (ono).`,gend(c,0)];
   if(i===2)return c.fut?[`Доконаний вид: прості форми мають значення майбутнього. ${c.fut[0]}${s} — це вже «зроблю», а не «роблю».`,six(c.fut,s)]
     :[`Складений майбутній: być (będę, będziesz…) + інфінітив або форма на -ł. Обидва варіанти правильні: będę${s} ${c.inf} = będę${s} ${m} / ${f}.`,tbl(BE.map(x=>[x+s+' '+c.inf]))];
-  if(i===3)return[`Припущення, мрія або ввічливе прохання: форма минулого часу + -bym, -byś, -by… Роди в тому ж порядку, що й у минулому часі: ${m}bym${s} (чоловік) / ${f}bym${s} (жінка).`,gend(c,1)];
+  if(i===3)return[`Припущення, мрія або ввічливе прохання: форма минулого часу + -bym, -byś, -by… Значки — як у минулому часі: ${m}bym${s} (чоловік) / ${f}bym${s} (жінка).`,gend(c,1)];
   return[`I особа однини наказу не має. Для ty, my, wy — окремі форми; для III особи — niech + особова форма. Заборона: nie + форма, наприклад Nie ${c.imp[0]}!${c.impNote?' '+c.impNote:''}`,tbl([[],[c.imp[0]],[c.imp[1]],[c.imp[2]],[c.imp[3]],[c.imp[4]]])]}
 function cjHtml(x){const c=CJ[x.w];if(!c)return'';S.cjt=S.cjt||{};S.cj=S.cj||{};
   const t=S.cjt[x.w]??1,m=Math.min(2,S.cj[x.w]||0),TI=[1,0,2],[h,b]=cjStep(c,TI[t]);
