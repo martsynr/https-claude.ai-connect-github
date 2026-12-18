@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Słowo dnia — польська щодня</title>
+<meta name="theme-color" content="#d4213d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121214);--ink:light-dark(#1b1b1f,#f1f1f3);--mute:light-dark(#5d5d66,#a4a4ae);
+--red:light-dark(#d4213d,#ff5a6e);--redbg:light-dark(#d4213d,#a3172d);--onred:#fff;
+--soft:light-dark(#f4f4f6,#1d1d21);--line:light-dark(#e2e2e7,#2e2e35);--paper:light-dark(#fff,#1a1a1e);
+--ok:light-dark(#1f7a4a,#53c58a);--okbg:light-dark(#e6f4ec,#173324);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe9e7,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.1}
+h2{font:400 clamp(28px,4vw,40px)/1.05 "DM Serif Display",Georgia,serif;margin-bottom:18px}
+h3{font-size:17px;font-weight:700;margin-bottom:8px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{cursor:default}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+
+/* top */
+#top{background:var(--redbg);color:var(--onred);padding-block:14px}
+#top .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+#top b{font:400 26px/1 "DM Serif Display",Georgia,serif}
+#top span{opacity:.9}
+.nav{display:flex;gap:8px;align-items:center}
+.nav button{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.nav button:disabled{opacity:.4}
+.stat{display:flex;gap:18px;flex-wrap:wrap}
+.stat div{line-height:1.15}.stat strong{font-size:22px;display:block}
+
+/* hero */
+#hero{background:linear-gradient(var(--redbg) 0 90px,var(--soft) 90px)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}#hero{background:linear-gradient(var(--redbg) 0 70px,var(--soft) 70px)}}
+.page{background:var(--paper);border-radius:6px 6px 14px 14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35),0 2px 0 var(--line);position:relative;overflow:hidden}
+.rings{height:34px;background:var(--ink);display:flex;justify-content:space-evenly;align-items:center}
+.rings i{width:14px;height:14px;border-radius:50%;background:var(--soft);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.date{display:flex;align-items:baseline;gap:14px;padding:18px 24px 0;color:var(--red)}
+.date big{font:400 clamp(56px,9vw,92px)/.9 "DM Serif Display",Georgia,serif}
+.date div{font-weight:600;line-height:1.3}
+.date small{display:block;color:var(--mute);font-weight:500;font-size:14px}
+.word{padding:10px 24px 26px;border-bottom:2px dashed var(--line)}
+.word h1{font:400 clamp(54px,9vw,96px)/1 "DM Serif Display",Georgia,serif;letter-spacing:-.01em;overflow-wrap:break-word;max-width:100%}.word h1.long{font-size:clamp(40px,6.4vw,66px)}
+.tr{font-size:clamp(20px,2.4vw,26px);font-weight:600;margin-top:10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;color:var(--mute)}
+.ipa{font-size:18px;color:var(--ink)}
+.tag{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.say{display:inline-flex;align-items:center;gap:8px}
+.say svg{width:18px;height:18px}
+.tear{padding:16px 24px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.prog{display:flex;gap:6px}.prog i{width:28px;height:8px;border-radius:4px;background:var(--line)}
+.prog i.y{background:var(--ok)}.prog i.n{background:var(--bad)}
+
+.pic{margin:20px 0 0;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.35)}.pic img{display:block;width:100%;height:auto;aspect-ratio:3/4}
+.pic figcaption{padding:12px 18px 14px}.pic b{font:400 22px/1.2 "DM Serif Display",Georgia,serif;display:block}.pic span{color:var(--mute)}
+@media(max-width:860px){.pic{max-width:420px;margin-inline:auto}}
+.wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.gov{color:var(--mute);font-size:clamp(17px,2vw,21px)}
+.info p{margin:0 0 14px;max-width:68ch}
+@media(min-width:861px){.info{padding-top:76px}}
+.ff{background:var(--paper);border-left:4px solid var(--red);border-radius:0 12px 12px 0;padding:14px 18px;margin:0 0 18px}
+.ff strong{color:var(--red)}
+.ex{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}
+.ex li{background:var(--paper);border-radius:12px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.ex .pl{font-weight:600;font-size:17px}
+.ex .uk{color:var(--mute);grid-column:1}
+.ex button{grid-row:1/3;grid-column:2;min-height:40px;width:44px;padding:0;display:grid;place-items:center}
+.ex button svg{width:18px;height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--paper);border-radius:99px;padding:5px 12px;font-size:15px}
+.forms{color:var(--mute);font-size:15px;margin-bottom:18px}
+.forms b{color:var(--ink);font-weight:600}
+
+/* tasks */
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.tasks{grid-template-columns:minmax(0,1fr)}}
+.task{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--paper);display:flex;flex-direction:column;gap:12px}
+.task .k{font-size:14px;color:var(--red);font-weight:700}
+.task .q{font-size:18px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:10px 14px}
+.opts button.y,.task .y{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opts button.n{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.sent{font-size:18px;line-height:2}
+.sent input{font:inherit;font-size:16px;width:9.5em;max-width:100%;border:0;border-bottom:2px solid var(--red);background:var(--soft);color:var(--ink);padding:2px 8px;border-radius:6px 6px 0 0}
+textarea{font:inherit;font-size:16px;width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kb{display:flex;flex-wrap:wrap;gap:6px}
+.kb button{min-height:40px;min-width:40px;padding:0 8px;background:var(--soft);font-weight:600}
+.line{min-height:52px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool button,.line button{min-height:40px;padding:0 12px;background:var(--soft);font-weight:500}
+.fb{border-radius:10px;padding:10px 14px;font-size:15px}
+.fb.y{background:var(--okbg);color:var(--ok)}.fb.n{background:var(--badbg);color:var(--bad)}
+.fb.i{background:var(--soft)}
+.fb b{color:var(--ink)}
+.hint{font-size:14px;color:var(--mute)}
+label.btn{display:inline-flex;align-items:center;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 16px}
+label.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.mine{margin-top:18px}
+.mine video,.mine audio,.st video,.st audio{width:100%;max-width:420px;max-height:260px;border-radius:10px;background:#000}
+.mine audio,.st audio{background:none}
+.tnote{background:var(--soft);border-radius:10px;padding:10px 14px}
+.tup{min-height:36px;font-size:14px;padding:0 10px;border-style:dashed}
+.ex .tup{grid-column:1/-1;justify-self:start;margin-top:4px;width:auto;grid-row:auto;display:inline-flex;align-items:center;gap:8px;padding:0 12px;min-height:36px}
+.task[hidden]{display:none}
+#cls{border-top:6px solid var(--red)}
+.st{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;background:var(--paper)}
+.st h3{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin-bottom:6px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);margin-bottom:12px}.sum b{color:var(--ink)}
+.dy{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 18px}
+@media(max-width:700px){.dy{grid-template-columns:minmax(0,1fr)}}
+.dy .wd{font:400 22px/1.1 "DM Serif Display",Georgia,serif}
+.dy ul{margin:0;padding-left:18px}.dy li{margin-bottom:4px}
+.ok{color:var(--ok)}.er{color:var(--bad)}
+.dy textarea{min-height:60px}
+.dy audio,.dy video{display:block;margin:8px 0}.dy label{display:block;margin-top:6px}
+.bar{height:10px;border-radius:5px;background:var(--badbg);overflow:hidden;max-width:420px}.bar i{display:block;height:100%;background:var(--ok)}
+#gate{position:fixed;inset:0;z-index:20;background:var(--redbg);color:#fff;display:grid;place-items:center;padding:20px;overflow:auto}
+#gate[hidden],.fm[hidden],#gmain[hidden]{display:none}
+.fm{display:grid;gap:10px;margin-top:12px}
+#gate .box{background:var(--paper);color:var(--ink);border-radius:18px;padding:26px;max-width:440px;width:100%;display:grid;gap:12px}
+#gate h1{font:400 40px/1.05 "DM Serif Display",Georgia,serif;color:var(--red)}
+#gate input{font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--soft);color:var(--ink);width:100%}
+.who{display:flex;gap:8px;align-items:center;font-size:14px}
+.who button{min-height:36px;background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.recbtn{display:inline-flex;align-items:center;gap:8px}
+.recbtn i{width:12px;height:12px;border-radius:50%;background:currentColor}
+.recbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.recbtn.on i{border-radius:2px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.tup.on{background:var(--red);color:#fff;border-style:solid}
+#warn{background:#fff3cd;color:#664d03;padding:10px 16px;text-align:center;font-size:15px}
+#warn[hidden]{display:none}
+.lesson .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.lesson .grid2,.sents{grid-template-columns:minmax(0,1fr)!important}}
+.lesson .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.lesson .card h4{font:400 30px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 8px;color:var(--red)}
+.lesson .card h4 span{font:500 16px Inter,sans-serif;color:var(--mute)}
+.lesson .card p,.lesson p{margin:0 0 10px;max-width:70ch}.lesson ul,.lesson ol{margin:0 0 8px;padding-left:20px}.lesson li{margin-bottom:6px}
+.lesson .big{font:400 24px/1.2 "DM Serif Display",Georgia,serif}
+.lesson h2{margin-top:34px}.lesson h2:first-child{margin-top:0}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.steps b{background:var(--redbg);color:#fff;padding:6px 14px;border-radius:99px;font-weight:600}.steps i{color:var(--mute);font-style:normal;font-size:20px}
+.der .dw{font:400 22px/1.1 "DM Serif Display",Georgia,serif;color:var(--red)}.der .dp{color:var(--mute);font-size:13px;font-weight:400}.der .pl:first-child{font-weight:500}.der .dx{grid-column:1;margin-top:4px}
+.lesson .sents{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+#lesson{background:var(--soft)}
+.tips{background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;margin-top:24px}.tips h3{color:#fff}.tips ul{margin:0;padding-left:20px}.tips b{color:#fff}
+.cjp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.cjp button{min-height:38px;border-radius:99px;font-size:14px;padding:0 14px}
+.cjp .cur{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.cjp .dn{border-color:var(--ok);color:var(--ok)}
+.cjp button:disabled{opacity:.45}
+.cjs{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.cjs h3{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin-bottom:6px}
+.cjs .hint{margin-bottom:12px;max-width:70ch}
+.cjg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+.cjg h4{margin:0 0 4px;font-size:14px;color:var(--red)}
+.cr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;min-height:46px}
+.cr>span{color:var(--mute);font-size:14px}.cr>span b{color:var(--red);display:inline-block;min-width:2.2em}
+.cr>div{display:flex;flex-wrap:wrap;align-items:center}.cr i{color:var(--mute);font-style:normal;padding:0 2px}
+@media(max-width:640px){.cjg{gap:8px 14px}.cjs{padding:14px}.cr{grid-template-columns:minmax(0,1fr);gap:0;padding:6px 0}.cr>span{font-size:12px;line-height:1.2}.cr>span b{min-width:0;margin-right:4px}.cr>div{flex-direction:column;align-items:flex-start}.cr i{display:none}.cw{font-size:15px;padding:0;min-height:26px;white-space:nowrap}}
+.cw{min-height:36px;padding:0 6px;border:0;background:none;font-weight:600;font-size:17px;border-radius:6px;text-align:left;justify-self:start}
+.cw:hover{background:var(--soft)}
+.cw{display:inline-flex;align-items:center;gap:3px}
+.gi{width:20px;height:20px;flex:none;fill:currentColor}.pfi{fill:none;stroke:var(--ok);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:2px}.gm{color:light-dark(#2463a8,#86b7f0)}.gf{color:var(--red)}.gn{color:var(--ok)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:-4px 0 12px}.leg span{display:inline-flex;align-items:center;gap:3px}.leg .gi{width:16px;height:16px}
+.cjn{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tnav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px}
+.tnav>button{font-weight:600}.tnav>button:last-child{justify-self:end}.tnav>button:first-child{justify-self:start}
+.dots{display:flex;gap:6px}.dots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;background:var(--line);border:0}
+.dots button.on{background:var(--red)}
+@media(max-width:480px){.tnav>button{padding:0 10px;font-size:14px}}
+#done{display:none;margin-top:18px;background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;font-size:18px}
+#done.on{display:block}
+
+/* archive */
+#arch{background:var(--soft)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{gap:12px;font-size:13px}.stat strong{font-size:18px}.stat div{max-width:7.5em}}
+.days button{height:auto;min-height:96px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:10px 12px;text-align:left;gap:4px}
+.days button.cur{border:2px solid var(--red)}
+.days small{color:var(--mute);font-size:13px}
+.days b{font:400 22px/1.1 "DM Serif Display",Georgia,serif;overflow-wrap:anywhere}
+.days em{font-style:normal;font-size:13px;font-weight:600}
+.days .y{color:var(--ok)}.days .p{color:var(--red)}.days .l{color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.page{animation:drop .5s ease-out}@keyframes drop{from{transform:translateY(-12px);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="warn" hidden></div>
+<div id="gate" hidden>
+  <div class="box" id="gbox">
+    <h1>Słowo dnia</h1>
+    <div id="gmain">
+      <p>Щодня нове польське слово, завдання й запис вимови. Увійдіть через пошту: ми надішлемо посилання для входу.</p>
+      <form id="lf" class="fm">
+        <label for="lemail">Електронна пошта</label>
+        <input id="lemail" type="email" autocomplete="email" required placeholder="name@example.com">
+        <button class="pri" type="submit">Надіслати посилання</button>
+      </form>
+      <form id="cf" class="fm" hidden>
+        <label for="lcode">Або введіть код із листа</label>
+        <input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+        <button type="submit">Увійти з кодом</button>
+      </form>
+      <div id="lmsg" class="hint" style="margin-top:8px"></div>
+    </div>
+    <form id="nf" class="fm" hidden>
+      <p>Як вас звати? Це імʼя побачить учитель.</p>
+      <label for="lname">Імʼя та прізвище</label>
+      <input id="lname" autocomplete="name" maxlength="80" required>
+      <button class="pri" type="submit">Почати</button>
+      <div id="nmsg" class="hint"></div>
+    </form>
+  </div>
+</div>
+
+<header id="top" class="band">
+  <div class="wrap">
+    <div><b>Słowo dnia</b> <span>· польське слово дня</span></div>
+    <div class="stat" id="stat"></div>
+    <div class="nav">
+      <button id="prev" aria-label="Попередній день">← Учора</button>
+      <button id="today">Сьогодні</button>
+      <button id="next" aria-label="Наступний день">Далі →</button>
+      <button id="tocls" hidden>Учні</button>
+    </div>
+    <div class="who" id="who" hidden><span id="whon"></span><button id="out">Вийти</button>
+    </div>
+  </div>
+</header>
+
+<section id="hero" class="band">
+  <div class="wrap hero">
+    <div class="lcol">
+    <article class="page" aria-label="Сторінка календаря">
+      <div class="rings"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="date"><big id="dnum"></big><div id="dtxt"></div></div>
+      <div class="word">
+        <div class="wh"><h1 id="w"></h1><span class="gov" id="gov"></span></div>
+        <div class="tr" id="tr"></div>
+        <div class="meta">
+          <span class="ipa" id="ipa"></span>
+          <span class="tag" id="pos"></span>
+          <button class="say" id="say"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="saylbl">Послухати</span></button>
+          <button class="tup recbtn" data-up="w" hidden><i></i><span>Записати свою вимову</span></button>
+        </div>
+      </div>
+      <div class="tear"><span id="ptxt"></span><div class="prog" id="prog"></div></div>
+    </article>
+    <figure class="pic" id="pic" hidden><img id="picimg" alt=""><figcaption><b id="picpl"></b></figcaption></figure>
+    </div>
+
+    <div class="info">
+      <h3>Що це означає</h3>
+      <p id="note"></p>
+      <div class="ff" id="ff"></div>
+      <h3>Часті сполучення</h3>
+      <div class="chips" id="col"></div>
+    </div>
+  </div>
+</section>
+
+<section id="lesson" class="band lesson" hidden>
+  <div class="wrap" id="lessonw"></div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Завдання дня</h2>
+    <div class="tasks" id="tasks"></div>
+    <div id="done"></div>
+    <div class="task mine" id="mine" hidden>
+      <div class="k">5 · Прочитай уголос</div>
+      <div class="q">Прочитай слово й три приклади та надішли запис учителю.</div>
+      <div class="hint">Натисни «Записати», дозволь доступ до мікрофона й читай. Послухай себе і, якщо все добре, надішли. До 90 секунд. Запис і твої відповіді бачить лише вчитель.</div>
+      <div class="row">
+        <button class="recbtn pri" id="srec"><i></i><span>Записати</span></button>
+      </div>
+      <div id="sprev"></div>
+      <div id="recst"></div>
+      <div id="tn"></div>
+    </div>
+  </div>
+</section>
+
+<section id="cls" class="band" hidden>
+  <div class="wrap">
+    <h2>Учні</h2>
+    <div class="row" style="margin-bottom:16px"><button id="clsre">Оновити</button><span class="hint" id="clsh"></span></div>
+    <div id="clsl"></div>
+  </div>
+</section>
+
+<section id="arch" class="band">
+  <div class="wrap">
+    <h2>Історія слів</h2>
+    <div class="days" id="days"></div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Нове слово з’являється щоночі о 00:00 за вашим часом. Відповіді й записи бачить лише вчитель. Якщо вчитель ще не записав вимову слова, його читає голос браузера. Якщо мікрофон не працює, відкрийте сторінку у Chrome або Safari, а не у вбудованому браузері месенджера.</div></footer>
+
+<script src="config.js"></script>
+<script src="words.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const W=window.WORDS;
+
+const CJ=window.CONJ||{};
+
+/* відмінювання: теперішній → минулий → майбутній → умовний → наказовий */
+const CP=[['I','ja'],['II','ty'],['III','on, ona, ono'],['I','my'],['II','wy'],['III','oni, one']],BE=['będę','będziesz','będzie','będziemy','będziecie','będą'];
+const CST=['Теперішній час','Минулий час','Майбутній час','Умовний спосіб','Наказовий спосіб'];
+const GI={m:'<svg class="gi gm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="2.6"/><path d="M8 9a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6h-1.2v7.2h-2.3V15.6h-1v6.6H9.2V15H8z"/></svg>',
+ f:'<svg class="gi gf" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="2.6"/><path d="M10.2 7h3.6a1.6 1.6 0 0 1 1.5 1l3.2 8.4h-3.6V22h-1.9v-5.6h-2V22H9.1v-5.6H5.5L8.7 8a1.6 1.6 0 0 1 1.5-1z"/></svg>',
+ n:'<svg class="gi gn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="2.7"/><path d="M9.8 12.6h4.4a1.6 1.6 0 0 1 1.6 1.6v3.4h-1v4.4h-1.9v-3.8h-1.8v3.8H9.2v-4.4h-1v-3.4a1.6 1.6 0 0 1 1.6-1.6z"/></svg>'};
+const PF='<svg class="gi pfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg>';
+/* галочка перед «доконаний» / «док.» (але не «недоконаний»), лише в тексті, не в тегах */
+const pfi=h=>String(h).replace(/<[^>]*>|(?<![а-яіїєґА-ЯІЇЄҐ])(?:[Дд]оконан|док\.)/g,m=>m[0]==='<'?m:PF+m);
+const GT={m:'чоловічий рід',f:'жіночий рід',n:'середній рід',mf:'група, де є чоловік',ff:'лише жінки, діти чи предмети'};
+const gico=g=>g==='mf'?GI.m+GI.f:g==='ff'?GI.f:GI[g]||'';
+const cw=(f,g)=>`<button class="cw" data-sayt="${esc(f)}"${g&&GT[g]?` title="${GT[g]}"`:''}>${g?gico(g):''}${esc(f)}</button>`;
+/* 2 стовпчики (однина, множина) × 3 рядки (I, II, III особа); у клітинці кілька форм через / */
+const tbl=rows=>`<div class="cjg">${[0,3].map(o=>`<div><h4>${o?'Множина':'Однина'}</h4>${[0,1,2].map(i=>{const r=rows[o+i],p=CP[o+i];return `<div class="cr"><span>${p[1]}</span><div>${r.length?r.map(x=>Array.isArray(x)?cw(x[0],x[1]):cw(x)).join('<i>/</i>'):'<span class="hint">—</span>'}</div></div>`}).join('')}</div>`).join('')}</div>`;
+const six=(a,s)=>tbl(a.map(x=>[x+s]));
+function gend(c,e){const s=c.sie?' się':'',[m,f,n,v,nv]=c.past,E=e?['bym','byś','by','byśmy','byście','by']:['em','eś','','śmy','ście',''],F=e?E:['m','ś','','śmy','ście',''];
+  const g=(x,t)=>[x,t];
+  return `<div class="leg"><span>${GI.m} чоловічий рід</span><span>${GI.f} жіночий рід</span><span>${GI.n} середній рід</span><span>${GI.m+GI.f} у множині: група, де є чоловік</span><span>${GI.f} у множині: лише жінки, діти чи предмети</span></div>`+tbl([[g(m+E[0]+s,'m'),g(f+F[0]+s,'f')],[g(m+E[1]+s,'m'),g(f+F[1]+s,'f')],[g(m+E[2]+s,'m'),g(f+F[2]+s,'f'),g(n+E[2]+s,'n')],[g(v+E[3]+s,'mf'),g(nv+F[3]+s,'ff')],[g(v+E[4]+s,'mf'),g(nv+F[4]+s,'ff')],[g(v+E[5]+s,'mf'),g(nv+F[5]+s,'ff')]])}
+function cjStep(c,i){const s=c.sie?' się':'',[m,f]=c.past,inf=c.inf+(c.sie?' się':'');
+  if(i===0)return c.pres?[`${inf} — ${c.asp} вид${c.pair?' (доконаний: '+c.pair+')':''}. Займенник зазвичай пропускають, бо особу видно із закінчення: ${c.pres[0]}${s} = ja ${c.pres[0]}${s}.`,six(c.pres,s)]
+    :[`${inf} — доконаний вид, тому теперішнього часу не має. Для «тепер» беремо пару недоконаного виду ${c.pf.inf}:`,six(c.pf.pres,c.pf.inf.endsWith(' się')?' się':'')];
+  if(i===1)return[`Чоловік каже ${m}em${s}, жінка — ${f}m${s}.`,gend(c,0)];
+  if(i===2)return c.fut?[`Доконаний вид: прості форми мають значення майбутнього. ${c.fut[0]}${s} — це вже «зроблю», а не «роблю».`,six(c.fut,s)]
+    :[`Складений майбутній: być (będę, będziesz…) + інфінітив або форма на -ł. Обидва варіанти правильні: będę${s} ${c.inf} = będę${s} ${m} / ${f}.`,tbl(BE.map(x=>[x+s+' '+c.inf]))];
+  if(i===3)return[`Припущення, мрія або ввічливе прохання: форма минулого часу + -bym, -byś, -by… Значки — як у минулому часі: ${m}bym${s} (чоловік) / ${f}bym${s} (жінка).`,gend(c,1)];
+  return[`Для ja наказу немає. Для ty, my, wy — окремі форми; для on, ona і oni — niech + особова форма. Заборона: nie + форма, наприклад Nie ${c.imp[0]}!${c.impNote?' '+c.impNote:''}`,tbl([[],[c.imp[0]],[c.imp[1]],[c.imp[2]],[c.imp[3]],[c.imp[4]]])]}
+function cjHtml(x){const c=CJ[x.w];if(!c)return'';S.cjt=S.cjt||{};S.cj=S.cj||{};
+  const t=S.cjt[x.w]??1,m=Math.min(2,S.cj[x.w]||0),TI=[1,0,2],[h,b]=cjStep(c,TI[t]);
+  const nav=`<div class="tnav">${t>0?`<button data-cjt="${t-1}">← ${CST[TI[t-1]]}</button>`:'<span></span>'}<div class="dots">${[0,1,2].map(i=>`<button data-cjt="${i}" class="${i===t?'on':''}" aria-label="${CST[TI[i]]}"></button>`).join('')}</div>${t<2?`<button data-cjt="${t+1}">${CST[TI[t+1]]} →</button>`:'<span></span>'}</div>`;
+  return `<h2>Відмінювання</h2><div class="cjs" id="cjs1"><h3>${CST[TI[t]]}</h3><div class="hint">${esc(h)}</div>${b}${nav}</div>`
+  +[3,4].slice(0,m).map(i=>{const [h2,b2]=cjStep(c,i);return `<div class="cjs" id="cjs${i}"><h3>${CST[i]}</h3><div class="hint">${esc(h2)}</div>${b2}</div>`}).join('')
+  +`<div class="cjn">${m<2?`<button class="pri" data-cjn="1">Далі: ${CST[3+m].toLowerCase()}${m?'':' ('+c.past[0]+'bym)'} →</button>`:''}${m?'<button data-cjr="1">Сховати способи</button>':''}</div>`}
+
+const PLD=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const PLM=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const UKD=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const UKM=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const KIND={c:'Вибери відповідь',g:'Встав слово',o:'Склади речення',t:'Переклади польською'};
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+const START=new Date(2026,11,18);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at=o=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate()+o)};
+const minOff=()=>Math.min(0,Math.round((START-at(0))/864e5));
+const idx=d=>{const n=Math.round((d-START)/864e5);return ((n%W.length)+W.length)%W.length};
+const norm=s=>s.toLowerCase().replace(/[.,!?;:—–-]/g,' ').replace(/\s+/g,' ').trim();
+const flat=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+
+let KEY='pl-slowo-app-guest';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.d=S.d||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const rec=d=>{const k=ds(d);return S.d[k]||(S.d[k]={w:W[idx(d)].w,r:[null,null,null,null]})};
+const complete=d=>{const r=S.d[ds(d)];return !!r&&r.r.every(x=>x!==null)};
+
+let off=0,order=[],pool=[],lastIn=null;
+
+/* speech */
+let voice=null;
+const pickVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^pl/i.test(v.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){$('say').textContent='Озвучення недоступне'}};
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function streak(){let n=0,o=complete(at(0))?0:-1;while(complete(at(o))){n++;o--}return n}
+
+function header(){
+  const learned=Object.values(S.d).filter(x=>x.r.every(y=>y!==null)).length;
+  const right=Object.values(S.d).reduce((s,x)=>s+x.r.filter(y=>y===true).length,0);
+  $('stat').innerHTML=`<div><strong>${streak()}</strong>днів поспіль</div><div><strong>${learned}</strong>слів вивчено</div><div><strong>${right}</strong>правильних відповідей</div>`;
+  $('next').disabled=off>=0;$('prev').disabled=off<=minOff();$('today').disabled=off===0;
+}
+
+function card(){
+  const d=at(off),x=W[idx(d)];
+  $('dnum').textContent=d.getDate();
+  $('dtxt').innerHTML=`${PLD[d.getDay()]}, ${d.getDate()} ${PLM[d.getMonth()]}<small>${UKD[d.getDay()]}, ${d.getDate()} ${UKM[d.getMonth()]} ${d.getFullYear()}</small>`;
+  $('w').textContent=x.w;$('w').classList.toggle('long',x.w.length>8);$('gov').textContent=x.gov||'';$('tr').textContent=x.tr;$('pic').hidden=!x.img;if(x.img){$('picimg').src=x.img;$('picimg').alt=x.imgAlt||'';$('picpl').textContent=x.imgCap?x.imgCap[0]:'';}
+  $('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').innerHTML=pfi(esc(x.pos));
+  $('note').innerHTML=pfi(esc(x.note));$('ff').innerHTML=pfi(x.ff);
+  $('saylbl').textContent=AUD[key(x.w)]?'Послухати вчителя':'Послухати';
+  const tb=document.querySelector('[data-up="w"]');tb.hidden=!(isT&&sb);if(!tb.classList.contains('on'))tb.querySelector('span').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
+  mine();
+  $('col').innerHTML=x.col.map(c=>`<span>${esc(c)}</span>`).join('');
+  $('lesson').hidden=!(x.more||x.der||x.sent||CJ[x.w]);
+  $('lessonw').innerHTML=pfi(cjHtml(x)+(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.der?`<h2>Похідні слова</h2><ul class="ex sents der">${x.der.map((d,i)=>`<li><span class="pl"><b class="dw">${esc(d.w)}</b> <span class="dp">${esc(d.pos)}</span> — ${esc(d.tr)}</span><span class="pl dx">${esc(d.ex[0])}</span><button data-sd="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="d${i}"><i></i><span>${AUD[key(x.w)+'-d'+i]?'Перезаписати':'Записати'} приклад</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="s${i}"><i></i><span>${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:''));
+  prog();
+}
+
+function prog(){
+  const r=rec(at(off)).r;
+  $('prog').innerHTML=r.map(v=>`<i class="${v===true?'y':v===false?'n':''}"></i>`).join('');
+  const n=r.filter(v=>v!==null).length;
+  $('ptxt').textContent=n===4?'Усі завдання виконано':`Виконано ${n} з 4 завдань`;
+  const ok=r.filter(v=>v===true).length;
+  $('done').className=n===4?'on':'';
+  $('done').innerHTML=n===4?`<b>Dobra robota!</b> ${ok} з 4 правильно. ${off===0?'Нове слово з’явиться завтра.':'Поверніться до сьогоднішнього слова кнопкою «Сьогодні».'}`:'';
+  header();days();
+}
+
+const kb='<div class="kb">'+['ą','ć','ę','ł','ń','ó','ś','ź','ż'].map(c=>`<button data-k="${c}" tabindex="-1">${c}</button>`).join('')+'</div>';
+
+function mark(i,v,a){const r=rec(at(off));if(r.r[i]===null){r.r[i]=v;r.a=r.a||['','','',''];r.a[i]=String(a??'').slice(0,300);save();push(ds(at(off)));prog()}}
+
+function tasks(){
+  const x=W[idx(at(off))],r=rec(at(off)).r;
+  $('tasks').innerHTML=x.t.map((t,i)=>{
+    let b='';
+    if(t.k==='c')b=`<div class="q">${esc(t.q)}</div><div class="opts">${t.o.map((o,j)=>`<button data-c="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
+    if(t.k==='g'){const p=t.s.split('___');b=`<div class="sent">${esc(p[0])}<input id="g${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Пропущене слово">${esc(p[1])}</div><div class="hint">${esc(t.h)}</div>${kb}<div class="row"><button class="pri" data-g="${i}">Перевірити</button></div>`}
+    if(t.k==='o')b=`<div class="hint">Натискайте слова в правильному порядку.</div><div class="line" id="ol${i}" aria-label="Ваше речення"></div><div class="pool" id="op${i}"></div><div class="row"><button class="pri" data-o="${i}">Перевірити</button><button data-or="${i}">Скинути</button></div>`;
+    if(t.k==='t')b=`<div class="q">${esc(t.uk)}</div><textarea id="t${i}" aria-label="Ваш переклад" spellcheck="false"></textarea>${kb}<div class="row"><button class="pri" data-t="${i}">Перевірити</button></div>`;
+    return `<div class="task" id="task${i}"><div class="k">${i+1} · ${KIND[t.k]}</div>${b}<div id="fb${i}"></div></div>`;
+  }).join('');
+  x.t.forEach((t,i)=>{if(t.k==='o'){order[i]=[];let w=t.s.split(' ');let s=shuffle(w);for(let k=0;k<5&&s.join(' ')===t.s;k++)s=shuffle(w);pool[i]=s;if(r[i]!==null){order[i]=w;pool[i]=[]}drawOrder(i)}if(r[i]!==null)solved(i,r[i])});
+}
+
+function drawOrder(i){
+  $('ol'+i).innerHTML=order[i].map((w,k)=>`<button data-ob="${i}" data-n="${k}">${esc(w)}</button>`).join('');
+  $('op'+i).innerHTML=pool[i].map((w,k)=>`<button data-op="${i}" data-n="${k}">${esc(w)}</button>`).join('');
+}
+
+function fb(i,cls,html){$('fb'+i).innerHTML=`<div class="fb ${cls}">${html}</div>`}
+
+function solved(i,v,msg){
+  const t=W[idx(at(off))].t[i],box=$('task'+i);
+  if(t.k==='o'&&!v){order[i]=t.s.split(' ');pool[i]=[];drawOrder(i)}
+  box.querySelectorAll('button:not([data-again]),input,textarea').forEach(e=>e.disabled=true);
+  let ans='';
+  if(t.k==='c'){box.querySelectorAll('[data-c]').forEach(b=>{if(+b.dataset.j===t.a)b.classList.add('y')});ans=t.e}
+  if(t.k==='g'){const e=$('g'+i);if(!e.value)e.value=t.a;ans='Відповідь: <b>'+esc(t.a)+'</b>'}
+  if(t.k==='o')ans='Відповідь: <b>'+esc(t.s)+'.</b>';
+  if(t.k==='t')ans='Зразок: <b>'+esc(t.pl)+'</b>';
+  fb(i,v?'y':'n',(msg||((v?'Правильно! ':'Не зовсім. ')+ans))+` <button data-again="${i}" style="margin-left:6px;min-height:36px">Ще раз</button>`);
+}
+
+document.addEventListener('focusin',e=>{if(e.target.matches('.task input,.task textarea'))lastIn=e.target});
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-k]'))e.preventDefault()});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset,x=W[idx(at(off))];
+  if(b.id==='say')return play(key(x.w),x.w);
+  if(d.say!==undefined)return play(key(x.w)+'-e'+d.say,x.ex[+d.say][0]);
+  if(d.sayt!==undefined)return say(d.sayt);
+  if(d.cjt!==undefined){S.cjt=S.cjt||{};S.cjt[x.w]=+d.cjt;save();card();return $('cjs1').scrollIntoView({block:'nearest'})}
+  if(d.cjn!==undefined){S.cj=S.cj||{};S.cj[x.w]=Math.min(2,(S.cj[x.w]||0)+1);save();card();return $('cjs'+(2+S.cj[x.w])).scrollIntoView({behavior:'smooth',block:'start'})}
+  if(d.cjr!==undefined){S.cj[x.w]=0;save();card();return $('cjs1').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(d.sd!==undefined)return play(key(x.w)+'-d'+d.sd,x.der[+d.sd].ex[0]);
+  if(d.ss!==undefined)return play(key(x.w)+'-s'+d.ss,x.sent[+d.ss][0]);
+  if(d.up)return teacherRec(b,key(x.w)+(d.up==='w'?'':'-'+d.up));
+  if(b.id==='tocls')return $('cls').scrollIntoView({behavior:'smooth'});
+  if(b.id==='clsre')return loadClass();
+  if(d.note){const [u,k]=d.note.split('|'),v=$('n-'+u+'-'+k).value.trim().slice(0,1000);b.disabled=true;
+    sb.from('notes').upsert({user_id:u,day:k,text:v,updated_at:new Date().toISOString()}).then(({error})=>{b.textContent=error?'Не вдалося зберегти':'Збережено'}).finally(()=>{b.disabled=false;setTimeout(()=>b.textContent='Зберегти коментар',2000)});return}
+  if(b.id==='prev'){if(off>minOff())off--;return go()}
+  if(b.id==='next'){if(off<0)off++;return go()}
+  if(b.id==='today'){off=0;return go()}
+  if(d.day!==undefined){off=+d.day;go();return $('hero').scrollIntoView({behavior:'smooth'})}
+  if(d.k){const inp=lastIn&&lastIn.closest('.task')?lastIn:b.closest('.task').querySelector('input,textarea');if(!inp||inp.disabled)return;const s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+d.k+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+1,s+1);return}
+  if(d.c!==undefined){const i=+d.c,t=x.t[i],ok=+d.j===t.a;if(!ok)b.classList.add('n');mark(i,ok,t.o[+d.j]);return solved(i,ok)}
+  if(d.g!==undefined){const i=+d.g,t=x.t[i],v=$('g'+i).value;if(!v.trim())return fb(i,'i','Впишіть слово.');
+    if(norm(v)===norm(t.a)){mark(i,true,v);return solved(i,true)}
+    if(flat(v)===flat(t.a)){mark(i,true,v);return solved(i,true,`Майже ідеально! Не забудьте діакритику: <b>${esc(t.a)}</b>`)}
+    mark(i,false,v);return solved(i,false)}
+  if(d.op!==undefined){const i=+d.op;order[i].push(pool[i].splice(+d.n,1)[0]);return drawOrder(i)}
+  if(d.ob!==undefined){const i=+d.ob;pool[i].push(order[i].splice(+d.n,1)[0]);return drawOrder(i)}
+  if(d.or!==undefined){const i=+d.or;pool[i]=shuffle(pool[i].concat(order[i]));order[i]=[];return drawOrder(i)}
+  if(d.o!==undefined){const i=+d.o,t=x.t[i];if(pool[i].length)return fb(i,'i','Використайте всі слова.');
+    const s=order[i].join(' '),ok=[t.s,...(t.alt||[])].some(a=>norm(a)===norm(s));mark(i,ok,s);return solved(i,ok)}
+  if(d.t!==undefined){const i=+d.t,t=x.t[i],v=$('t'+i).value;if(!v.trim())return fb(i,'i','Напишіть свій переклад.');
+    if(norm(v)===norm(t.pl)){mark(i,true,v);return solved(i,true)}
+    $('task'+i).querySelectorAll('textarea,[data-t],[data-k]').forEach(e=>e.disabled=true);
+    return fb(i,'i',`Зразок: <b>${esc(t.pl)}</b><br>Порівняйте зі своїм варіантом. Ваш переклад правильний?<div class="row" style="margin-top:8px"><button data-sg="${i}" data-v="1">Так, правильно</button><button data-sg="${i}" data-v="0">Ні, була помилка</button></div>`)}
+  if(d.sg!==undefined){const i=+d.sg,ok=d.v==='1';mark(i,ok,$('t'+i).value);return solved(i,ok)}
+  if(d.again!==undefined){const i=+d.again,r=rec(at(off));r.r[i]=null;if(r.a)r.a[i]='';save();push(ds(at(off)));tasks();prog();return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.sent input')){e.preventDefault();e.target.closest('.task').querySelector('[data-g]').click()}});
+
+function days(){
+  let h='';
+  for(let o=Math.max(-6,minOff());o<=0;o++){const d=at(o),x=W[idx(d)],r=S.d[ds(d)],n=r?r.r.filter(v=>v!==null).length:0;
+    const st=n===4?'<em class="y">Виконано</em>':n?`<em class="p">${n} з 4</em>`:'<em class="l">Не розпочато</em>';
+    h+=`<button data-day="${o}" class="${o===off?'cur':''}"><small>${o===0?'Сьогодні':PLD[d.getDay()]+', '+d.getDate()}</small><b>${esc(x.w)}</b>${st}</button>`}
+  $('days').innerHTML=h;
+}
+
+/* ---------- Supabase: вхід, вимова вчителя, відповіді й записи учнів ---------- */
+const CFG=window.APP_CONFIG||{};
+let sb=null,me=null,isT=false,AUD={},NOTE={},myName='',RECURL={};
+try{if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey)}catch(e){}
+const key=w=>flat(w).replace(/ /g,'-');
+const player=new Audio();
+const voiceUrl=p=>sb.storage.from('voice').getPublicUrl(p).data.publicUrl;
+function play(k,text){const a=AUD[k];if(!a||!sb)return say(text);try{speechSynthesis.cancel()}catch(e){}player.src=voiceUrl(a.path);player.play().catch(()=>say(text))}
+const aud=u=>`<audio controls preload="metadata" src="${esc(u)}"></audio>`;
+
+/* recorder */
+const R={mr:null,stream:null,chunks:[],t0:0,tick:null,btn:null,done:null};
+const MIME=(()=>{try{for(const m of['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}return''})();
+const ext=t=>/mp4|m4a|aac/.test(t)?'m4a':/ogg/.test(t)?'ogg':'webm';
+async function recStart(btn,done,label){
+  if(R.mr)return recStop();
+  if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('Цей браузер не вміє записувати звук. Відкрийте сторінку в Chrome або Safari.');
+  try{R.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){throw new Error('Немає доступу до мікрофона. Дозвольте його в налаштуваннях браузера й спробуйте ще раз.')}
+  R.chunks=[];R.btn=btn;R.done=done;R.label=label;
+  R.mr=new MediaRecorder(R.stream,MIME?{mimeType:MIME}:undefined);
+  R.mr.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};
+  R.mr.onstop=()=>{const type=(R.mr.mimeType||MIME||'audio/webm').split(';')[0],blob=new Blob(R.chunks,{type});
+    R.stream.getTracks().forEach(t=>t.stop());clearInterval(R.tick);const b=R.btn,l=R.label,d=R.done;R.mr=null;b.classList.remove('on');b.querySelector('span').textContent=l;d(blob)};
+  R.mr.start(250);R.t0=Date.now();btn.classList.add('on');
+  const upd=()=>{const s=Math.floor((Date.now()-R.t0)/1000);btn.querySelector('span').textContent=`Зупинити ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(s>=90)recStop()};
+  upd();R.tick=setInterval(upd,500);
+}
+function recStop(){try{R.mr&&R.mr.state!=='inactive'&&R.mr.stop()}catch(e){}}
+
+/* save answers */
+const queue={};
+function push(k){if(!sb||!me)return;const r=S.d[k];if(!r)return;
+  const row={user_id:me,day:k,word:r.w,r:r.r,a:r.a||['','','',''],rec_path:r.rec||null,updated_at:new Date().toISOString()};
+  queue[k]=(queue[k]||Promise.resolve()).then(()=>sb.from('results').upsert(row)).then(({error})=>{if(error)warn('Не вдалося зберегти відповідь. Перевірте інтернет.')}).catch(()=>warn('Не вдалося зберегти відповідь. Перевірте інтернет.'));}
+function warn(t){const w=$('warn');w.textContent=t;w.hidden=!t}
+
+let pending=null;
+async function signed(paths){const need=paths.filter(p=>p&&!RECURL[p]);if(need.length){const {data}=await sb.storage.from('recordings').createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x.signedUrl)RECURL[x.path]=x.signedUrl})}}
+async function mine(){
+  const box=$('mine');box.hidden=!(sb&&me&&!isT);if(box.hidden)return;
+  const k=ds(at(off)),r=S.d[k];
+  if(pending&&pending.k===k){$('sprev').innerHTML=`${aud(pending.url)}<div class="row" style="margin-top:8px"><button class="pri" id="ssend">Надіслати вчителю</button><button id="sdrop">Видалити</button></div>`;}
+  else if(r&&r.rec){await signed([r.rec]).catch(()=>{});$('sprev').innerHTML=`<div class="fb y">Запис надіслано вчителю. Можна записати ще раз — новий замінить попередній.</div>${RECURL[r.rec]?aud(RECURL[r.rec]):''}`}
+  else $('sprev').innerHTML='';
+  const n=NOTE[k];$('tn').innerHTML=n&&n.text?`<div class="tnote" style="margin-top:10px"><b>Коментар учителя:</b> ${esc(n.text)}</div>`:'';
+}
+async function sendRec(){
+  const p=pending,b=$('ssend');if(!p)return;b.disabled=true;b.textContent='Надсилаю…';
+  const path=`${me}/${p.k}-${Date.now()}.${ext(p.blob.type)}`;
+  const {error}=await sb.storage.from('recordings').upload(path,p.blob,{contentType:p.blob.type,upsert:true});
+  if(error){b.disabled=false;b.textContent='Надіслати вчителю';return $('recst').innerHTML=`<div class="fb n">Не вдалося надіслати: ${esc(error.message)}</div>`}
+  const r=S.d[p.k]||(S.d[p.k]={w:W[idx(at(off))].w,r:[null,null,null,null]});r.rec=path;save();push(p.k);
+  URL.revokeObjectURL(p.url);pending=null;$('recst').innerHTML='';mine();
+}
+
+/* teacher voice */
+async function teacherRec(btn,k){
+  try{await recStart(btn,async blob=>{
+    if(blob.size<1000)return;
+    btn.querySelector('span').textContent='Зберігаю…';
+    const path=`${k}-${Date.now()}.${ext(blob.type)}`;
+    const up=await sb.storage.from('voice').upload(path,blob,{contentType:blob.type});
+    if(up.error){btn.querySelector('span').textContent='Помилка';return warn('Не вдалося зберегти вимову: '+up.error.message)}
+    const old=AUD[k];const {error}=await sb.from('teacher_audio').upsert({key:k,path,updated_at:new Date().toISOString()});
+    if(error)return warn('Не вдалося зберегти вимову: '+error.message);
+    if(old)sb.storage.from('voice').remove([old.path]).catch(()=>{});
+    AUD[k]={path};card();play(k,'');
+  },btn.querySelector('span').textContent)}catch(e){warn(e.message)}
+}
+
+async function loadAudio(){if(!sb)return;const {data}=await sb.from('teacher_audio').select('key,path');AUD={};(data||[]).forEach(r=>AUD[r.key]={path:r.path});card()}
+
+async function loadClass(){
+  const L=$('clsl');$('clsh').textContent='Завантажую…';
+  try{
+    const [p,r,n]=await Promise.all([sb.from('profiles').select('id,name'),sb.from('results').select('*').order('day',{ascending:false}).limit(5000),sb.from('notes').select('*')]);
+    if(r.error)throw r.error;
+    const names={};(p.data||[]).forEach(x=>names[x.id]=x.name);
+    const notes={};(n.data||[]).forEach(x=>notes[x.user_id+'|'+x.day]=x);
+    const by={};(r.data||[]).filter(x=>x.user_id!==me).forEach(x=>(by[x.user_id]=by[x.user_id]||[]).push(x));
+    Object.keys(names).forEach(id=>{if(id!==me&&!by[id])by[id]=[]});
+    const ids=Object.keys(by).sort((a,b)=>(names[a]||'').localeCompare(names[b]||'','uk'));
+    if(!ids.length){L.innerHTML='<p class="hint">Поки що жоден учень не входив. Надішліть учням посилання на цю сторінку.</p>';$('clsh').textContent='';return}
+    await signed(ids.flatMap(id=>by[id].slice(0,14).map(d=>d.rec_path))).catch(()=>{});
+    L.innerHTML=ids.map(id=>{const days=by[id];
+      const all=days.flatMap(d=>d.r||[]).filter(v=>v!==null),ok=all.filter(v=>v===true).length,pc=all.length?Math.round(ok/all.length*100):0;
+      const recs=days.filter(d=>d.rec_path).length,last=days[0]?days[0].day.split('-').reverse().join('.'):'—';
+      const rows=days.slice(0,14).map(d=>{const w=W.find(x=>x.w===d.word);
+        const li=(d.r||[]).map((v,i)=>{if(v===null)return'';const t=w&&w.t[i],ans=(d.a||[])[i]||'';
+          const right=t?(t.k==='c'?t.o[t.a]:t.k==='g'?t.a:t.k==='o'?t.s:t.pl):'';
+          return v?`<li class="ok">${i+1}. ${KIND[t?t.k:'c']}: правильно${ans?' — «'+esc(ans)+'»':''}</li>`:`<li class="er">${i+1}. ${KIND[t?t.k:'c']}: відповів «${esc(ans)}», правильно «${esc(right)}»</li>`}).join('');
+        const nt=notes[id+'|'+d.day],nid=`n-${id}-${d.day}`,u=d.rec_path&&RECURL[d.rec_path];
+        return `<div class="dy"><div><div class="hint">${esc(d.day.split('-').reverse().join('.'))}</div><div class="wd">${esc(d.word||'')}</div><div class="hint">${(d.r||[]).filter(v=>v===true).length} з 4 правильно</div></div>
+        <div><ul>${li||'<li class="hint">Завдання ще не виконано</li>'}</ul>${u?aud(u):d.rec_path?'<div class="hint">Запис є, але не вдалося його відкрити.</div>':'<div class="hint">Запису немає</div>'}
+        <label class="hint" for="${esc(nid)}">Коментар для учня</label><textarea id="${esc(nid)}" maxlength="1000">${esc(nt&&nt.text||'')}</textarea><div class="row" style="margin-top:6px"><button data-note="${esc(id+'|'+d.day)}">Зберегти коментар</button></div></div></div>`}).join('');
+      return `<div class="st"><h3>${esc(names[id]||'Учень без імені')}</h3><div class="sum"><span><b>${days.length}</b> днів</span><span><b>${ok}</b> правильно</span><span><b>${all.length-ok}</b> помилок</span><span><b>${pc}%</b> точність</span><span><b>${recs}</b> записів</span><span>востаннє <b>${esc(last)}</b></span></div><div class="bar"><i style="width:${pc}%"></i></div>${rows}</div>`}).join('');
+    $('clsh').textContent='Оновлено о '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){$('clsh').textContent='Не вдалося завантажити результати: '+(e.message||'')}
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='srec'){try{await recStart(b,blob=>{if(blob.size<1000)return;if(pending)URL.revokeObjectURL(pending.url);pending={k:ds(at(off)),blob,url:URL.createObjectURL(blob)};$('recst').innerHTML='';mine()},'Записати')}catch(err){$('recst').innerHTML=`<div class="fb n">${esc(err.message)}</div>`}return}
+  if(b.id==='ssend')return sendRec();
+  if(b.id==='sdrop'){URL.revokeObjectURL(pending.url);pending=null;return mine()}
+  if(b.id==='out'){await sb.auth.signOut();location.reload()}
+});
+
+/* login */
+function gate(view){$('gate').hidden=!view;$('gmain').hidden=view!=='login';$('nf').hidden=view!=='name'}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();const email=$('lemail').value.trim(),btn=e.submitter;if(btn)btn.disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(btn)btn.disabled=false;
+  $('lmsg').textContent=error?'Не вдалося надіслати лист: '+error.message:'Лист надіслано. Відкрийте посилання з листа на цьому пристрої або введіть код.';
+  if(!error)$('cf').hidden=false});
+$('cf').addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.auth.verifyOtp({email:$('lemail').value.trim(),token:$('lcode').value.trim(),type:'email'});if(error)$('lmsg').textContent='Код не підійшов: '+error.message});
+$('nf').addEventListener('submit',async e=>{e.preventDefault();const name=$('lname').value.trim();if(!name)return;
+  const {error}=await sb.from('profiles').upsert({id:me,name});if(error)return $('nmsg').textContent='Не вдалося зберегти: '+error.message;
+  myName=name;gate(null);enter()});
+
+async function boot(user){
+  if(!user){me=null;return gate('login')}
+  if(me===user.id)return;me=user.id;
+  KEY='pl-slowo-app-'+me;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}S.d=S.d||{};
+  const t=await sb.rpc('is_teacher');isT=!!t.data;
+  if(!isT){const {data}=await sb.from('profiles').select('name').eq('id',me).maybeSingle();if(!data)return gate('name');myName=data.name}
+  gate(null);enter();
+}
+async function enter(){
+  $('who').hidden=false;$('whon').textContent=isT?'Учитель':myName;
+  if(isT){$('cls').hidden=false;$('tocls').hidden=false;loadClass()}
+  else{
+    const [r,n]=await Promise.all([sb.from('results').select('*').eq('user_id',me),sb.from('notes').select('*').eq('user_id',me)]);
+    if(!r.error){const cnt=x=>x?x.r.filter(y=>y!==null).length:0,have={};
+      (r.data||[]).forEach(v=>{have[v.day]=1;const l=S.d[v.day];if(!l||cnt(v)>=cnt(l))S.d[v.day]={w:v.word,r:v.r.slice(),a:(v.a||[]).slice(),rec:v.rec_path||null}});
+      save();Object.keys(S.d).forEach(k=>{if(!have[k]&&S.d[k].r.some(v=>v!==null))push(k)})}
+    NOTE={};(n.data||[]).forEach(x=>NOTE[x.day]=x);
+  }
+  loadAudio();go();
+}
+if(!sb)warn('Застосунок ще не підключено до бази: заповніть config.js (див. README). Зараз прогрес зберігається лише в цьому браузері.');
+else{sb.auth.getSession().then(({data})=>boot(data.session&&data.session.user));sb.auth.onAuthStateChange((ev,ss)=>{if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')boot(ss&&ss.user);if(ev==='SIGNED_OUT')location.reload()})}
+
+function go(){if(off<minOff())off=minOff();card();tasks();prog()}
+
+go();
+
+/* new day at midnight */
+let today=ds(at(0));
+setInterval(()=>{const t=ds(at(0));if(t!==today){today=t;if(off===0)go();else{off--;go()}}},60000);
+}
+</script>
+</body>
+</html>

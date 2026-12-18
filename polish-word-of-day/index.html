@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Słowo dnia</title>
+<meta name="claude:search" content="Застосунок для вивчення польської мови українською: щодня нове слово дня з вимовою, поясненням, хибними друзями перекладача, прикладами та чотирма завданнями. Виглядає як відривний календар із червоно-білою смугою. Серія днів, архів попередніх слів і польська клавіатура з діакритикою. Word of the day, flashcards, Polish vocabulary trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121214);--ink:light-dark(#1b1b1f,#f1f1f3);--mute:light-dark(#5d5d66,#a4a4ae);
+--red:light-dark(#d4213d,#ff5a6e);--redbg:light-dark(#d4213d,#a3172d);--onred:#fff;
+--soft:light-dark(#f4f4f6,#1d1d21);--line:light-dark(#e2e2e7,#2e2e35);--paper:light-dark(#fff,#1a1a1e);
+--ok:light-dark(#1f7a4a,#53c58a);--okbg:light-dark(#e6f4ec,#173324);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe9e7,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.1}
+h2{font:400 clamp(28px,4vw,40px)/1.05 "DM Serif Display",Georgia,serif;margin-bottom:18px}
+h3{font-size:17px;font-weight:700;margin-bottom:8px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{cursor:default}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+
+/* top */
+#top{background:var(--redbg);color:var(--onred);padding-block:14px}
+#top .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+#top b{font:400 26px/1 "DM Serif Display",Georgia,serif}
+#top span{opacity:.9}
+.nav{display:flex;gap:8px;align-items:center}
+.nav button{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.nav button:disabled{opacity:.4}
+.stat{display:flex;gap:18px;flex-wrap:wrap}
+.stat div{line-height:1.15}.stat strong{font-size:22px;display:block}
+
+/* hero */
+#hero{background:linear-gradient(var(--redbg) 0 90px,var(--soft) 90px)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}#hero{background:linear-gradient(var(--redbg) 0 70px,var(--soft) 70px)}}
+.page{background:var(--paper);border-radius:6px 6px 14px 14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35),0 2px 0 var(--line);position:relative;overflow:hidden}
+.rings{height:34px;background:var(--ink);display:flex;justify-content:space-evenly;align-items:center}
+.rings i{width:14px;height:14px;border-radius:50%;background:var(--soft);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.date{display:flex;align-items:baseline;gap:14px;padding:18px 24px 0;color:var(--red)}
+.date big{font:400 clamp(56px,9vw,92px)/.9 "DM Serif Display",Georgia,serif}
+.date div{font-weight:600;line-height:1.3}
+.date small{display:block;color:var(--mute);font-weight:500;font-size:14px}
+.word{padding:10px 24px 26px;border-bottom:2px dashed var(--line)}
+.word h1{font:400 clamp(54px,9vw,96px)/1 "DM Serif Display",Georgia,serif;letter-spacing:-.01em;overflow-wrap:break-word;max-width:100%}.word h1.long{font-size:clamp(40px,6.4vw,66px)}
+.tr{font-size:clamp(20px,2.4vw,26px);font-weight:600;margin-top:10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;color:var(--mute)}
+.ipa{font-size:18px;color:var(--ink)}
+.tag{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.say{display:inline-flex;align-items:center;gap:8px}
+.say svg{width:18px;height:18px}
+.tear{padding:16px 24px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.prog{display:flex;gap:6px}.prog i{width:28px;height:8px;border-radius:4px;background:var(--line)}
+.prog i.y{background:var(--ok)}.prog i.n{background:var(--bad)}
+
+.pic{margin:20px 0 0;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.35)}.pic img{display:block;width:100%;height:auto;aspect-ratio:3/4}
+.pic figcaption{padding:12px 18px 14px}.pic b{font:400 22px/1.2 "DM Serif Display",Georgia,serif;display:block}.pic span{color:var(--mute)}
+@media(max-width:860px){.pic{max-width:420px;margin-inline:auto}}
+.wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.gov{color:var(--mute);font-size:clamp(17px,2vw,21px)}
+.info p{margin:0 0 14px;max-width:68ch}
+@media(min-width:861px){.info{padding-top:76px}}
+.ff{background:var(--paper);border-left:4px solid var(--red);border-radius:0 12px 12px 0;padding:14px 18px;margin:0 0 18px}
+.ff strong{color:var(--red)}
+.ex{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}
+.ex li{background:var(--paper);border-radius:12px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.ex .pl{font-weight:600;font-size:17px}
+.ex .uk{color:var(--mute);grid-column:1}
+.ex button{grid-row:1/3;grid-column:2;min-height:40px;width:44px;padding:0;display:grid;place-items:center}
+.ex button svg{width:18px;height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--paper);border-radius:99px;padding:5px 12px;font-size:15px}
+.forms{color:var(--mute);font-size:15px;margin-bottom:18px}
+.forms b{color:var(--ink);font-weight:600}
+
+/* tasks */
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.tasks{grid-template-columns:minmax(0,1fr)}}
+.task{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--paper);display:flex;flex-direction:column;gap:12px}
+.task .k{font-size:14px;color:var(--red);font-weight:700}
+.task .q{font-size:18px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:10px 14px}
+.opts button.y,.task .y{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opts button.n{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.sent{font-size:18px;line-height:2}
+.sent input{font:inherit;font-size:16px;width:9.5em;max-width:100%;border:0;border-bottom:2px solid var(--red);background:var(--soft);color:var(--ink);padding:2px 8px;border-radius:6px 6px 0 0}
+textarea{font:inherit;font-size:16px;width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kb{display:flex;flex-wrap:wrap;gap:6px}
+.kb button{min-height:40px;min-width:40px;padding:0 8px;background:var(--soft);font-weight:600}
+.line{min-height:52px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool button,.line button{min-height:40px;padding:0 12px;background:var(--soft);font-weight:500}
+.fb{border-radius:10px;padding:10px 14px;font-size:15px}
+.fb.y{background:var(--okbg);color:var(--ok)}.fb.n{background:var(--badbg);color:var(--bad)}
+.fb.i{background:var(--soft)}
+.fb b{color:var(--ink)}
+.hint{font-size:14px;color:var(--mute)}
+label.btn{display:inline-flex;align-items:center;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 16px}
+label.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.mine{margin-top:18px}
+.mine video,.mine audio,.st video,.st audio{width:100%;max-width:420px;max-height:260px;border-radius:10px;background:#000}
+.mine audio,.st audio{background:none}
+.tnote{background:var(--soft);border-radius:10px;padding:10px 14px}
+.tup{min-height:36px;font-size:14px;padding:0 10px;border-style:dashed}
+.ex .tup{grid-column:1/-1;justify-self:start;margin-top:4px;width:auto;grid-row:auto;display:inline-flex;align-items:center;gap:8px;padding:0 12px;min-height:36px}
+.task[hidden]{display:none}
+#cls{border-top:6px solid var(--red)}
+.st{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;background:var(--paper)}
+.st h3{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin-bottom:6px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);margin-bottom:12px}.sum b{color:var(--ink)}
+.dy{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 18px}
+@media(max-width:700px){.dy{grid-template-columns:minmax(0,1fr)}}
+.dy .wd{font:400 22px/1.1 "DM Serif Display",Georgia,serif}
+.dy ul{margin:0;padding-left:18px}.dy li{margin-bottom:4px}
+.ok{color:var(--ok)}.er{color:var(--bad)}
+.dy textarea{min-height:60px}
+.dy audio,.dy video{display:block;margin:8px 0}.dy label{display:block;margin-top:6px}
+.bar{height:10px;border-radius:5px;background:var(--badbg);overflow:hidden;max-width:420px}.bar i{display:block;height:100%;background:var(--ok)}
+.lesson .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.lesson .grid2,.sents{grid-template-columns:minmax(0,1fr)!important}}
+.lesson .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.lesson .card h4{font:400 30px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 8px;color:var(--red)}
+.lesson .card h4 span{font:500 16px Inter,sans-serif;color:var(--mute)}
+.lesson .card p,.lesson p{margin:0 0 10px;max-width:70ch}.lesson ul,.lesson ol{margin:0 0 8px;padding-left:20px}.lesson li{margin-bottom:6px}
+.lesson .big{font:400 24px/1.2 "DM Serif Display",Georgia,serif}
+.lesson h2{margin-top:34px}.lesson h2:first-child{margin-top:0}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.steps b{background:var(--redbg);color:#fff;padding:6px 14px;border-radius:99px;font-weight:600}.steps i{color:var(--mute);font-style:normal;font-size:20px}
+.der .dw{font:400 22px/1.1 "DM Serif Display",Georgia,serif;color:var(--red)}.der .dp{color:var(--mute);font-size:13px;font-weight:400}.der .pl:first-child{font-weight:500}.der .dx{grid-column:1;margin-top:4px}
+.lesson .sents{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+#lesson{background:var(--soft)}
+.tips{background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;margin-top:24px}.tips h3{color:#fff}.tips ul{margin:0;padding-left:20px}.tips b{color:#fff}
+.cjp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.cjp button{min-height:38px;border-radius:99px;font-size:14px;padding:0 14px}
+.cjp .cur{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.cjp .dn{border-color:var(--ok);color:var(--ok)}
+.cjp button:disabled{opacity:.45}
+.cjs{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.cjs h3{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin-bottom:6px}
+.cjs .hint{margin-bottom:12px;max-width:70ch}
+.cjg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+.cjg h4{margin:0 0 4px;font-size:14px;color:var(--red)}
+.cr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;min-height:46px}
+.cr>span{color:var(--mute);font-size:14px}.cr>span b{color:var(--red);display:inline-block;min-width:2.2em}
+.cr>div{display:flex;flex-wrap:wrap;align-items:center}.cr i{color:var(--mute);font-style:normal;padding:0 2px}
+@media(max-width:640px){.cjg{gap:8px 14px}.cjs{padding:14px}.cr{grid-template-columns:minmax(0,1fr);gap:0;padding:6px 0}.cr>span{font-size:12px;line-height:1.2}.cr>span b{min-width:0;margin-right:4px}.cr>div{flex-direction:column;align-items:flex-start}.cr i{display:none}.cw{font-size:15px;padding:0;min-height:26px;white-space:nowrap}}
+.cw{min-height:36px;padding:0 6px;border:0;background:none;font-weight:600;font-size:17px;border-radius:6px;text-align:left;justify-self:start}
+.cw:hover{background:var(--soft)}
+.cw{display:inline-flex;align-items:center;gap:3px}
+.gi{width:20px;height:20px;flex:none;fill:currentColor}.pfi{fill:none;stroke:var(--ok);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:2px}.gm{color:light-dark(#2463a8,#86b7f0)}.gf{color:var(--red)}.gn{color:var(--ok)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:-4px 0 12px}.leg span{display:inline-flex;align-items:center;gap:3px}.leg .gi{width:16px;height:16px}
+.cjn{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tnav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px}
+.tnav>button{font-weight:600}.tnav>button:last-child{justify-self:end}.tnav>button:first-child{justify-self:start}
+.dots{display:flex;gap:6px}.dots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;background:var(--line);border:0}
+.dots button.on{background:var(--red)}
+@media(max-width:480px){.tnav>button{padding:0 10px;font-size:14px}}
+#done{display:none;margin-top:18px;background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;font-size:18px}
+#done.on{display:block}
+
+/* archive */
+#arch{background:var(--soft)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{gap:12px;font-size:13px}.stat strong{font-size:18px}.stat div{max-width:7.5em}}
+.days button{height:auto;min-height:96px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:10px 12px;text-align:left;gap:4px}
+.days button.cur{border:2px solid var(--red)}
+.days small{color:var(--mute);font-size:13px}
+.days b{font:400 22px/1.1 "DM Serif Display",Georgia,serif;overflow-wrap:anywhere}
+.days em{font-style:normal;font-size:13px;font-weight:600}
+.days .y{color:var(--ok)}.days .p{color:var(--red)}.days .l{color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.page{animation:drop .5s ease-out}@keyframes drop{from{transform:translateY(-12px);opacity:0}}}
+</style>
+</head>
+<body>
+
+<header id="top" class="band">
+  <div class="wrap">
+    <div><b>Słowo dnia</b> <span>· польське слово дня</span></div>
+    <div class="stat" id="stat"></div>
+    <div class="nav">
+      <button id="prev" aria-label="Попередній день">← Учора</button>
+      <button id="today">Сьогодні</button>
+      <button id="next" aria-label="Наступний день">Далі →</button>
+      <button id="tocls" hidden>Учні</button>
+    </div>
+  </div>
+</header>
+
+<section id="hero" class="band">
+  <div class="wrap hero">
+    <div class="lcol">
+    <article class="page" aria-label="Сторінка календаря">
+      <div class="rings"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="date"><big id="dnum"></big><div id="dtxt"></div></div>
+      <div class="word">
+        <div class="wh"><h1 id="w"></h1><span class="gov" id="gov"></span></div>
+        <div class="tr" id="tr"></div>
+        <div class="meta">
+          <span class="ipa" id="ipa"></span>
+          <span class="tag" id="pos"></span>
+          <button class="say" id="say"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="saylbl">Послухати</span></button>
+          <button class="tup" data-up="w" hidden>Записати свою вимову</button>
+        </div>
+        <input type="file" id="tfile" accept="audio/*,video/*,.m4a,.mp4,.webm,.mov" hidden>
+      </div>
+      <div class="tear"><span id="ptxt"></span><div class="prog" id="prog"></div></div>
+    </article>
+    <figure class="pic" id="pic" hidden><img id="picimg" alt=""><figcaption><b id="picpl"></b></figcaption></figure>
+    </div>
+
+    <div class="info">
+      <h3>Що це означає</h3>
+      <p id="note"></p>
+      <div class="ff" id="ff"></div>
+      <h3>Часті сполучення</h3>
+      <div class="chips" id="col"></div>
+    </div>
+  </div>
+</section>
+
+<section id="lesson" class="band lesson" hidden>
+  <div class="wrap" id="lessonw"></div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Завдання дня</h2>
+    <div class="tasks" id="tasks"></div>
+    <div id="done"></div>
+    <div class="task mine" id="mine" hidden>
+      <div class="k">5 · Прочитай уголос</div>
+      <div class="q">Прочитай слово й три приклади та надішли запис учителю.</div>
+      <div class="hint">Відео з фронтальної камери або аудіофайл у форматі m4a, mp4 чи webm (до 30 МБ). Запис і твої відповіді бачить лише вчитель.</div>
+      <div class="row">
+        <label class="btn pri">Записати відео<input type="file" id="recv" accept="video/*" capture="user" hidden></label>
+        <label class="btn">Вибрати аудіофайл<input type="file" id="reca" accept="audio/*,video/mp4,video/webm,.m4a,.mp4,.webm,.mov" hidden></label>
+      </div>
+      <div id="recst"></div>
+      <div id="tn"></div>
+    </div>
+  </div>
+</section>
+
+<section id="cls" class="band" hidden>
+  <div class="wrap">
+    <h2>Учні</h2>
+    <div class="row" style="margin-bottom:16px"><button id="clsre">Оновити</button><span class="hint" id="clsh"></span></div>
+    <div id="clsl"></div>
+  </div>
+</section>
+
+<section id="arch" class="band">
+  <div class="wrap">
+    <h2>Історія слів</h2>
+    <div class="days" id="days"></div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Нове слово з’являється щоночі о 00:00 за вашим часом. Відповіді й записи зберігаються в застосунку, і вчитель бачить їх у розділі «Учні». Якщо вчитель ще не записав вимову слова, його читає голос браузера.</div></footer>
+
+<script>
+{
+const W=[
+{w:'ufać',gov:'komu? czemu?',ipa:'',img:'img/ufac.webp',imgAlt:'Дитина стрибає з помосту в руки тата',imgCap:['Dziecko ufa tacie.','Дитина довіряє татові.'],pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
+note:'Ufać — довіряти: йдеться про надійність, тобто чи можна на людину або річ покластися. Після ufać стоїть давальний відмінок (komu? czemu?): ufam ci, ufam lekarzowi.',
+ff:'<strong>Не плутайте з wierzyć!</strong> Wierzę ci — «я вірю тому, що ти кажеш». Ufam ci — «я можу на тебе покластися».',
+forms:'<b>ufam · ufasz · ufa · ufamy · ufacie · ufają</b> · доконаний вид <b>zaufać</b> (zaufałem, zaufam) · іменник <b>zaufanie</b>',
+ex:[['Ufam ci.','Я тобі довіряю.'],['Nie ufam tej wyszukiwarce.','Я не довіряю цьому пошуковику.'],['Ufam swojemu lekarzowi.','Я довіряю своєму лікареві.']],
+col:['ufać komuś','zaufać komuś','mieć zaufanie','można mu ufać','ufać sobie'],
+more:[{h:'ufać чи wierzyć',html:`<div class="grid2">
+<div class="card"><h4>ufać <span>komuś / czemuś</span></h4><p>Довіряти. Йдеться про надійність: чи можна на людину або річ покластися.</p>
+<ul><li>Керування: <b>ufać + Д. в.</b> (komu? czemu?)</li><li>Доконаний вид: <b>zaufać</b> — Zaufałem mu (я йому довірився).</li><li>Іменник: <b>zaufanie</b>.</li></ul></div>
+<div class="card"><h4>wierzyć</h4><p>Вірити. Три різні значення:</p>
+<ol><li><b>wierzyć komuś</b> — вірити людині, вважати, що вона каже правду. <i>Wierzę ci.</i> — Я тобі вірю.</li>
+<li><b>wierzyć w kogoś / coś</b> — вірити в існування, у сили, в успіх. <i>Wierzę w Boga. Wierzę w ciebie. Wierzę w siebie.</i></li>
+<li><b>wierzyć, że…</b> — вважати, що… <i>Wierzę, że się uda.</i> — Вірю, що вдасться.</li></ol>
+<ul><li>Доконаний вид: <b>uwierzyć</b> — Nie mogę w to uwierzyć (не можу в це повірити).</li><li>Іменник: <b>wiara</b>.</li></ul></div></div>
+<h3 style="margin-top:22px">Різниця на прикладі</h3>
+<div class="grid2"><div class="card"><p class="big">Wierzę mu, ale mu nie ufam.</p><p>Я вірю тому, що він каже, але не довіряю йому як людині. Він щиро розповідає про свої наміри, але я знаю, що він ненадійний.</p></div>
+<div class="card"><p class="big">Ufam mu, ale nie wierzę w ten plan.</p><p>Я йому довіряю, але не вірю в цей план.</p></div></div>
+<div class="ff" style="margin-top:16px"><strong>Зверніть увагу:</strong> wierzyć вживається з <b>w + Зн. в.</b> (w coś) або з <b>Д. в.</b> (komuś), а ufać майже завжди з Д. в. (komuś). «Довіряти собі» — <b>ufać sobie</b> (довіра власному судженню), «вірити в себе» — <b>wierzyć w siebie</b> (віра у власні сили).</div>`}],
+der:[{w:'zaufać',pos:'дієслово, док. вид',tr:'довіритися',ex:['Zaufaj mi, wszystko będzie dobrze.','Довірся мені, все буде добре.']},
+{w:'zaufanie',pos:'іменник, с. р.',tr:'довіра',ex:['Straciłem do niego zaufanie.','Я втратив до нього довіру.']},
+{w:'godny zaufania',pos:'вираз',tr:'гідний довіри, надійний',ex:['To człowiek godny zaufania.','Це людина, гідна довіри.']},
+{w:'zaufany',pos:'прикметник',tr:'довірений, перевірений',ex:['Kupuję tylko w zaufanych sklepach.','Я купую лише в перевірених магазинах.']},
+{w:'Profil Zaufany',pos:'назва',tr:'Довірений профіль — безкоштовний державний електронний підпис для онлайн-послуг (gov.pl, mObywatel)',ex:['Złożyłem wniosek online przez Profil Zaufany.','Я подав заяву онлайн через Profil Zaufany.']},
+{w:'ufny',pos:'прикметник',tr:'довірливий',ex:['Dzieci są bardzo ufne.','Діти дуже довірливі.']},
+{w:'ufność',pos:'іменник, ж. р.',tr:'довіра, довірливість',ex:['Patrzył na mnie z ufnością.','Він дивився на мене з довірою.']},
+{w:'ufnie',pos:'прислівник',tr:'довірливо',ex:['Pies ufnie podszedł do mnie.','Пес довірливо підійшов до мене.']},
+{w:'nieufny',pos:'прикметник',tr:'недовірливий',ex:['Jest nieufny wobec obcych.','Він недовірливий до чужих.']},
+{w:'nieufność',pos:'іменник, ж. р.',tr:'недовіра',ex:['Jego nieufność mnie nie dziwi.','Його недовіра мене не дивує.']},
+{w:'nadużyć zaufania',pos:'вираз',tr:'зловжити довірою',ex:['Nie nadużywaj mojego zaufania.','Не зловживай моєю довірою.']},
+{w:'telefon zaufania',pos:'вираз',tr:'телефон довіри',ex:['W trudnej sytuacji możesz zadzwonić na telefon zaufania.','У скрутній ситуації можеш зателефонувати на телефон довіри.']}],
+sent:[['Ufam ci.','Я тобі довіряю.'],['Nie ufam mu.','Я йому не довіряю.'],['Ufamy naszej nauczycielce.','Ми довіряємо нашій вчительці.'],['Czy możesz mi zaufać?','Чи можеш ти мені довіритися?'],['Ufaj sobie!','Довіряй собі!'],['Nie ufam tej stronie internetowej.','Я не довіряю цьому сайту.'],['Jest miły, ale mu nie ufam.','Він милий, але я йому не довіряю.'],['Ufam swojemu lekarzowi.','Я довіряю своєму лікареві.'],['Dzieci ufają rodzicom.','Діти довіряють батькам.'],['Nie ufaj nieznajomym w internecie.','Не довіряй незнайомцям в інтернеті.'],['Zaufałem jej od razu.','Я одразу їй довірився (говорить чоловік).'],['Trudno ufać ludziom po zdradzie.','Важко довіряти людям після зради.'],['Ufamy tej firmie od lat.','Ми довіряємо цій фірмі вже багато років.'],['Ona mi nie ufa.','Вона мені не довіряє.'],['Można mu ufać.','Йому можна довіряти.']],
+tips:`<ul><li>Для повсякденного вжитку досить трьох конструкцій: <b>Ufam + Д. в.</b>, <b>Nie ufam + Д. в.</b>, <b>Można ufać + Д. в.</b></li><li>Не плутай з wierzyć: <b>Wierzę ci</b> — «я вірю тому, що ти кажеш», а <b>Ufam ci</b> — «я можу на тебе покластися».</li></ul>`,
+t:[{k:'c',q:'Як сказати «Я тобі вірю» (вважаю, що ти кажеш правду)?',o:['Ufam ci','Wierzę ci','Wierzę w ciebie','Zaufam ci'],a:1,e:'Ufam ci — довіряю, можу покластися; Wierzę w ciebie — вірю в тебе, у твої сили.'},
+{k:'g',s:'Ufam mojej ___.',a:'siostrze',h:'Сестра — siostra. Після ufać — давальний відмінок.'},
+{k:'o',s:'Nie ufaj nieznajomym w internecie',alt:['W internecie nie ufaj nieznajomym']},
+{k:'t',uk:'Я вірю тобі, але не довіряю йому.',pl:'Wierzę ci, ale mu nie ufam.'}]},
+
+{w:'konsekwencja',gov:'czego?',ipa:'',pos:'іменник, ж. р.',tr:'наслідок; послідовність',
+note:'Konsekwencja має два значення: 1) наслідок чиїхось дій чи рішень (тоді найчастіше в множині — konsekwencje czegoś); 2) послідовність, сталість у діях і вимогах (тоді лише в однині).',
+ff:'<strong>Два значення!</strong> Konsekwencje decyzji — наслідки рішення. Konsekwencja w działaniu — послідовність у діях. Про людину кажемо <b>konsekwentny</b> — послідовний.',
+forms:'<b>konsekwencji</b> (Р., Д., М.) · <b>konsekwencję</b> (Зн.) · <b>konsekwencją</b> (О.) · мн. <b>konsekwencje</b>, <b>konsekwencji</b> (Р.), <b>konsekwencjami</b> (О.)',
+ex:[['Każda decyzja ma konsekwencje.','Кожне рішення має наслідки.'],['Nie myślał o konsekwencjach.','Він не думав про наслідки.'],['Brakuje mu konsekwencji.','Йому бракує послідовності.']],
+col:['ponieść konsekwencje','wyciągnąć konsekwencje','liczyć się z konsekwencjami','w konsekwencji','brak konsekwencji','konsekwencje prawne'],
+more:[{h:'Два значення',html:`<div class="grid2">
+<div class="card"><h4>konsekwencje <span>czegoś</span></h4><p>Наслідки. Найчастіше про наслідки, за які хтось відповідає, і часто неприємні.</p>
+<ul><li><b>ponieść konsekwencje</b> — понести наслідки</li><li><b>liczyć się z konsekwencjami</b> — бути готовим до наслідків</li><li><b>wyciągnąć konsekwencje</b> (wobec kogoś) — вжити заходів, покарати</li><li><b>w konsekwencji</b> — унаслідок цього, отже</li></ul></div>
+<div class="card"><h4>konsekwencja</h4><p>Послідовність: робити те, що сказав, і не змінювати правил щодня. Лише в однині.</p>
+<ul><li><b>brak konsekwencji</b> — непослідовність</li><li><b>konsekwencja w wychowaniu</b> — послідовність у вихованні</li><li><b>z żelazną konsekwencją</b> — із залізною послідовністю</li><li>людина: <b>konsekwentny / konsekwentna</b></li></ul></div></div>
+<div class="ff" style="margin-top:16px"><strong>Зверніть увагу:</strong> нейтральний «наслідок, результат» — це також <b>skutek</b> (skutki powodzi, skutki uboczne). <b>Konsekwencje</b> частіше вживають, коли йдеться про відповідальність за вчинок.</div>`}],
+der:[{w:'konsekwentny',pos:'прикметник',tr:'послідовний',ex:['Jest bardzo konsekwentny w tym, co robi.','Він дуже послідовний у тому, що робить.']},
+{w:'konsekwentnie',pos:'прислівник',tr:'послідовно',ex:['Codziennie konsekwentnie uczę się polskiego.','Щодня я послідовно вчу польську.']},
+{w:'niekonsekwentny',pos:'прикметник',tr:'непослідовний',ex:['Rodzice byli niekonsekwentni w wychowaniu.','Батьки були непослідовні у вихованні.']},
+{w:'niekonsekwencja',pos:'іменник, ж. р.',tr:'непослідовність',ex:['Ta niekonsekwencja mnie denerwuje.','Ця непослідовність мене дратує.']},
+{w:'w konsekwencji',pos:'вираз',tr:'унаслідок цього, отже',ex:['Padał deszcz i w konsekwencji mecz odwołano.','Ішов дощ, і внаслідок цього матч скасували.']},
+{w:'ponieść konsekwencje',pos:'вираз',tr:'понести наслідки',ex:['Każdy musi ponieść konsekwencje swoich decyzji.','Кожен мусить понести наслідки своїх рішень.']},
+{w:'wyciągnąć konsekwencje',pos:'вираз',tr:'вжити заходів, покарати',ex:['Dyrekcja wyciągnie konsekwencje wobec winnych.','Дирекція вживе заходів щодо винних.']},
+{w:'konsekwencje prawne',pos:'вираз',tr:'юридичні наслідки',ex:['Jazda bez prawa jazdy ma konsekwencje prawne.','Їзда без посвідчення водія має юридичні наслідки.']}],
+sent:[['To ma swoje konsekwencje.','Це має свої наслідки.'],['Nie bój się konsekwencji.','Не бійся наслідків.'],['Musisz ponieść konsekwencje.','Ти мусиш понести наслідки.'],['Każda decyzja ma konsekwencje.','Кожне рішення має наслідки.'],['Jakie będą konsekwencje?','Які будуть наслідки?'],['Nie myślał o konsekwencjach.','Він не думав про наслідки.'],['Konsekwencje mogą być poważne.','Наслідки можуть бути серйозними.'],['Liczę się z konsekwencjami.','Я готовий до наслідків.'],['To była konsekwencja mojego błędu.','Це був наслідок моєї помилки.'],['Szef wyciągnie konsekwencje.','Начальник вживе заходів.'],['Zaspałem i w konsekwencji spóźniłem się do pracy.','Я проспав і внаслідок цього запізнився на роботу.'],['Brakuje mu konsekwencji.','Йому бракує послідовності.'],['W wychowaniu dzieci ważna jest konsekwencja.','У вихованні дітей важлива послідовність.'],['Bądź konsekwentny!','Будь послідовним!'],['Konsekwentnie mówię do dziecka po polsku.','Я послідовно говорю до дитини польською.']],
+tips:`<ul><li>Наслідки — майже завжди множина: <b>konsekwencje</b>. Послідовність — тільки однина: <b>konsekwencja</b>.</li><li>Три вирази на щодень: <b>ponieść konsekwencje</b>, <b>liczyć się z konsekwencjami</b>, <b>w konsekwencji</b>.</li><li>Послідовна людина — <b>konsekwentna</b>, непослідовна — <b>niekonsekwentna</b>.</li></ul>`,
+t:[{k:'c',q:'Як сказати «Йому бракує послідовності»?',o:['Brakuje mu konsekwencje','Brakuje mu konsekwencji','Brakuje mu konsekwencją','Brakuje mu skutków'],a:1,e:'Після brakuje — родовий відмінок: konsekwencji. Skutki — це наслідки, а не послідовність.'},
+{k:'g',s:'Każdy musi ponieść ___ swoich decyzji.',a:'konsekwencje',h:'Наслідки — множина; ponieść що? — знахідний відмінок.'},
+{k:'o',s:'Nie myślał o konsekwencjach'},
+{k:'t',uk:'Кожне рішення має свої наслідки.',pl:'Każda decyzja ma swoje konsekwencje.'}]},
+
+{w:'uroda',ipa:'',pos:'іменник, ж. р.',tr:'краса, врода',
+note:'Uroda — це краса, привабливість зовнішності людини чи місця. Слово споріднене з українським «врода».',
+ff:'<strong>Хибний друг!</strong> Uroda зовсім не «урод». Потворна людина польською — brzydal, а «потворний» — brzydki.',
+forms:'<b>urody</b> (Р.), <b>urodzie</b> (М.), <b>urodę</b> (Зн.)',
+ex:[['Ta aktorka słynie ze swojej urody.','Ця акторка славиться своєю красою.'],['Salon urody jest otwarty do dziewiętnastej.','Салон краси відчинений до сьомої вечора.'],['Uroda to nie wszystko.','Краса — це ще не все.']],
+col:['salon urody','dbać o urodę','uroda przyrody','naturalna uroda'],
+t:[{k:'c',q:'Що означає «uroda»?',o:['потворність','краса','день народження','врожай'],a:1,e:'День народження — urodziny, а врожай — plon.'},
+{k:'g',s:'Kraków słynie z ___ starego miasta.',a:'urody',h:'Після «z» — родовий відмінок.'},
+{k:'o',s:'Ona dba o swoją urodę'},
+{k:'t',uk:'Краса цього міста мене вразила.',pl:'Uroda tego miasta mnie zachwyciła.'}]},
+
+{w:'dywan',ipa:'',pos:'іменник, ч. р.',tr:'килим',
+note:'Dywan — килим на підлозі. Червона доріжка для зірок теж czerwony dywan.',
+ff:'<strong>Хибний друг!</strong> Український «диван» польською — kanapa або sofa.',
+forms:'<b>dywanu</b> (Р.), <b>na dywanie</b> (М.), <b>dywany</b> (мн.)',
+ex:[['Na podłodze leży czerwony dywan.','На підлозі лежить червоний килим.'],['Kot śpi na dywanie, a nie na kanapie.','Кіт спить на килимі, а не на дивані.'],['Gwiazdy szły po czerwonym dywanie.','Зірки йшли червоною доріжкою.']],
+col:['czerwony dywan','dywan perski','odkurzyć dywan'],
+t:[{k:'c',q:'Як польською «диван»?',o:['dywan','kanapa','łóżko','fotel'],a:1,e:'Łóżko — ліжко, fotel — крісло.'},
+{k:'g',s:'Dzieci bawią się na ___.',a:'dywanie',h:'«Na» + де? — місцевий відмінок.'},
+{k:'o',s:'Kot śpi na miękkim dywanie'},
+{k:'t',uk:'Ми купили новий килим у вітальню.',pl:'Kupiliśmy nowy dywan do salonu.'}]},
+
+{w:'sklep',ipa:'',pos:'іменник, ч. р.',tr:'магазин',
+note:'Sklep — будь-який магазин. Sklep spożywczy — продуктовий, sklep internetowy — інтернет-магазин.',
+ff:'<strong>Хибний друг!</strong> Український «склеп» (гробниця) польською — grobowiec.',
+forms:'<b>sklepu</b> (Р.), <b>w sklepie</b> (М.), <b>sklepy</b> (мн.)',
+ex:[['Idę do sklepu po chleb.','Іду в магазин по хліб.'],['Sklep jest czynny od ósmej.','Магазин працює з восьмої.'],['W tym sklepie są niskie ceny.','У цьому магазині низькі ціни.']],
+col:['sklep spożywczy','sklep internetowy','sklep obuwniczy'],
+t:[{k:'c',q:'Що таке «sklep spożywczy»?',o:['продуктовий магазин','винний погріб','склеп на цвинтарі','аптека'],a:0,e:'Spożywczy — від spożywać, «споживати їжу».'},
+{k:'g',s:'Muszę iść do ___ po mleko.',a:'sklepu',h:'Після «do» — родовий відмінок.'},
+{k:'o',s:'Idę do sklepu po świeży chleb'},
+{k:'t',uk:'Цей магазин зачинений у неділю.',pl:'Ten sklep jest zamknięty w niedzielę.'}]},
+
+{w:'pensja',ipa:'',pos:'іменник, ж. р.',tr:'зарплата',
+note:'Pensja — щомісячна заробітна плата. Також кажуть wypłata або wynagrodzenie (офіційно).',
+ff:'<strong>Хибний друг!</strong> Пенсія польською — emerytura, а пенсіонер — emeryt.',
+forms:'<b>pensji</b> (Р.), <b>pensję</b> (Зн.), <b>pensje</b> (мн.)',
+ex:[['Dostaję pensję dziesiątego każdego miesiąca.','Я отримую зарплату десятого числа кожного місяця.'],['Jego pensja jest za niska.','Його зарплата занизька.'],['Babcia jest już na emeryturze.','Бабуся вже на пенсії.']],
+col:['wysoka pensja','podwyżka pensji','pensja minimalna'],
+t:[{k:'c',q:'Що означає «pensja»?',o:['пенсія','зарплата','пансіонат','податок'],a:1,e:'Пенсія — emerytura, податок — podatek.'},
+{k:'g',s:'Dziadek nie pracuje, jest już na ___.',a:'emeryturze',h:'Згадайте, як польською «пенсія». «Na» + місцевий відмінок.'},
+{k:'o',s:'Moja pensja wzrosła w tym roku'},
+{k:'t',uk:'Коли ти отримуєш зарплату?',pl:'Kiedy dostajesz pensję?'}]},
+
+{w:'wesele',ipa:'',pos:'іменник, с. р.',tr:'весілля (святкування)',
+note:'Ślub — це сама церемонія (у РАЦСі чи в костелі), а wesele — свято з гостями, музикою й танцями після неї.',
+ff:'<strong>Хибний друг!</strong> «Весело» польською — wesoło, а «веселий» — wesoły.',
+forms:'<b>wesela</b> (Р.), <b>na weselu</b> (М.), <b>wesela</b> (мн.)',
+ex:[['Byliśmy na weselu u kuzynki.','Ми були на весіллі в кузини.'],['Wesele trwało do białego rana.','Весілля тривало до самого ранку.'],['Ślub był w kościele, a wesele w restauracji.','Вінчання було в костелі, а весілля — в ресторані.']],
+col:['zaprosić na wesele','wesele w plenerze','para młoda'],
+t:[{k:'c',q:'Як польською «весело»?',o:['wesele','wesoło','weselnie','ślub'],a:1,e:'Wesele — весілля, ślub — шлюб, церемонія.'},
+{k:'g',s:'Zatańczyliśmy na ___ siostry.',a:'weselu',h:'«Na» + місцевий відмінок.'},
+{k:'o',s:'Wesele trwało do białego rana'},
+{k:'t',uk:'Нас запросили на весілля.',pl:'Zaprosili nas na wesele.'}]},
+
+{w:'dworzec',ipa:'',pos:'іменник, ч. р.',tr:'вокзал',
+note:'Dworzec kolejowy — залізничний вокзал, dworzec autobusowy — автовокзал. У відмінках «e» випадає: dworzec → dworca.',
+ff:'<strong>Зверніть увагу:</strong> кажуть «na dworcu» (на вокзалі) і «iść na dworzec» (іти на вокзал).',
+forms:'<b>dworca</b> (Р.), <b>na dworcu</b> (М.), <b>dworcem</b> (Ор.)',
+ex:[['Spotkajmy się na dworcu.','Зустріньмося на вокзалі.'],['Dworzec Centralny jest w centrum Warszawy.','Центральний вокзал — у центрі Варшави.'],['Jak dojść do dworca?','Як дійти до вокзалу?']],
+col:['dworzec kolejowy','dworzec autobusowy','kasa biletowa'],
+t:[{k:'c',q:'Родовий відмінок від «dworzec»:',o:['dworzeca','dworca','dworcu','dworcem'],a:1,e:'Голосний «e» випадає: dworzec → dworca.'},
+{k:'g',s:'Taksówka czeka przed ___.',a:'dworcem',h:'Після «przed» — орудний відмінок.'},
+{k:'o',s:'Pociąg odjeżdża z dworca o ósmej'},
+{k:'t',uk:'Автобус чекає біля вокзалу.',pl:'Autobus czeka przy dworcu.'}]},
+
+{w:'krzesło',ipa:'',pos:'іменник, с. р.',tr:'стілець',
+note:'Krzesło — звичайний стілець зі спинкою. Табурет без спинки — taboret або stołek.',
+ff:'<strong>Хибний друг!</strong> Українське «крісло» польською — fotel.',
+forms:'<b>krzesła</b> (Р., мн.), <b>na krześle</b> (М.), <b>krzeseł</b> (Р. мн.)',
+ex:[['Usiądź na krześle.','Сідай на стілець.'],['W kuchni są cztery krzesła.','На кухні чотири стільці.'],['Fotel jest wygodniejszy niż krzesło.','Крісло зручніше, ніж стілець.']],
+col:['krzesło biurowe','składane krzesło','usiąść na krześle'],
+t:[{k:'c',q:'Як польською «крісло»?',o:['krzesło','fotel','kanapa','stołek'],a:1,e:'Kanapa — диван, stołek — табуретка.'},
+{k:'g',s:'Połóż torbę na ___.',a:'krześle',h:'«Na» + де? — місцевий відмінок; s → ś.'},
+{k:'o',s:'Przy stole stoją cztery krzesła'},
+{k:'t',uk:'Цей стілець дуже незручний.',pl:'To krzesło jest bardzo niewygodne.'}]},
+
+{w:'lody',ipa:'',pos:'іменник, тільки множина',tr:'морозиво',
+note:'Lody вживається лише в множині, тому дієслово теж у множині: lody są pyszne. Одна порція — gałka lodów (кулька).',
+ff:'<strong>Хибний друг!</strong> «Люди» польською — ludzie, а «лід» — lód.',
+forms:'<b>lodów</b> (Р.), <b>lodami</b> (Ор.), <b>na lody</b> (Зн.)',
+ex:[['Kupisz mi lody?','Купиш мені морозиво?'],['Jem lody czekoladowe.','Я їм шоколадне морозиво.'],['Latem lody szybko się topią.','Влітку морозиво швидко тане.']],
+col:['lody waniliowe','gałka lodów','iść na lody'],
+t:[{k:'c',q:'Що означає «Lubię lody»?',o:['Я люблю людей','Я люблю морозиво','Я люблю лід','Я люблю льодяники'],a:1,e:'Ludzie — люди, lód — лід.'},
+{k:'g',s:'Te lody ___ bardzo słodkie.',a:'są',h:'Lody — множина, тож дієслово «być» теж у множині.'},
+{k:'o',s:'Dzieci jedzą lody na plaży'},
+{k:'t',uk:'Морозиво смачне.',pl:'Lody są smaczne.'}]},
+
+{w:'pokój',ipa:'',pos:'іменник, ч. р.',tr:'кімната; мир',
+note:'Одне слово — два значення: кімната і мир (без війни). У відмінках «ó» стає «o»: pokój → pokoju.',
+ff:'<strong>Цікаво:</strong> pokój nauczycielski — учительська, pokój dwuosobowy — двомісний номер у готелі.',
+forms:'<b>pokoju</b> (Р., М.), <b>pokoje</b> (мн.), <b>pokoi</b> (Р. мн.)',
+ex:[['Mam pokój z widokiem na morze.','У мене кімната з видом на море.'],['Świat potrzebuje pokoju.','Світ потребує миру.'],['Pokój nauczycielski jest na pierwszym piętrze.','Учительська на другому поверсі.']],
+col:['pokój dziecięcy','pokój dwuosobowy','Nagroda Nobla za pokój'],
+t:[{k:'c',q:'«Pokój dwuosobowy» у готелі — це…',o:['мирна угода','двомісний номер','кімната відпочинку','спільна кухня'],a:1,e:'Dwuosobowy — розрахований на двох осіб.'},
+{k:'g',s:'Dzieci są w swoim ___.',a:'pokoju',h:'«W» + місцевий відмінок; ó → o.'},
+{k:'o',s:'Mój pokój jest mały i jasny'},
+{k:'t',uk:'У моїй кімнаті є велике вікно.',pl:'W moim pokoju jest duże okno.'}]},
+
+{w:'obiad',ipa:'',pos:'іменник, ч. р.',tr:'обід',
+note:'Obiad — головна гаряча страва дня. У Польщі його їдять пізніше, ніж в Україні: зазвичай між 14:00 і 17:00. Порядок дня: śniadanie, obiad, kolacja.',
+ff:'<strong>Зверніть увагу:</strong> вечеря — kolacja, сніданок — śniadanie.',
+forms:'<b>obiadu</b> (Р.), <b>na obiad</b> (Зн.), <b>po obiedzie</b> (М.)',
+ex:[['Na obiad jest rosół.','На обід — бульйон.'],['Jemy obiad o piętnastej.','Ми обідаємо о третій.'],['Zapraszam cię na obiad w niedzielę.','Запрошую тебе на обід у неділю.']],
+col:['zjeść obiad','obiad dwudaniowy','po obiedzie'],
+t:[{k:'c',q:'Як польською «вечеря»?',o:['obiad','kolacja','śniadanie','podwieczorek'],a:1,e:'Podwieczorek — підвечірок, легкий перекус після обіду.'},
+{k:'g',s:'Co dziś jest na ___?',a:'obiad',h:'«Na» + що? — знахідний відмінок, тут він збігається з називним.'},
+{k:'o',s:'W niedzielę jemy obiad u babci'},
+{k:'t',uk:'Що ти приготував на обід?',pl:'Co przygotowałeś na obiad?'}]},
+
+{w:'szczęście',ipa:'',pos:'іменник, с. р.',tr:'щастя; удача',
+note:'Szczęście — і щастя, і везіння. «Mieć szczęście» — пощастити, «na szczęście» — на щастя.',
+ff:'<strong>Вимова:</strong> «szcz» звучить як українське «щ», «ę» перед «ś» — як «ен».',
+forms:'<b>szczęścia</b> (Р.), <b>szczęściem</b> (Ор.)',
+ex:[['Miałem szczęście, zdążyłem na pociąg.','Мені пощастило, я встиг на потяг.'],['Na szczęście nic się nie stało.','На щастя, нічого не сталося.'],['Życzę ci dużo szczęścia!','Бажаю тобі багато щастя!']],
+col:['mieć szczęście','na szczęście','przynosić szczęście'],
+t:[{k:'c',q:'«Mieć szczęście» означає…',o:['бути щасливим у шлюбі','пощастити','святкувати','мати багато грошей'],a:1,e:'Miałem szczęście — мені пощастило.'},
+{k:'g',s:'Na ___ deszcz przestał padać.',a:'szczęście',h:'Сталий вираз «на щастя».'},
+{k:'o',s:'Życzę ci dużo szczęścia i zdrowia'},
+{k:'t',uk:'Мені пощастило.',pl:'Miałem szczęście.'}]},
+
+{w:'właśnie',ipa:'',pos:'прислівник, частка',tr:'саме, якраз; щойно',
+note:'Дуже часте слово в розмові. З минулим часом означає «щойно»: właśnie skończyłem — я щойно закінчив. «No właśnie!» — «Ото ж бо! Саме так!»',
+ff:'<strong>Вимова:</strong> «ł» звучить як українське «в» у слові «вовк» (нескладове «ў»).',
+forms:'Не змінюється.',
+ex:[['Właśnie o tym myślałem.','Я якраз про це думав.'],['Właśnie wróciłam z pracy.','Я щойно повернулася з роботи.'],['No właśnie!','Ото ж бо!']],
+col:['no właśnie','właśnie teraz','właśnie dlatego'],
+t:[{k:'c',q:'«Właśnie skończyłem» означає…',o:['Я вже давно закінчив','Я щойно закінчив','Я ніколи не закінчу','Я майже закінчив'],a:1,e:'Właśnie + минулий час = щойно.'},
+{k:'g',s:'To ___ dlatego nie przyszedłem.',a:'właśnie',h:'«Саме тому я не прийшов».'},
+{k:'o',s:'Właśnie wróciłam z pracy',alt:['Wróciłam właśnie z pracy']},
+{k:'t',uk:'Я саме збирався тобі подзвонити.',pl:'Właśnie miałem do ciebie zadzwonić.'}]},
+
+{w:'chyba',ipa:'',pos:'частка',tr:'мабуть, здається',
+note:'Chyba виражає непевність: «здається, мабуть». «Chyba żartujesz!» — «Ти що, жартуєш!»',
+ff:'<strong>Хибний друг!</strong> Українське «хіба?» польською — czy? або czyżby?',
+forms:'Не змінюється.',
+ex:[['Chyba będzie padać.','Мабуть, буде дощ.'],['Chyba żartujesz!','Ти, мабуть, жартуєш!'],['Chyba tak.','Здається, так.']],
+col:['chyba tak','chyba nie','chyba że'],
+t:[{k:'c',q:'«Chyba masz rację» означає…',o:['Хіба ти маєш рацію?','Мабуть, ти маєш рацію','Ти точно маєш рацію','Ти не маєш рації'],a:1,e:'Chyba — непевність, а не питання.'},
+{k:'g',s:'— Przyjdziesz jutro? — ___ tak, ale nie jestem pewien.',a:'chyba',h:'«Мабуть, так».'},
+{k:'o',s:'Chyba zostawiłem klucze w domu',alt:['Zostawiłem chyba klucze w domu']},
+{k:'t',uk:'Здається, автобус уже поїхав.',pl:'Chyba autobus już odjechał.'}]},
+
+{w:'zapomnieć',ipa:'',pos:'дієслово, док. вид',tr:'забути',
+note:'Недоконаний вид — zapominać (забувати). Zapomnieć o czymś — забути про щось.',
+ff:'<strong>Граматика:</strong> після заперечення — родовий відмінок: nie zapomnij parasola.',
+forms:'<b>zapomnę, zapomnisz</b> (майб.), <b>zapomniałem / zapomniałam</b> (мин.), <b>zapomnij!</b>',
+ex:[['Nie zapomnij o urodzinach mamy!','Не забудь про мамин день народження!'],['Zapomniałam hasła.','Я забула пароль.'],['Nigdy tego nie zapomnę.','Я ніколи цього не забуду.']],
+col:['zapomnieć o czymś','zapomnieć hasła','nie zapomnij!'],
+t:[{k:'c',q:'Недоконаний вид від «zapomnieć»:',o:['zapomnąć','zapominać','pomnieć','zapamiętać'],a:1,e:'Zapamiętać — запам’ятати, протилежне значення.'},
+{k:'g',s:'Nie ___ kupić chleba!',a:'zapomnij',h:'Наказовий спосіб: «Не забудь!»'},
+{k:'o',s:'Nie zapomnij o urodzinach mamy'},
+{k:'t',uk:'Я забув твій номер телефону.',pl:'Zapomniałem twojego numeru telefonu.'}]},
+
+{w:'spóźnić się',ipa:'',pos:'дієслово, док. вид',tr:'запізнитися',
+note:'Недоконаний вид — spóźniać się. Іменник — spóźnienie (запізнення).',
+ff:'<strong>Прийменник:</strong> на подію чи транспорт — «na» (na pociąg, na lekcję), до місця — «do» (do pracy, do szkoły).',
+forms:'<b>spóźnię się</b> (майб.), <b>spóźniłem się</b> (мин.), <b>nie spóźnij się!</b>',
+ex:[['Przepraszam za spóźnienie.','Вибачте за запізнення.'],['Spóźniłem się na autobus.','Я запізнився на автобус.'],['Nie spóźnij się jutro!','Не запізнися завтра!']],
+col:['spóźnić się na pociąg','spóźnić się do pracy','pięć minut spóźnienia'],
+t:[{k:'c',q:'Як правильно: «Я запізнився на потяг»?',o:['Spóźniłem się do pociągu','Spóźniłem się na pociąg','Spóźniłem pociąg','Spóźniłem się w pociągu'],a:1,e:'Транспорт і події — з «na».'},
+{k:'g',s:'Spóźniłem się ___ spotkanie.',a:'na',h:'Зустріч — це подія.'},
+{k:'o',s:'Spóźniłem się na ostatni autobus'},
+{k:'t',uk:'Не запізнюйся на урок!',pl:'Nie spóźniaj się na lekcję!'}]},
+
+{w:'podróż',ipa:'',pos:'іменник, ж. р.',tr:'подорож',
+note:'Попри закінчення на приголосний, podróż — жіночого роду: ta podróż. Дієслово — podróżować (подорожувати).',
+ff:'<strong>Побажання:</strong> «Szczęśliwej podróży!» — «Щасливої дороги!»',
+forms:'<b>podróży</b> (Р., М.), <b>podróżą</b> (Ор.), <b>podróże</b> (мн.)',
+ex:[['Szczęśliwej podróży!','Щасливої дороги!'],['Podróż pociągiem trwa pięć godzin.','Подорож потягом триває п’ять годин.'],['Marzę o podróży do Japonii.','Я мрію про подорож до Японії.']],
+col:['podróż służbowa','podróż poślubna','biuro podróży'],
+t:[{k:'c',q:'Рід слова «podróż»:',o:['чоловічий','жіночий','середній','тільки множина'],a:1,e:'Ta podróż, tej podróży.'},
+{k:'g',s:'Jak minęła ___?',a:'podróż',h:'Підмет — називний відмінок.'},
+{k:'o',s:'Podróż pociągiem trwa pięć godzin'},
+{k:'t',uk:'Ми плануємо подорож до Польщі.',pl:'Planujemy podróż do Polski.'}]},
+
+{w:'cieszyć się',ipa:'',pos:'дієслово, недок. вид',tr:'радіти',
+note:'Cieszyć się z czegoś — радіти чомусь, що вже є. Cieszyć się na coś — радісно чекати чогось. Cieszyć się popularnością — користуватися популярністю.',
+ff:'<strong>Часта фраза:</strong> «Cieszę się, że cię widzę» — «Радий тебе бачити».',
+forms:'<b>cieszę się, cieszysz się, cieszą się</b> (тепер.), <b>cieszyłem się</b> (мин.)',
+ex:[['Cieszę się, że przyjechałeś.','Я радий, що ти приїхав.'],['Cieszymy się na wakacje.','Ми з радістю чекаємо канікул.'],['Ten film cieszy się popularnością.','Цей фільм користується популярністю.']],
+col:['cieszyć się z prezentu','cieszyć się na weekend','cieszyć się zdrowiem'],
+t:[{k:'c',q:'«Cieszę się na weekend» означає…',o:['Я радію, що вихідні минули','Я з нетерпінням чекаю вихідних','Я сумую за вихідними','Я працюю у вихідні'],a:1,e:'«Na» + майбутня подія.'},
+{k:'g',s:'Bardzo się ___, że cię widzę!',a:'cieszę',h:'Перша особа однини, теперішній час.'},
+{k:'o',s:'Dzieci cieszą się z prezentów'},
+{k:'t',uk:'Я радий тебе бачити.',pl:'Cieszę się, że cię widzę.'}]},
+
+{w:'mieszkanie',ipa:'',pos:'іменник, с. р.',tr:'квартира',
+note:'Mieszkanie — квартира. Від дієслова mieszkać — жити, проживати. Будинок — dom, а багатоповерхівка — blok.',
+ff:'<strong>Поверхи:</strong> у Польщі parter — перший поверх, а pierwsze piętro — наш другий.',
+forms:'<b>mieszkania</b> (Р.), <b>w mieszkaniu</b> (М.), <b>mieszkań</b> (Р. мн.)',
+ex:[['Wynajmuję mieszkanie w centrum.','Я винаймаю квартиру в центрі.'],['Nasze mieszkanie ma trzy pokoje.','У нашій квартирі три кімнати.'],['Szukam mieszkania blisko pracy.','Шукаю квартиру біля роботи.']],
+col:['wynająć mieszkanie','mieszkanie dwupokojowe','czynsz za mieszkanie'],
+t:[{k:'c',q:'Що означає «mieszkanie dwupokojowe»?',o:['двоповерховий будинок','двокімнатна квартира','гуртожиток','квартира на двох власників'],a:1,e:'Dwa pokoje — дві кімнати.'},
+{k:'g',s:'Szukam taniego ___ w Krakowie.',a:'mieszkania',h:'«Szukać» вимагає родового відмінка.'},
+{k:'o',s:'Nasze mieszkanie ma duży balkon'},
+{k:'t',uk:'Ми винаймаємо квартиру біля парку.',pl:'Wynajmujemy mieszkanie blisko parku.'}]},
+
+{w:'brzydki',ipa:'',pos:'прикметник',tr:'негарний, потворний',
+note:'Brzydki — протилежність до ładny (гарний) і piękny (прекрасний). Brzydka pogoda — погана погода, brzydkie słowa — лайка.',
+ff:'<strong>Різниця:</strong> українське «бридкий» означає «огидний», а польське brzydki м’якше — просто «негарний».',
+forms:'<b>brzydka</b> (ж.), <b>brzydkie</b> (с., мн.), <b>brzydszy</b> (вищий ступінь)',
+ex:[['Brzydka pogoda, zostańmy w domu.','Погана погода, залишімося вдома.'],['To nie jest brzydkie, to oryginalne!','Це не негарно, це оригінально!'],['Nie mów brzydkich słów.','Не кажи поганих слів.']],
+col:['brzydka pogoda','brzydkie kaczątko','brzydki nawyk'],
+t:[{k:'c',q:'Антонім до «brzydki»:',o:['ładny','brudny','smutny','straszny'],a:0,e:'Brudny — брудний, smutny — сумний.'},
+{k:'g',s:'Dziś jest ___ pogoda, pada deszcz.',a:'brzydka',h:'Pogoda — жіночого роду.'},
+{k:'o',s:'Nie mów przy dzieciach brzydkich słów'},
+{k:'t',uk:'Яке негарне пальто!',pl:'Jaki brzydki płaszcz!'}]},
+
+{w:'zakupy',ipa:'',pos:'іменник, тільки множина',tr:'покупки',
+note:'Robić zakupy — робити покупки, iść na zakupy — іти по покупки (на шопінг). Торговельний центр — galeria handlowa.',
+ff:'<strong>Пам’ятайте:</strong> не «kupować zakupy», а «robić zakupy».',
+forms:'<b>zakupów</b> (Р.), <b>na zakupy</b> (Зн.), <b>z zakupami</b> (Ор.)',
+ex:[['W sobotę robię zakupy.','У суботу я роблю покупки.'],['Idziemy na zakupy do galerii.','Ідемо по покупки в торговельний центр.'],['Zakupy przez internet są wygodne.','Покупки через інтернет зручні.']],
+col:['robić zakupy','lista zakupów','torba na zakupy'],
+t:[{k:'c',q:'Як польською «Я роблю покупки»?',o:['Robię zakupy','Kupuję zakupy','Idę zakupy','Mam zakupy'],a:0,e:'Сталий вираз: robić zakupy.'},
+{k:'g',s:'Idę ___ zakupy.',a:'na',h:'Іти по покупки — iść … zakupy.'},
+{k:'o',s:'W sobotę robimy duże zakupy'},
+{k:'t',uk:'Де ти зазвичай робиш покупки?',pl:'Gdzie zwykle robisz zakupy?'}]},
+
+{w:'przyjaciel',ipa:'',pos:'іменник, ч. р.',tr:'(близький) друг',
+note:'Przyjaciel — справжній, близький друг. Знайомий, товариш, колега — kolega. Подруга — przyjaciółka.',
+ff:'<strong>Неправильні форми:</strong> мн. przyjaciele, але Р. мн. przyjaciół, Ор. мн. z przyjaciółmi.',
+forms:'<b>przyjaciela</b> (Р.), <b>przyjaciele</b> (мн.), <b>przyjaciół</b> (Р. мн.)',
+ex:[['To mój najlepszy przyjaciel.','Це мій найкращий друг.'],['Mam niewielu przyjaciół, ale prawdziwych.','У мене небагато друзів, зате справжні.'],['Spotkałem się z przyjaciółmi.','Я зустрівся з друзями.']],
+col:['najlepszy przyjaciel','przyjaciel z dzieciństwa','kolega z pracy'],
+t:[{k:'c',q:'Як назвати колегу по роботі?',o:['przyjaciel','kolega z pracy','przyjaciółka','sąsiad'],a:1,e:'Sąsiad — сусід.'},
+{k:'g',s:'Prawdziwych ___ poznaje się w biedzie.',a:'przyjaciół',h:'«Друзі пізнаються в біді» — Р. мн.'},
+{k:'o',s:'Ona jest moją najlepszą przyjaciółką'},
+{k:'t',uk:'Мій друг живе у Варшаві.',pl:'Mój przyjaciel mieszka w Warszawie.'}]},
+
+{w:'jutro',ipa:'',pos:'прислівник',tr:'завтра',
+note:'Jutro — завтра, pojutrze — післязавтра, wczoraj — учора. Ранок — rano або poranek.',
+ff:'<strong>Пастка:</strong> jutro — не «ранок». «Jutro rano» — завтра вранці.',
+forms:'<b>do jutra</b> (до завтра), <b>jutrzejszy</b> (завтрашній)',
+ex:[['Do jutra!','До завтра!'],['Jutro rano jadę do Gdańska.','Завтра вранці я їду до Гданська.'],['Nie odkładaj na jutro tego, co możesz zrobić dziś.','Не відкладай на завтра те, що можна зробити сьогодні.']],
+col:['do jutra','jutro rano','jutro wieczorem'],
+t:[{k:'c',q:'Що означає «pojutrze»?',o:['позавчора','післязавтра','щоранку','завтра ввечері'],a:1,e:'Позавчора — przedwczoraj.'},
+{k:'g',s:'___ rano mam egzamin.',a:'jutro',h:'Завтра вранці…'},
+{k:'o',s:'Jutro rano jadę do pracy',alt:['Rano jutro jadę do pracy']},
+{k:'t',uk:'Побачимося завтра ввечері.',pl:'Zobaczymy się jutro wieczorem.'}]},
+
+{w:'trudny',ipa:'',pos:'прикметник',tr:'важкий, складний',
+note:'Trudny — важкий у сенсі «складний»: trudne zadanie, trudna decyzja. Протилежне — łatwy (легкий).',
+ff:'<strong>Пастка:</strong> важкий за вагою — ciężki: ciężka walizka.',
+forms:'<b>trudna</b> (ж.), <b>trudne</b> (с., мн.), <b>trudniejszy</b> (вищий ступінь)',
+ex:[['Polski to trudny język.','Польська — складна мова.'],['To była trudna decyzja.','Це було складне рішення.'],['Ta walizka jest bardzo ciężka.','Ця валіза дуже важка.']],
+col:['trudne pytanie','trudna sytuacja','trudny charakter'],
+t:[{k:'c',q:'Як сказати «важка валіза» (вагою)?',o:['trudna walizka','ciężka walizka','tłusta walizka','twarda walizka'],a:1,e:'Twardy — твердий, tłusty — жирний.'},
+{k:'g',s:'Egzamin był ___, ale zdałem.',a:'trudny',h:'Egzamin — чоловічого роду.'},
+{k:'o',s:'To było bardzo trudne pytanie'},
+{k:'t',uk:'Це складне завдання.',pl:'To trudne zadanie.'}]},
+
+{w:'zamek',ipa:'',pos:'іменник, ч. р.',tr:'замок; блискавка',
+note:'Три значення: фортеця (zamek królewski), замок у дверях і блискавка на одязі (zamek błyskawiczny, або просто zamek).',
+ff:'<strong>Наголос:</strong> у польській завжди на передостанній склад — за́мек, хоч би що це означало.',
+forms:'<b>zamku</b> (Р., М.), <b>zamki</b> (мн.)',
+ex:[['Zwiedzaliśmy zamek królewski na Wawelu.','Ми оглядали королівський замок на Вавелі.'],['Zepsuł się zamek w drzwiach.','Зламався замок у дверях.'],['Zapnij zamek w kurtce.','Застебни блискавку на куртці.']],
+col:['zamek królewski','zamek błyskawiczny','zamknąć na zamek'],
+t:[{k:'c',q:'«Zamek błyskawiczny» — це…',o:['блискавка (застібка)','замок, у який влучила блискавка','кодовий замок','швидкий ремонт'],a:0,e:'Błyskawica — блискавка в небі, звідси назва застібки.'},
+{k:'g',s:'Klucz utknął w ___.',a:'zamku',h:'«W» + місцевий відмінок.'},
+{k:'o',s:'Zwiedzaliśmy stary zamek nad rzeką'},
+{k:'t',uk:'На куртці зламалася блискавка.',pl:'W kurtce zepsuł się zamek.'}]},
+
+{w:'smacznego',ipa:'',pos:'вигук',tr:'смачного!',
+note:'Так кажуть перед їжею. Відповідають «Dziękuję, nawzajem!» — «Дякую, навзаєм!». Прикметник — smaczny (смачний); дуже смачно — pyszne.',
+ff:'<strong>Не плутайте:</strong> «Na zdrowie!» кажуть під час тосту і коли хтось чхнув.',
+forms:'<b>smaczny, smaczna, smaczne</b> (смачний)',
+ex:[['— Smacznego! — Dziękuję, nawzajem.','— Смачного! — Дякую, навзаєм.'],['Ta zupa jest bardzo smaczna.','Цей суп дуже смачний.'],['Pyszne! Poproszę jeszcze.','Дуже смачно! Можна ще?']],
+col:['smacznego!','smaczne jedzenie','pyszny obiad'],
+t:[{k:'c',q:'Що сказати у відповідь на «Smacznego!»?',o:['Nawzajem!','Na zdrowie!','Przepraszam!','Dobranoc!'],a:0,e:'Nawzajem — навзаєм, вам того ж.'},
+{k:'g',s:'— Smacznego! — Dziękuję, ___!',a:'nawzajem',h:'«Навзаєм» польською.'},
+{k:'o',s:'Ta zupa jest bardzo smaczna'},
+{k:'t',uk:'Обід був дуже смачний.',pl:'Obiad był bardzo smaczny.'}]},
+
+{w:'przepraszam',ipa:'',pos:'дієслово (усталена форма)',tr:'вибачте; перепрошую',
+note:'Przepraszam — універсальне «вибачте»: щоб попросити вибачення і щоб звернутися до незнайомця. За що? — przepraszam za coś.',
+ff:'<strong>Ввічливість:</strong> до незнайомих звертаються на «pan / pani»: Przepraszam pana, Przepraszam panią.',
+forms:'<b>przepraszać</b> (недок.), <b>przeprosić</b> (док.), <b>przeprosiny</b> (вибачення)',
+ex:[['Przepraszam, gdzie jest dworzec?','Перепрошую, де вокзал?'],['Przepraszam za spóźnienie.','Вибачте за запізнення.'],['Bardzo cię przepraszam.','Дуже тебе перепрошую.']],
+col:['przepraszam za kłopot','bardzo przepraszam','przeprosić kogoś'],
+t:[{k:'c',q:'Як ввічливо звернутися до незнайомого чоловіка на вулиці?',o:['Przepraszam pana…','Słuchaj…','Hej, ty…','Dziękuję…'],a:0,e:'До незнайомих — через pan / pani.'},
+{k:'g',s:'Przepraszam ___ kłopot.',a:'za',h:'Вибачте за…'},
+{k:'o',s:'Bardzo pana przepraszam'},
+{k:'t',uk:'Перепрошую, котра година?',pl:'Przepraszam, która jest godzina?'}]},
+
+{w:'potrzebować',ipa:'',pos:'дієслово, недок. вид',tr:'потребувати, мати потребу',
+note:'Українською ми кажемо «мені потрібно», а поляки — «я потребую»: potrzebuję. Після нього — родовий відмінок.',
+ff:'<strong>Граматика:</strong> potrzebuję czasu, pomocy, wody — завжди родовий відмінок.',
+forms:'<b>potrzebuję, potrzebujesz, potrzebują</b> (тепер.), <b>potrzebowałem</b> (мин.)',
+ex:[['Potrzebuję twojej pomocy.','Мені потрібна твоя допомога.'],['Czego potrzebujesz?','Що тобі потрібно?'],['Nie potrzebuję niczego więcej.','Мені більше нічого не треба.']],
+col:['potrzebować pomocy','potrzebować czasu','w razie potrzeby'],
+t:[{k:'c',q:'Як правильно: «Мені потрібен час»?',o:['Potrzebuję czas','Potrzebuję czasu','Potrzebuję czasie','Potrzebuję czasem'],a:1,e:'Potrzebować + родовий відмінок.'},
+{k:'g',s:'Rano potrzebuję mocnej ___.',a:'kawy',h:'Кава — kawa. Родовий відмінок.'},
+{k:'o',s:'Do tego ciasta potrzebujemy trzech jajek'},
+{k:'t',uk:'Мені потрібна твоя порада.',pl:'Potrzebuję twojej rady.'}]},
+
+{w:'rachunek',ipa:'',pos:'іменник, ч. р.',tr:'рахунок',
+note:'Rachunek — рахунок у ресторані, рахунок за комунальні послуги і банківський рахунок (rachunek bankowy, або konto). Чек у магазині — paragon.',
+ff:'<strong>У ресторані:</strong> «Poproszę rachunek» — «Рахунок, будь ласка».',
+forms:'<b>rachunku</b> (Р.), <b>rachunki</b> (мн.), <b>rachunków</b> (Р. мн.)',
+ex:[['Poproszę rachunek.','Рахунок, будь ласка.'],['Muszę zapłacić rachunek za prąd.','Мені треба оплатити рахунок за світло.'],['Podaj mi numer rachunku bankowego.','Дай мені номер банківського рахунку.']],
+col:['rachunek za prąd','rachunek bankowy','płacić rachunki'],
+t:[{k:'c',q:'Що кажуть офіціантові наприкінці вечері?',o:['Poproszę rachunek','Daj mi liczbę','Ile kosztuje konto?','Chcę kupić paragon'],a:0,e:'Paragon — чек у магазині, konto — рахунок у банку.'},
+{k:'g',s:'Zapłaciłem już ___ za gaz.',a:'rachunek',h:'Заплатити що? — знахідний відмінок.'},
+{k:'o',s:'Rachunki za prąd są coraz wyższe'},
+{k:'t',uk:'Хто заплатить рахунок?',pl:'Kto zapłaci rachunek?'}]},
+
+{w:'żart',ipa:'',pos:'іменник, ч. р.',tr:'жарт',
+note:'Żart — жарт, żartować — жартувати. «Bez żartów!» — «Без жартів!». «Chyba żartujesz!» — «Ти що, жартуєш?»',
+ff:'<strong>Граматика:</strong> після заперечення — родовий: nie lubię takich żartów.',
+forms:'<b>żartu</b> (Р.), <b>żarty</b> (мн.), <b>żartów</b> (Р. мн.)',
+ex:[['To był tylko żart.','Це був лише жарт.'],['Opowiedz jakiś żart!','Розкажи якийсь жарт!'],['Bez żartów, to poważna sprawa.','Без жартів, це серйозна справа.']],
+col:['opowiedzieć żart','żart primaaprilisowy','bez żartów'],
+t:[{k:'c',q:'Що означає «Żartujesz?»',o:['Ти жартуєш?','Ти скаржишся?','Ти жартівник?','Ти запізнюєшся?'],a:0,e:'Żartować — жартувати; жартівник — żartowniś.'},
+{k:'g',s:'Nie złość się, to był tylko ___.',a:'żart',h:'Називний відмінок.'},
+{k:'o',s:'Mój tata zna dużo śmiesznych żartów'},
+{k:'t',uk:'Я не люблю таких жартів.',pl:'Nie lubię takich żartów.'}]},
+
+{w:'pachnieć',ipa:'',pos:'дієслово, недок. вид',tr:'пахнути',
+note:'Pachnieć czymś — пахнути чимось, з орудним відмінком: pachnie kawą. Неприємно пахнути — śmierdzieć.',
+ff:'<strong>Різниця:</strong> українською «пахне кавою» — так само орудний, тож тут легко!',
+forms:'<b>pachnie, pachną</b> (тепер.), <b>pachniało</b> (мин.), <b>zapach</b> (запах)',
+ex:[['Tu pięknie pachnie kawą.','Тут чудово пахне кавою.'],['Róże pięknie pachną.','Троянди гарно пахнуть.'],['Co tak pachnie?','Що так пахне?']],
+col:['pachnieć świeżością','ładnie pachnieć','zapach kawy'],
+t:[{k:'c',q:'Як правильно: «Пахне кавою»?',o:['Pachnie kawę','Pachnie kawą','Pachnie kawy','Pachnie z kawą'],a:1,e:'Pachnieć + орудний відмінок.'},
+{k:'g',s:'W kuchni pachnie świeżym ___.',a:'chlebem',h:'Хліб — chleb. Орудний відмінок.'},
+{k:'o',s:'Cały dom pachnie świątecznym ciastem'},
+{k:'t',uk:'Квіти гарно пахнуть.',pl:'Kwiaty ładnie pachną.'}]}
+];
+
+const CJ={
+'ufać':{inf:'ufać',asp:'недоконаний',pair:'zaufać',pres:['ufam','ufasz','ufa','ufamy','ufacie','ufają'],past:['ufał','ufała','ufało','ufali','ufały'],imp:['ufaj','niech ufa','ufajmy','ufajcie','niech ufają']},
+'zapomnieć':{inf:'zapomnieć',asp:'доконаний',pf:{inf:'zapominać',pres:['zapominam','zapominasz','zapomina','zapominamy','zapominacie','zapominają']},fut:['zapomnę','zapomnisz','zapomni','zapomnimy','zapomnicie','zapomną'],past:['zapomniał','zapomniała','zapomniało','zapomnieli','zapomniały'],imp:['zapomnij','niech zapomni','zapomnijmy','zapomnijcie','niech zapomną'],impNote:'Найчастіше з запереченням: Nie zapomnij!'},
+'spóźnić się':{inf:'spóźnić',sie:1,asp:'доконаний',pf:{inf:'spóźniać się',pres:['spóźniam','spóźniasz','spóźnia','spóźniamy','spóźniacie','spóźniają']},fut:['spóźnię','spóźnisz','spóźni','spóźnimy','spóźnicie','spóźnią'],past:['spóźnił','spóźniła','spóźniło','spóźnili','spóźniły'],imp:['spóźnij się','niech się spóźni','spóźnijmy się','spóźnijcie się','niech się spóźnią'],impNote:'Найчастіше з запереченням: Nie spóźnij się!'},
+'cieszyć się':{inf:'cieszyć',sie:1,asp:'недоконаний',pair:'ucieszyć się',pres:['cieszę','cieszysz','cieszy','cieszymy','cieszycie','cieszą'],past:['cieszył','cieszyła','cieszyło','cieszyli','cieszyły'],imp:['ciesz się','niech się cieszy','cieszmy się','cieszcie się','niech się cieszą']},
+'potrzebować':{inf:'potrzebować',asp:'недоконаний',pres:['potrzebuję','potrzebujesz','potrzebuje','potrzebujemy','potrzebujecie','potrzebują'],past:['potrzebował','potrzebowała','potrzebowało','potrzebowali','potrzebowały'],imp:['potrzebuj','niech potrzebuje','potrzebujmy','potrzebujcie','niech potrzebują'],impNote:'Наказовий спосіб від potrzebować у мовленні майже не вживається.'},
+'pachnieć':{inf:'pachnieć',asp:'недоконаний',pres:['pachnę','pachniesz','pachnie','pachniemy','pachniecie','pachną'],past:['pachniał','pachniała','pachniało','pachnieli','pachniały'],imp:['pachnij','niech pachnie','pachnijmy','pachnijcie','niech pachną'],impNote:'Найчастіше трапляється форма niech pachnie.'},
+'przepraszam':{inf:'przepraszać',asp:'недоконаний',pair:'przeprosić',pres:['przepraszam','przepraszasz','przeprasza','przepraszamy','przepraszacie','przepraszają'],past:['przepraszał','przepraszała','przepraszało','przepraszali','przepraszały'],imp:['przepraszaj','niech przeprasza','przepraszajmy','przepraszajcie','niech przepraszają']}
+};
+
+/* відмінювання: теперішній → минулий → майбутній → умовний → наказовий */
+const CP=[['I','ja'],['II','ty'],['III','on, ona, ono'],['I','my'],['II','wy'],['III','oni, one']],BE=['będę','będziesz','będzie','będziemy','będziecie','będą'];
+const CST=['Теперішній час','Минулий час','Майбутній час','Умовний спосіб','Наказовий спосіб'];
+const GI={m:'<svg class="gi gm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="2.6"/><path d="M8 9a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6h-1.2v7.2h-2.3V15.6h-1v6.6H9.2V15H8z"/></svg>',
+ f:'<svg class="gi gf" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="2.6"/><path d="M10.2 7h3.6a1.6 1.6 0 0 1 1.5 1l3.2 8.4h-3.6V22h-1.9v-5.6h-2V22H9.1v-5.6H5.5L8.7 8a1.6 1.6 0 0 1 1.5-1z"/></svg>',
+ n:'<svg class="gi gn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="2.7"/><path d="M9.8 12.6h4.4a1.6 1.6 0 0 1 1.6 1.6v3.4h-1v4.4h-1.9v-3.8h-1.8v3.8H9.2v-4.4h-1v-3.4a1.6 1.6 0 0 1 1.6-1.6z"/></svg>'};
+const PF='<svg class="gi pfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg>';
+/* галочка перед «доконаний» / «док.» (але не «недоконаний»), лише в тексті, не в тегах */
+const pfi=h=>String(h).replace(/<[^>]*>|(?<![а-яіїєґА-ЯІЇЄҐ])(?:[Дд]оконан|док\.)/g,m=>m[0]==='<'?m:PF+m);
+const GT={m:'чоловічий рід',f:'жіночий рід',n:'середній рід',mf:'група, де є чоловік',ff:'лише жінки, діти чи предмети'};
+const gico=g=>g==='mf'?GI.m+GI.f:g==='ff'?GI.f:GI[g]||'';
+const cw=(f,g)=>`<button class="cw" data-sayt="${esc(f)}"${g&&GT[g]?` title="${GT[g]}"`:''}>${g?gico(g):''}${esc(f)}</button>`;
+/* 2 стовпчики (однина, множина) × 3 рядки (I, II, III особа); у клітинці кілька форм через / */
+const tbl=rows=>`<div class="cjg">${[0,3].map(o=>`<div><h4>${o?'Множина':'Однина'}</h4>${[0,1,2].map(i=>{const r=rows[o+i],p=CP[o+i];return `<div class="cr"><span>${p[1]}</span><div>${r.length?r.map(x=>Array.isArray(x)?cw(x[0],x[1]):cw(x)).join('<i>/</i>'):'<span class="hint">—</span>'}</div></div>`}).join('')}</div>`).join('')}</div>`;
+const six=(a,s)=>tbl(a.map(x=>[x+s]));
+function gend(c,e){const s=c.sie?' się':'',[m,f,n,v,nv]=c.past,E=e?['bym','byś','by','byśmy','byście','by']:['em','eś','','śmy','ście',''],F=e?E:['m','ś','','śmy','ście',''];
+  const g=(x,t)=>[x,t];
+  return `<div class="leg"><span>${GI.m} чоловічий рід</span><span>${GI.f} жіночий рід</span><span>${GI.n} середній рід</span><span>${GI.m+GI.f} у множині: група, де є чоловік</span><span>${GI.f} у множині: лише жінки, діти чи предмети</span></div>`+tbl([[g(m+E[0]+s,'m'),g(f+F[0]+s,'f')],[g(m+E[1]+s,'m'),g(f+F[1]+s,'f')],[g(m+E[2]+s,'m'),g(f+F[2]+s,'f'),g(n+E[2]+s,'n')],[g(v+E[3]+s,'mf'),g(nv+F[3]+s,'ff')],[g(v+E[4]+s,'mf'),g(nv+F[4]+s,'ff')],[g(v+E[5]+s,'mf'),g(nv+F[5]+s,'ff')]])}
+function cjStep(c,i){const s=c.sie?' się':'',[m,f]=c.past,inf=c.inf+(c.sie?' się':'');
+  if(i===0)return c.pres?[`${inf} — ${c.asp} вид${c.pair?' (доконаний: '+c.pair+')':''}. Займенник зазвичай пропускають, бо особу видно із закінчення: ${c.pres[0]}${s} = ja ${c.pres[0]}${s}.`,six(c.pres,s)]
+    :[`${inf} — доконаний вид, тому теперішнього часу не має. Для «тепер» беремо пару недоконаного виду ${c.pf.inf}:`,six(c.pf.pres,c.pf.inf.endsWith(' się')?' się':'')];
+  if(i===1)return[`Чоловік каже ${m}em${s}, жінка — ${f}m${s}.`,gend(c,0)];
+  if(i===2)return c.fut?[`Доконаний вид: прості форми мають значення майбутнього. ${c.fut[0]}${s} — це вже «зроблю», а не «роблю».`,six(c.fut,s)]
+    :[`Складений майбутній: być (będę, będziesz…) + інфінітив або форма на -ł. Обидва варіанти правильні: będę${s} ${c.inf} = będę${s} ${m} / ${f}.`,tbl(BE.map(x=>[x+s+' '+c.inf]))];
+  if(i===3)return[`Припущення, мрія або ввічливе прохання: форма минулого часу + -bym, -byś, -by… Значки — як у минулому часі: ${m}bym${s} (чоловік) / ${f}bym${s} (жінка).`,gend(c,1)];
+  return[`Для ja наказу немає. Для ty, my, wy — окремі форми; для on, ona і oni — niech + особова форма. Заборона: nie + форма, наприклад Nie ${c.imp[0]}!${c.impNote?' '+c.impNote:''}`,tbl([[],[c.imp[0]],[c.imp[1]],[c.imp[2]],[c.imp[3]],[c.imp[4]]])]}
+function cjHtml(x){const c=CJ[x.w];if(!c)return'';S.cjt=S.cjt||{};S.cj=S.cj||{};
+  const t=S.cjt[x.w]??1,m=Math.min(2,S.cj[x.w]||0),TI=[1,0,2],[h,b]=cjStep(c,TI[t]);
+  const nav=`<div class="tnav">${t>0?`<button data-cjt="${t-1}">← ${CST[TI[t-1]]}</button>`:'<span></span>'}<div class="dots">${[0,1,2].map(i=>`<button data-cjt="${i}" class="${i===t?'on':''}" aria-label="${CST[TI[i]]}"></button>`).join('')}</div>${t<2?`<button data-cjt="${t+1}">${CST[TI[t+1]]} →</button>`:'<span></span>'}</div>`;
+  return `<h2>Відмінювання</h2><div class="cjs" id="cjs1"><h3>${CST[TI[t]]}</h3><div class="hint">${esc(h)}</div>${b}${nav}</div>`
+  +[3,4].slice(0,m).map(i=>{const [h2,b2]=cjStep(c,i);return `<div class="cjs" id="cjs${i}"><h3>${CST[i]}</h3><div class="hint">${esc(h2)}</div>${b2}</div>`}).join('')
+  +`<div class="cjn">${m<2?`<button class="pri" data-cjn="1">Далі: ${CST[3+m].toLowerCase()}${m?'':' ('+c.past[0]+'bym)'} →</button>`:''}${m?'<button data-cjr="1">Сховати способи</button>':''}</div>`}
+
+const PLD=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const PLM=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const UKD=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const UKM=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const KIND={c:'Вибери відповідь',g:'Встав слово',o:'Склади речення',t:'Переклади польською'};
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+const START=new Date(2026,11,18);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at=o=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate()+o)};
+const minOff=()=>Math.min(0,Math.round((START-at(0))/864e5));
+const idx=d=>{const n=Math.round((d-START)/864e5);return ((n%W.length)+W.length)%W.length};
+const norm=s=>s.toLowerCase().replace(/[.,!?;:—–-]/g,' ').replace(/\s+/g,' ').trim();
+const flat=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+
+const KEY='pl-slowo-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.d=S.d||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const rec=d=>{const k=ds(d);return S.d[k]||(S.d[k]={w:W[idx(d)].w,r:[null,null,null,null]})};
+const complete=d=>{const r=S.d[ds(d)];return !!r&&r.r.every(x=>x!==null)};
+
+let off=0,order=[],pool=[],lastIn=null;
+
+/* speech */
+let voice=null;
+const pickVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^pl/i.test(v.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){$('say').textContent='Озвучення недоступне'}};
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function streak(){let n=0,o=complete(at(0))?0:-1;while(complete(at(o))){n++;o--}return n}
+
+function header(){
+  const learned=Object.values(S.d).filter(x=>x.r.every(y=>y!==null)).length;
+  const right=Object.values(S.d).reduce((s,x)=>s+x.r.filter(y=>y===true).length,0);
+  $('stat').innerHTML=`<div><strong>${streak()}</strong>днів поспіль</div><div><strong>${learned}</strong>слів вивчено</div><div><strong>${right}</strong>правильних відповідей</div>`;
+  $('next').disabled=off>=0;$('prev').disabled=off<=minOff();$('today').disabled=off===0;
+}
+
+function card(){
+  const d=at(off),x=W[idx(d)];
+  $('dnum').textContent=d.getDate();
+  $('dtxt').innerHTML=`${PLD[d.getDay()]}, ${d.getDate()} ${PLM[d.getMonth()]}<small>${UKD[d.getDay()]}, ${d.getDate()} ${UKM[d.getMonth()]} ${d.getFullYear()}</small>`;
+  $('w').textContent=x.w;$('w').classList.toggle('long',x.w.length>8);$('gov').textContent=x.gov||'';$('tr').textContent=x.tr;$('pic').hidden=!x.img;if(x.img){$('picimg').src=x.img;$('picimg').alt=x.imgAlt||'';$('picpl').textContent=x.imgCap?x.imgCap[0]:'';}
+  $('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').innerHTML=pfi(esc(x.pos));
+  $('note').innerHTML=pfi(esc(x.note));$('ff').innerHTML=pfi(x.ff);
+  $('saylbl').textContent=AUD[key(x.w)]?'Послухати вчителя':'Послухати';
+  document.querySelector('[data-up="w"]').hidden=!(isT&&AS);
+  document.querySelector('[data-up="w"]').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
+  mine();
+  $('col').innerHTML=x.col.map(c=>`<span>${esc(c)}</span>`).join('');
+  $('lesson').hidden=!(x.more||x.der||x.sent||CJ[x.w]);
+  $('lessonw').innerHTML=pfi(cjHtml(x)+(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.der?`<h2>Похідні слова</h2><ul class="ex sents der">${x.der.map((d,i)=>`<li><span class="pl"><b class="dw">${esc(d.w)}</b> <span class="dp">${esc(d.pos)}</span> — ${esc(d.tr)}</span><span class="pl dx">${esc(d.ex[0])}</span><button data-sd="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&AS?`<button class="tup" data-up="d${i}">${AUD[key(x.w)+'-d'+i]?'Перезаписати':'Записати'} приклад</button>`:''}</li>`).join('')}</ul>`:'')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&AS?`<button class="tup" data-up="s${i}">${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:''));
+  prog();
+}
+
+function prog(){
+  const r=rec(at(off)).r;
+  $('prog').innerHTML=r.map(v=>`<i class="${v===true?'y':v===false?'n':''}"></i>`).join('');
+  const n=r.filter(v=>v!==null).length;
+  $('ptxt').textContent=n===4?'Усі завдання виконано':`Виконано ${n} з 4 завдань`;
+  const ok=r.filter(v=>v===true).length;
+  $('done').className=n===4?'on':'';
+  $('done').innerHTML=n===4?`<b>Dobra robota!</b> ${ok} з 4 правильно. ${off===0?'Нове слово з’явиться завтра.':'Поверніться до сьогоднішнього слова кнопкою «Сьогодні».'}`:'';
+  header();days();
+}
+
+const kb='<div class="kb">'+['ą','ć','ę','ł','ń','ó','ś','ź','ż'].map(c=>`<button data-k="${c}" tabindex="-1">${c}</button>`).join('')+'</div>';
+
+function mark(i,v,a){const r=rec(at(off));if(r.r[i]===null){r.r[i]=v;r.a=r.a||['','','',''];r.a[i]=String(a??'').slice(0,300);save();push(ds(at(off)));prog()}}
+
+function tasks(){
+  const x=W[idx(at(off))],r=rec(at(off)).r;
+  $('tasks').innerHTML=x.t.map((t,i)=>{
+    let b='';
+    if(t.k==='c')b=`<div class="q">${esc(t.q)}</div><div class="opts">${t.o.map((o,j)=>`<button data-c="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
+    if(t.k==='g'){const p=t.s.split('___');b=`<div class="sent">${esc(p[0])}<input id="g${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Пропущене слово">${esc(p[1])}</div><div class="hint">${esc(t.h)}</div>${kb}<div class="row"><button class="pri" data-g="${i}">Перевірити</button></div>`}
+    if(t.k==='o')b=`<div class="hint">Натискайте слова в правильному порядку.</div><div class="line" id="ol${i}" aria-label="Ваше речення"></div><div class="pool" id="op${i}"></div><div class="row"><button class="pri" data-o="${i}">Перевірити</button><button data-or="${i}">Скинути</button></div>`;
+    if(t.k==='t')b=`<div class="q">${esc(t.uk)}</div><textarea id="t${i}" aria-label="Ваш переклад" spellcheck="false"></textarea>${kb}<div class="row"><button class="pri" data-t="${i}">Перевірити</button></div>`;
+    return `<div class="task" id="task${i}"><div class="k">${i+1} · ${KIND[t.k]}</div>${b}<div id="fb${i}"></div></div>`;
+  }).join('');
+  x.t.forEach((t,i)=>{if(t.k==='o'){order[i]=[];let w=t.s.split(' ');let s=shuffle(w);for(let k=0;k<5&&s.join(' ')===t.s;k++)s=shuffle(w);pool[i]=s;if(r[i]!==null){order[i]=w;pool[i]=[]}drawOrder(i)}if(r[i]!==null)solved(i,r[i])});
+}
+
+function drawOrder(i){
+  $('ol'+i).innerHTML=order[i].map((w,k)=>`<button data-ob="${i}" data-n="${k}">${esc(w)}</button>`).join('');
+  $('op'+i).innerHTML=pool[i].map((w,k)=>`<button data-op="${i}" data-n="${k}">${esc(w)}</button>`).join('');
+}
+
+function fb(i,cls,html){$('fb'+i).innerHTML=`<div class="fb ${cls}">${html}</div>`}
+
+function solved(i,v,msg){
+  const t=W[idx(at(off))].t[i],box=$('task'+i);
+  if(t.k==='o'&&!v){order[i]=t.s.split(' ');pool[i]=[];drawOrder(i)}
+  box.querySelectorAll('button:not([data-again]),input,textarea').forEach(e=>e.disabled=true);
+  let ans='';
+  if(t.k==='c'){box.querySelectorAll('[data-c]').forEach(b=>{if(+b.dataset.j===t.a)b.classList.add('y')});ans=t.e}
+  if(t.k==='g'){const e=$('g'+i);if(!e.value)e.value=t.a;ans='Відповідь: <b>'+esc(t.a)+'</b>'}
+  if(t.k==='o')ans='Відповідь: <b>'+esc(t.s)+'.</b>';
+  if(t.k==='t')ans='Зразок: <b>'+esc(t.pl)+'</b>';
+  fb(i,v?'y':'n',(msg||((v?'Правильно! ':'Не зовсім. ')+ans))+` <button data-again="${i}" style="margin-left:6px;min-height:36px">Ще раз</button>`);
+}
+
+document.addEventListener('focusin',e=>{if(e.target.matches('.task input,.task textarea'))lastIn=e.target});
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-k]'))e.preventDefault()});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset,x=W[idx(at(off))];
+  if(b.id==='say')return play(key(x.w),x.w);
+  if(d.say!==undefined)return play(key(x.w)+'-e'+d.say,x.ex[+d.say][0]);
+  if(d.sayt!==undefined)return say(d.sayt);
+  if(d.cjt!==undefined){S.cjt=S.cjt||{};S.cjt[x.w]=+d.cjt;save();card();return $('cjs1').scrollIntoView({block:'nearest'})}
+  if(d.cjn!==undefined){S.cj=S.cj||{};S.cj[x.w]=Math.min(2,(S.cj[x.w]||0)+1);save();card();return $('cjs'+(2+S.cj[x.w])).scrollIntoView({behavior:'smooth',block:'start'})}
+  if(d.cjr!==undefined){S.cj[x.w]=0;save();card();return $('cjs1').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(d.sd!==undefined)return play(key(x.w)+'-d'+d.sd,x.der[+d.sd].ex[0]);
+  if(d.ss!==undefined)return play(key(x.w)+'-s'+d.ss,x.sent[+d.ss][0]);
+  if(d.up){upKey=key(x.w)+(d.up==='w'?'':'-'+d.up);return $('tfile').click()}
+  if(b.id==='tocls')return $('cls').scrollIntoView({behavior:'smooth'});
+  if(b.id==='clsre')return loadClass();
+  if(d.note){const [u,k]=d.note.split('|'),v=$('n-'+u+'-'+k).value.trim().slice(0,1000);b.disabled=true;
+    db.doc(`results/${u}/notes/${k}`).set({t:v,at:Date.now()}).then(()=>{b.textContent='Збережено'},()=>{b.textContent='Не вдалося зберегти'}).finally(()=>{b.disabled=false;setTimeout(()=>b.textContent='Зберегти коментар',2000)});return}
+  if(b.id==='prev'){if(off>minOff())off--;return go()}
+  if(b.id==='next'){if(off<0)off++;return go()}
+  if(b.id==='today'){off=0;return go()}
+  if(d.day!==undefined){off=+d.day;go();return $('hero').scrollIntoView({behavior:'smooth'})}
+  if(d.k){const inp=lastIn&&lastIn.closest('.task')?lastIn:b.closest('.task').querySelector('input,textarea');if(!inp||inp.disabled)return;const s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+d.k+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+1,s+1);return}
+  if(d.c!==undefined){const i=+d.c,t=x.t[i],ok=+d.j===t.a;if(!ok)b.classList.add('n');mark(i,ok,t.o[+d.j]);return solved(i,ok)}
+  if(d.g!==undefined){const i=+d.g,t=x.t[i],v=$('g'+i).value;if(!v.trim())return fb(i,'i','Впишіть слово.');
+    if(norm(v)===norm(t.a)){mark(i,true,v);return solved(i,true)}
+    if(flat(v)===flat(t.a)){mark(i,true,v);return solved(i,true,`Майже ідеально! Не забудьте діакритику: <b>${esc(t.a)}</b>`)}
+    mark(i,false,v);return solved(i,false)}
+  if(d.op!==undefined){const i=+d.op;order[i].push(pool[i].splice(+d.n,1)[0]);return drawOrder(i)}
+  if(d.ob!==undefined){const i=+d.ob;pool[i].push(order[i].splice(+d.n,1)[0]);return drawOrder(i)}
+  if(d.or!==undefined){const i=+d.or;pool[i]=shuffle(pool[i].concat(order[i]));order[i]=[];return drawOrder(i)}
+  if(d.o!==undefined){const i=+d.o,t=x.t[i];if(pool[i].length)return fb(i,'i','Використайте всі слова.');
+    const s=order[i].join(' '),ok=[t.s,...(t.alt||[])].some(a=>norm(a)===norm(s));mark(i,ok,s);return solved(i,ok)}
+  if(d.t!==undefined){const i=+d.t,t=x.t[i],v=$('t'+i).value;if(!v.trim())return fb(i,'i','Напишіть свій переклад.');
+    if(norm(v)===norm(t.pl)){mark(i,true,v);return solved(i,true)}
+    $('task'+i).querySelectorAll('textarea,[data-t],[data-k]').forEach(e=>e.disabled=true);
+    return fb(i,'i',`Зразок: <b>${esc(t.pl)}</b><br>Порівняйте зі своїм варіантом. Ваш переклад правильний?<div class="row" style="margin-top:8px"><button data-sg="${i}" data-v="1">Так, правильно</button><button data-sg="${i}" data-v="0">Ні, була помилка</button></div>`)}
+  if(d.sg!==undefined){const i=+d.sg,ok=d.v==='1';mark(i,ok,$('t'+i).value);return solved(i,ok)}
+  if(d.again!==undefined){const i=+d.again,r=rec(at(off));r.r[i]=null;if(r.a)r.a[i]='';save();push(ds(at(off)));tasks();prog();return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.sent input')){e.preventDefault();e.target.closest('.task').querySelector('[data-g]').click()}});
+
+function days(){
+  let h='';
+  for(let o=Math.max(-6,minOff());o<=0;o++){const d=at(o),x=W[idx(d)],r=S.d[ds(d)],n=r?r.r.filter(v=>v!==null).length:0;
+    const st=n===4?'<em class="y">Виконано</em>':n?`<em class="p">${n} з 4</em>`:'<em class="l">Не розпочато</em>';
+    h+=`<button data-day="${o}" class="${o===off?'cur':''}"><small>${o===0?'Сьогодні':PLD[d.getDay()]+', '+d.getDate()}</small><b>${esc(x.w)}</b>${st}</button>`}
+  $('days').innerHTML=h;
+}
+
+/* ---------- shared data: teacher audio, student results ---------- */
+let db=null,U=null,AS=null,me=null,isT=false,AUD={},upKey='',NOTE={};
+const key=w=>flat(w).replace(/ /g,'-');
+const player=new Audio();
+function play(k,text){const a=AUD[k];if(!a)return say(text);try{speechSynthesis.cancel()}catch(e){}player.src='/_blob/'+a.id;player.play().catch(()=>say(text))}
+const upType=f=>{const n=(f.name||'').toLowerCase(),t=f.type||'';if(/webm/.test(t)||/\.webm$/.test(n))return'video/webm';if(/mp4|m4a|quicktime/.test(t)||/\.(m4a|mp4|mov)$/.test(n))return'video/mp4';return null};
+async function upload(f){const ty=upType(f);if(!ty)throw new Error('Цей формат не підтримується. Потрібен файл m4a, mp4, mov або webm.');if(f.size>30*1024*1024)throw new Error('Файл завеликий: максимум 30 МБ. Запишіть коротше.');const r=await AS.upload(new Blob([f],{type:ty}));return{id:r.id,t:(f.type||'').startsWith('audio')||/\.m4a$/i.test(f.name)?'a':'v'}}
+const media=r=>r.t==='a'?`<audio controls preload="none" src="/_blob/${esc(r.id)}"></audio>`:`<video controls playsinline preload="metadata" src="/_blob/${esc(r.id)}"></video>`;
+
+const queue={};
+function push(k){if(!db||!me)return;const r=S.d[k];if(!r)return;
+  const data={w:r.w,r:r.r,a:r.a||['','','',''],rec:r.rec||null,at:Date.now()};
+  queue[k]=(queue[k]||Promise.resolve()).then(()=>db.doc(`results/${me}/days/${k}`).set(data)).then(()=>db.doc('results/'+me).set({at:Date.now()})).catch(()=>{});}
+
+function mine(){
+  const box=$('mine');box.hidden=!(db&&me&&AS&&!isT);if(box.hidden)return;
+  const k=ds(at(off)),r=S.d[k];
+  $('recst').innerHTML=r&&r.rec?`<div class="fb y">Запис надіслано вчителю. Можна записати ще раз — новий замінить попередній.</div>${media(r.rec)}`:'';
+  const n=NOTE[k];$('tn').innerHTML=n&&n.t?`<div class="tnote"><b>Коментар учителя:</b> ${esc(n.t)}</div>`:'';
+}
+
+async function onRec(e){const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('recst').innerHTML='<div class="fb i">Надсилаю запис…</div>';
+  try{const r=rec(at(off));r.rec=await upload(f);save();push(ds(at(off)));mine()}
+  catch(err){$('recst').innerHTML=`<div class="fb n">${esc(err.message||'Не вдалося надіслати запис.')}</div>`}}
+$('recv').addEventListener('change',onRec);$('reca').addEventListener('change',onRec);
+
+$('tfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!upKey)return;const k=upKey,lbl=$('saylbl');lbl.textContent='Завантажую…';
+  try{const r=await upload(f),old=AUD[k];await db.doc('audio/'+k).set(r);if(old&&old.id!==r.id)AS.delete(old.id).catch(()=>{})}
+  catch(err){lbl.textContent='Помилка';$('ptxt').textContent=err.message||'Не вдалося завантажити файл.';}});
+
+async function loadClass(){
+  const L=$('clsl');$('clsh').textContent='Завантажую…';
+  try{
+    const s=await db.collection('results').get(),ids=s.docs.map(d=>d.id).filter(i=>i!==me);
+    const ps=ids.length?await U.profiles(ids).catch(()=>({})):{};
+    const rows=await Promise.all(ids.map(async id=>{const [d,n]=await Promise.all([db.collection(`results/${id}/days`).get(),db.collection(`results/${id}/notes`).get()]);
+      const notes={};n.docs.forEach(x=>notes[x.id]=x.data());return{id,name:(ps[id]&&ps[id].name)||'Учень без імені',days:d.docs.map(x=>({k:x.id,...x.data()})).sort((a,b)=>a.k<b.k?1:-1),notes}}));
+    if(!rows.length){L.innerHTML='<p class="hint">Поки що жоден учень не відповідав. Поділіться сторінкою з учнями, і їхні результати зʼявляться тут.</p>';$('clsh').textContent='';return}
+    L.innerHTML=rows.map(st=>{
+      const all=st.days.flatMap(d=>d.r||[]).filter(v=>v!==null),ok=all.filter(v=>v===true).length,pc=all.length?Math.round(ok/all.length*100):0;
+      const recs=st.days.filter(d=>d.rec).length;
+      const days=st.days.slice(0,14).map(d=>{const w=W.find(x=>x.w===d.w);
+        const li=(d.r||[]).map((v,i)=>{if(v===null)return'';const t=w&&w.t[i],ans=(d.a||[])[i]||'';
+          const right=t?(t.k==='c'?t.o[t.a]:t.k==='g'?t.a:t.k==='o'?t.s:t.pl):'';
+          return v?`<li class="ok">${i+1}. ${KIND[t?t.k:'c']}: правильно${ans?' — «'+esc(ans)+'»':''}</li>`:`<li class="er">${i+1}. ${KIND[t?t.k:'c']}: відповів «${esc(ans)}», правильно «${esc(right)}»</li>`}).join('');
+        const n=st.notes[d.k],nid=`n-${st.id}-${d.k}`;
+        return `<div class="dy"><div><div class="hint">${esc(d.k.split('-').reverse().join('.'))}</div><div class="wd">${esc(d.w||'')}</div><div class="hint">${(d.r||[]).filter(v=>v===true).length} з 4 правильно</div></div>
+        <div><ul>${li||'<li class="hint">Завдання ще не виконано</li>'}</ul>${d.rec?media(d.rec):''}
+        <label class="hint" for="${esc(nid)}">Коментар для учня</label><textarea id="${esc(nid)}">${esc(n&&n.t||'')}</textarea><div class="row" style="margin-top:6px"><button data-note="${esc(st.id+'|'+d.k)}">Зберегти коментар</button></div></div></div>`}).join('');
+      return `<div class="st"><h3>${esc(st.name)}</h3><div class="sum"><span><b>${st.days.length}</b> днів</span><span><b>${ok}</b> правильно</span><span><b>${all.length-ok}</b> помилок</span><span><b>${pc}%</b> точність</span><span><b>${recs}</b> записів</span></div><div class="bar"><i style="width:${pc}%"></i></div>${days}</div>`}).join('');
+    $('clsh').textContent='Оновлено о '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){$('clsh').textContent='Не вдалося завантажити результати.'}
+}
+
+(async()=>{
+  const C=window.claude;if(!C||!C.use)return;
+  [U,db,AS]=await Promise.all(['user','db','assets'].map(n=>C.use(n).catch(()=>null)));
+  if(U){try{me=await U.id()}catch(e){}try{isT=!!(await U.isOwner())}catch(e){}}
+  if(!db)return;
+  db.collection('audio').onSnapshot(s=>{AUD={};s.docs.forEach(d=>AUD[d.id]=d.data());card()},()=>{});
+  if(isT){$('cls').hidden=false;$('tocls').hidden=false;loadClass()}
+  else if(me){
+    try{const s=await db.collection(`results/${me}/days`).get();
+      if(!s.metadata||!s.metadata.fromCache)s.docs.forEach(d=>{const v=d.data(),l=S.d[d.id],n=x=>x?x.r.filter(y=>y!==null).length:0;
+        if(!l||n(v)>=n(l))S.d[d.id]={w:v.w,r:v.r.slice(),a:(v.a||[]).slice(),rec:v.rec||null}});
+      save();
+      Object.keys(S.d).forEach(k=>{if(!s.docs.some(d=>d.id===k)&&S.d[k].r.some(v=>v!==null))push(k)});
+    }catch(e){}
+    db.collection(`results/${me}/notes`).onSnapshot(s=>{NOTE={};s.docs.forEach(d=>NOTE[d.id]=d.data());mine()},()=>{});
+  }
+  go();
+})();
+
+function go(){if(off<minOff())off=minOff();card();tasks();prog();window.claude?.hot?.snapshot?.(()=>({off}))}
+
+function start(data){if(data&&typeof data.off==='number'&&data.off<=0)off=data.off;go()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+/* new day at midnight */
+let today=ds(at(0));
+setInterval(()=>{const t=ds(at(0));if(t!==today){today=t;if(off===0)go();else{off--;go()}}},60000);
+}
+</script>
+</body>
+</html>
