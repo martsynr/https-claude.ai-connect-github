@@ -123,6 +123,18 @@ label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .dy textarea{min-height:60px}
 .dy audio,.dy video{display:block;margin:8px 0}.dy label{display:block;margin-top:6px}
 .bar{height:10px;border-radius:5px;background:var(--badbg);overflow:hidden;max-width:420px}.bar i{display:block;height:100%;background:var(--ok)}
+.lesson .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.lesson .grid2,.sents{grid-template-columns:minmax(0,1fr)!important}}
+.lesson .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.lesson .card h4{font:400 30px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 8px;color:var(--red)}
+.lesson .card h4 span{font:500 16px Inter,sans-serif;color:var(--mute)}
+.lesson .card p,.lesson p{margin:0 0 10px;max-width:70ch}.lesson ul,.lesson ol{margin:0 0 8px;padding-left:20px}.lesson li{margin-bottom:6px}
+.lesson .big{font:400 24px/1.2 "DM Serif Display",Georgia,serif}
+.lesson h2{margin-top:34px}.lesson h2:first-child{margin-top:0}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.steps b{background:var(--redbg);color:#fff;padding:6px 14px;border-radius:99px;font-weight:600}.steps i{color:var(--mute);font-style:normal;font-size:20px}
+.lesson .sents{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+#lesson{background:var(--soft)}
+.tips{background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;margin-top:24px}.tips h3{color:#fff}.tips ul{margin:0;padding-left:20px}.tips b{color:#fff}
 #done{display:none;margin-top:18px;background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;font-size:18px}
 #done.on{display:block}
 
@@ -189,6 +201,10 @@ footer{color:var(--mute);font-size:14px}
   </div>
 </section>
 
+<section id="lesson" class="band lesson" hidden>
+  <div class="wrap" id="lessonw"></div>
+</section>
+
 <section class="band">
   <div class="wrap">
     <h2>Завдання дня</h2>
@@ -228,6 +244,38 @@ footer{color:var(--mute);font-size:14px}
 <script>
 {
 const W=[
+{w:'ufać',ipa:'[у́фаць]',pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
+note:'Ufać — довіряти: йдеться про надійність, тобто чи можна на людину або річ покластися. Після ufać стоїть давальний відмінок (komu? czemu?): ufam ci, ufam lekarzowi.',
+ff:'<strong>Не плутайте з wierzyć!</strong> Wierzę ci — «я вірю тому, що ти кажеш». Ufam ci — «я можу на тебе покластися».',
+forms:'<b>ufam · ufasz · ufa · ufamy · ufacie · ufają</b> · доконаний вид <b>zaufać</b> (zaufałem, zaufam) · іменник <b>zaufanie</b>',
+ex:[['Ufam ci.','Я тобі довіряю.'],['Nie ufam tej wyszukiwarce.','Я не довіряю цьому пошуковику.'],['Ufam swojemu lekarzowi.','Я довіряю своєму лікареві.']],
+col:['ufać komuś','zaufać komuś','mieć zaufanie','można mu ufać','ufać sobie'],
+more:[{h:'ufać чи wierzyć',html:`<div class="grid2">
+<div class="card"><h4>ufać <span>komuś / czemuś</span></h4><p>Довіряти. Йдеться про надійність: чи можна на людину або річ покластися.</p>
+<ul><li>Керування: <b>ufać + Д. в.</b> (komu? czemu?)</li><li>Доконаний вид: <b>zaufać</b> — Zaufałem mu (я йому довірився).</li><li>Іменник: <b>zaufanie</b>.</li></ul></div>
+<div class="card"><h4>wierzyć</h4><p>Вірити. Три різні значення:</p>
+<ol><li><b>wierzyć komuś</b> — вірити людині, вважати, що вона каже правду. <i>Wierzę ci.</i> — Я тобі вірю.</li>
+<li><b>wierzyć w kogoś / coś</b> — вірити в існування, у сили, в успіх. <i>Wierzę w Boga. Wierzę w ciebie. Wierzę w siebie.</i></li>
+<li><b>wierzyć, że…</b> — вважати, що… <i>Wierzę, że się uda.</i> — Вірю, що вдасться.</li></ol>
+<ul><li>Доконаний вид: <b>uwierzyć</b> — Nie mogę w to uwierzyć (не можу в це повірити).</li><li>Іменник: <b>wiara</b>.</li></ul></div></div>
+<h3 style="margin-top:22px">Різниця на прикладі</h3>
+<div class="grid2"><div class="card"><p class="big">Wierzę mu, ale mu nie ufam.</p><p>Я вірю тому, що він каже, але не довіряю йому як людині. Він щиро розповідає про свої наміри, але я знаю, що він ненадійний.</p></div>
+<div class="card"><p class="big">Ufam mu, ale nie wierzę w ten plan.</p><p>Я йому довіряю, але не вірю в цей план.</p></div></div>
+<div class="ff" style="margin-top:16px"><strong>Зверніть увагу:</strong> wierzyć вживається з <b>w + Зн. в.</b> (w coś) або з <b>Д. в.</b> (komuś), а ufać майже завжди з Д. в. (komuś). «Довіряти собі» — <b>ufać sobie</b> (довіра власному судженню), «вірити в себе» — <b>wierzyć w siebie</b> (віра у власні сили).</div>`},
+{h:'Звідки слово',html:`<p>Ufać походить із праслов’янського <b>*upъvati</b>: префікс *u- і корінь *pъvati (його етимологію точно не встановлено).</p>
+<div class="steps"><b>*upъvati</b><i>→</i><b>upwać</b><i>→</i><b>ufwać</b><i>→</i><b>ufać</b></div>
+<p>Група <b>pw</b> оглушилася в <b>fw</b>, а потім <b>w</b> зникло. Звук f тут не питомо слов’янський — він виник саме внаслідок цієї зміни, тому слово так незвично виглядає.</p>
+<h3>Родичі в інших слов’янських мовах</h3>
+<div class="chips"><span>укр. уповати, уповання</span><span>рос. уповать</span><span>чес. doufat</span><span>слов. dúfať</span><span>церк.-слов. оупъвати</span></div>
+<h3 style="margin-top:16px">Як змінилося значення</h3>
+<p>Початкове значення — «покладати надію». В українській, російській, чеській і словацькій збереглося «сподіватися», а в польській воно зсунулося до «довіряти». Тому чеське doufat означає «сподіватися», а польське ufać — «довіряти».</p>`}],
+sent:[['Ufam ci.','Я тобі довіряю.'],['Nie ufam mu.','Я йому не довіряю.'],['Ufamy naszej nauczycielce.','Ми довіряємо нашій вчительці.'],['Czy możesz mi zaufać?','Чи можеш ти мені довіритися?'],['Ufaj sobie!','Довіряй собі!'],['Nie ufam tej stronie internetowej.','Я не довіряю цьому сайту.'],['Jest miły, ale mu nie ufam.','Він милий, але я йому не довіряю.'],['Ufam swojemu lekarzowi.','Я довіряю своєму лікареві.'],['Dzieci ufają rodzicom.','Діти довіряють батькам.'],['Nie ufaj nieznajomym w internecie.','Не довіряй незнайомцям в інтернеті.'],['Zaufałem jej od razu.','Я одразу їй довірився (говорить чоловік).'],['Trudno ufać ludziom po zdradzie.','Важко довіряти людям після зради.'],['Ufamy tej firmie od lat.','Ми довіряємо цій фірмі вже багато років.'],['Ona mi nie ufa.','Вона мені не довіряє.'],['Można mu ufać.','Йому можна довіряти.']],
+tips:`<ul><li>Для повсякденного вжитку досить трьох конструкцій: <b>Ufam + Д. в.</b>, <b>Nie ufam + Д. в.</b>, <b>Można ufać + Д. в.</b></li><li>Не плутай з wierzyć: <b>Wierzę ci</b> — «я вірю тому, що ти кажеш», а <b>Ufam ci</b> — «я можу на тебе покластися».</li></ul>`,
+t:[{k:'c',q:'Як сказати «Я тобі вірю» (вважаю, що ти кажеш правду)?',o:['Ufam ci','Wierzę ci','Wierzę w ciebie','Zaufam ci'],a:1,e:'Ufam ci — довіряю, можу покластися; Wierzę w ciebie — вірю в тебе, у твої сили.'},
+{k:'g',s:'Ufam mojej ___.',a:'siostrze',h:'Сестра — siostra. Після ufać — давальний відмінок.'},
+{k:'o',s:'Nie ufaj nieznajomym w internecie',alt:['W internecie nie ufaj nieznajomym']},
+{k:'t',uk:'Я вірю тобі, але не довіряю йому.',pl:'Wierzę ci, ale mu nie ufam.'}]},
+
 {w:'uroda',ipa:'[уро́да]',pos:'іменник, ж. р.',tr:'краса, врода',
 note:'Uroda — це краса, привабливість зовнішності людини чи місця. Слово споріднене з українським «врода».',
 ff:'<strong>Хибний друг!</strong> Uroda зовсім не «урод». Потворна людина польською — brzydal, а «потворний» — brzydki.',
@@ -612,6 +660,8 @@ function card(){
   document.querySelector('[data-up="w"]').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
   mine();
   $('col').innerHTML=x.col.map(c=>`<span>${esc(c)}</span>`).join('');
+  $('lesson').hidden=!(x.more||x.sent);
+  $('lessonw').innerHTML=(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&AS?`<button class="tup" data-up="s${i}">${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:'');
   prog();
 }
 
@@ -670,6 +720,7 @@ document.addEventListener('click',e=>{
   const d=b.dataset,x=W[idx(at(off))];
   if(b.id==='say')return play(key(x.w),x.w);
   if(d.say!==undefined)return play(key(x.w)+'-e'+d.say,x.ex[+d.say][0]);
+  if(d.ss!==undefined)return play(key(x.w)+'-s'+d.ss,x.sent[+d.ss][0]);
   if(d.up){upKey=key(x.w)+(d.up==='w'?'':'-'+d.up);return $('tfile').click()}
   if(b.id==='tocls')return $('cls').scrollIntoView({behavior:'smooth'});
   if(b.id==='clsre')return loadClass();

@@ -139,6 +139,18 @@ label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .tup.on{background:var(--red);color:#fff;border-style:solid}
 #warn{background:#fff3cd;color:#664d03;padding:10px 16px;text-align:center;font-size:15px}
 #warn[hidden]{display:none}
+.lesson .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.lesson .grid2,.sents{grid-template-columns:minmax(0,1fr)!important}}
+.lesson .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.lesson .card h4{font:400 30px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 8px;color:var(--red)}
+.lesson .card h4 span{font:500 16px Inter,sans-serif;color:var(--mute)}
+.lesson .card p,.lesson p{margin:0 0 10px;max-width:70ch}.lesson ul,.lesson ol{margin:0 0 8px;padding-left:20px}.lesson li{margin-bottom:6px}
+.lesson .big{font:400 24px/1.2 "DM Serif Display",Georgia,serif}
+.lesson h2{margin-top:34px}.lesson h2:first-child{margin-top:0}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.steps b{background:var(--redbg);color:#fff;padding:6px 14px;border-radius:99px;font-weight:600}.steps i{color:var(--mute);font-style:normal;font-size:20px}
+.lesson .sents{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+#lesson{background:var(--soft)}
+.tips{background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;margin-top:24px}.tips h3{color:#fff}.tips ul{margin:0;padding-left:20px}.tips b{color:#fff}
 #done{display:none;margin-top:18px;background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;font-size:18px}
 #done.on{display:block}
 
@@ -231,6 +243,10 @@ footer{color:var(--mute);font-size:14px}
       <div class="chips" id="col"></div>
     </div>
   </div>
+</section>
+
+<section id="lesson" class="band lesson" hidden>
+  <div class="wrap" id="lessonw"></div>
 </section>
 
 <section class="band">
@@ -328,6 +344,8 @@ function card(){
   const tb=document.querySelector('[data-up="w"]');tb.hidden=!(isT&&sb);if(!tb.classList.contains('on'))tb.querySelector('span').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
   mine();
   $('col').innerHTML=x.col.map(c=>`<span>${esc(c)}</span>`).join('');
+  $('lesson').hidden=!(x.more||x.sent);
+  $('lessonw').innerHTML=(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="s${i}"><i></i><span>${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:'');
   prog();
 }
 
@@ -386,6 +404,7 @@ document.addEventListener('click',e=>{
   const d=b.dataset,x=W[idx(at(off))];
   if(b.id==='say')return play(key(x.w),x.w);
   if(d.say!==undefined)return play(key(x.w)+'-e'+d.say,x.ex[+d.say][0]);
+  if(d.ss!==undefined)return play(key(x.w)+'-s'+d.ss,x.sent[+d.ss][0]);
   if(d.up)return teacherRec(b,key(x.w)+(d.up==='w'?'':'-'+d.up));
   if(b.id==='tocls')return $('cls').scrollIntoView({behavior:'smooth'});
   if(b.id==='clsre')return loadClass();

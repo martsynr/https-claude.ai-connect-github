@@ -2,6 +2,38 @@
    note — пояснення, ff — пастка (HTML), forms — форми (HTML), ex — приклади [польською, українською], col — сполучення,
    t — 4 завдання: c вибір, g пропуск, o порядок слів, t переклад. */
 window.WORDS=[
+{w:'ufać',ipa:'[у́фаць]',pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
+note:'Ufać — довіряти: йдеться про надійність, тобто чи можна на людину або річ покластися. Після ufać стоїть давальний відмінок (komu? czemu?): ufam ci, ufam lekarzowi.',
+ff:'<strong>Не плутайте з wierzyć!</strong> Wierzę ci — «я вірю тому, що ти кажеш». Ufam ci — «я можу на тебе покластися».',
+forms:'<b>ufam · ufasz · ufa · ufamy · ufacie · ufają</b> · доконаний вид <b>zaufać</b> (zaufałem, zaufam) · іменник <b>zaufanie</b>',
+ex:[['Ufam ci.','Я тобі довіряю.'],['Nie ufam tej wyszukiwarce.','Я не довіряю цьому пошуковику.'],['Ufam swojemu lekarzowi.','Я довіряю своєму лікареві.']],
+col:['ufać komuś','zaufać komuś','mieć zaufanie','można mu ufać','ufać sobie'],
+more:[{h:'ufać чи wierzyć',html:`<div class="grid2">
+<div class="card"><h4>ufać <span>komuś / czemuś</span></h4><p>Довіряти. Йдеться про надійність: чи можна на людину або річ покластися.</p>
+<ul><li>Керування: <b>ufać + Д. в.</b> (komu? czemu?)</li><li>Доконаний вид: <b>zaufać</b> — Zaufałem mu (я йому довірився).</li><li>Іменник: <b>zaufanie</b>.</li></ul></div>
+<div class="card"><h4>wierzyć</h4><p>Вірити. Три різні значення:</p>
+<ol><li><b>wierzyć komuś</b> — вірити людині, вважати, що вона каже правду. <i>Wierzę ci.</i> — Я тобі вірю.</li>
+<li><b>wierzyć w kogoś / coś</b> — вірити в існування, у сили, в успіх. <i>Wierzę w Boga. Wierzę w ciebie. Wierzę w siebie.</i></li>
+<li><b>wierzyć, że…</b> — вважати, що… <i>Wierzę, że się uda.</i> — Вірю, що вдасться.</li></ol>
+<ul><li>Доконаний вид: <b>uwierzyć</b> — Nie mogę w to uwierzyć (не можу в це повірити).</li><li>Іменник: <b>wiara</b>.</li></ul></div></div>
+<h3 style="margin-top:22px">Різниця на прикладі</h3>
+<div class="grid2"><div class="card"><p class="big">Wierzę mu, ale mu nie ufam.</p><p>Я вірю тому, що він каже, але не довіряю йому як людині. Він щиро розповідає про свої наміри, але я знаю, що він ненадійний.</p></div>
+<div class="card"><p class="big">Ufam mu, ale nie wierzę w ten plan.</p><p>Я йому довіряю, але не вірю в цей план.</p></div></div>
+<div class="ff" style="margin-top:16px"><strong>Зверніть увагу:</strong> wierzyć вживається з <b>w + Зн. в.</b> (w coś) або з <b>Д. в.</b> (komuś), а ufać майже завжди з Д. в. (komuś). «Довіряти собі» — <b>ufać sobie</b> (довіра власному судженню), «вірити в себе» — <b>wierzyć w siebie</b> (віра у власні сили).</div>`},
+{h:'Звідки слово',html:`<p>Ufać походить із праслов’янського <b>*upъvati</b>: префікс *u- і корінь *pъvati (його етимологію точно не встановлено).</p>
+<div class="steps"><b>*upъvati</b><i>→</i><b>upwać</b><i>→</i><b>ufwać</b><i>→</i><b>ufać</b></div>
+<p>Група <b>pw</b> оглушилася в <b>fw</b>, а потім <b>w</b> зникло. Звук f тут не питомо слов’янський — він виник саме внаслідок цієї зміни, тому слово так незвично виглядає.</p>
+<h3>Родичі в інших слов’янських мовах</h3>
+<div class="chips"><span>укр. уповати, уповання</span><span>рос. уповать</span><span>чес. doufat</span><span>слов. dúfať</span><span>церк.-слов. оупъвати</span></div>
+<h3 style="margin-top:16px">Як змінилося значення</h3>
+<p>Початкове значення — «покладати надію». В українській, російській, чеській і словацькій збереглося «сподіватися», а в польській воно зсунулося до «довіряти». Тому чеське doufat означає «сподіватися», а польське ufać — «довіряти».</p>`}],
+sent:[['Ufam ci.','Я тобі довіряю.'],['Nie ufam mu.','Я йому не довіряю.'],['Ufamy naszej nauczycielce.','Ми довіряємо нашій вчительці.'],['Czy możesz mi zaufać?','Чи можеш ти мені довіритися?'],['Ufaj sobie!','Довіряй собі!'],['Nie ufam tej stronie internetowej.','Я не довіряю цьому сайту.'],['Jest miły, ale mu nie ufam.','Він милий, але я йому не довіряю.'],['Ufam swojemu lekarzowi.','Я довіряю своєму лікареві.'],['Dzieci ufają rodzicom.','Діти довіряють батькам.'],['Nie ufaj nieznajomym w internecie.','Не довіряй незнайомцям в інтернеті.'],['Zaufałem jej od razu.','Я одразу їй довірився (говорить чоловік).'],['Trudno ufać ludziom po zdradzie.','Важко довіряти людям після зради.'],['Ufamy tej firmie od lat.','Ми довіряємо цій фірмі вже багато років.'],['Ona mi nie ufa.','Вона мені не довіряє.'],['Można mu ufać.','Йому можна довіряти.']],
+tips:`<ul><li>Для повсякденного вжитку досить трьох конструкцій: <b>Ufam + Д. в.</b>, <b>Nie ufam + Д. в.</b>, <b>Można ufać + Д. в.</b></li><li>Не плутай з wierzyć: <b>Wierzę ci</b> — «я вірю тому, що ти кажеш», а <b>Ufam ci</b> — «я можу на тебе покластися».</li></ul>`,
+t:[{k:'c',q:'Як сказати «Я тобі вірю» (вважаю, що ти кажеш правду)?',o:['Ufam ci','Wierzę ci','Wierzę w ciebie','Zaufam ci'],a:1,e:'Ufam ci — довіряю, можу покластися; Wierzę w ciebie — вірю в тебе, у твої сили.'},
+{k:'g',s:'Ufam mojej ___.',a:'siostrze',h:'Сестра — siostra. Після ufać — давальний відмінок.'},
+{k:'o',s:'Nie ufaj nieznajomym w internecie',alt:['W internecie nie ufaj nieznajomym']},
+{k:'t',uk:'Я вірю тобі, але не довіряю йому.',pl:'Wierzę ci, ale mu nie ufam.'}]},
+
 {w:'uroda',ipa:'[уро́да]',pos:'іменник, ж. р.',tr:'краса, врода',
 note:'Uroda — це краса, привабливість зовнішності людини чи місця. Слово споріднене з українським «врода».',
 ff:'<strong>Хибний друг!</strong> Uroda зовсім не «урод». Потворна людина польською — brzydal, а «потворний» — brzydki.',
