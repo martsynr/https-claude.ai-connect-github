@@ -81,4 +81,4 @@ PWA «Maister — вирощування кукурудзи» від НВФГ «
 ## Сповіщення менеджеру (18.12)
 - У застосунку (поки відкритий): `mgrNew` порівнює знімки orders/reviews → `mgrAlert`: звук (WebAudio `chime`), вібрація, тост; якщо вкладка прихована — системне сповіщення через SW (тег `orders-<id>`).
 - Окремий токен менеджера `users/{uid}.mgrPush` (`mgrPushOn`), банер «Сповіщення про нові заявки → Увімкнути» в «Заявках». SW не кладе `data.kind=mgr` у «Сповіщення».
-- Коли застосунок закрито — хмарна функція `functions/notify-manager` (Cloud Run functions, тригери Firestore created на orders/{id} і reviews/{id}). **Розгортає користувач через консоль** — див. README там.
+- Коли застосунок закрито — хмарна функція `functions/notify-manager` (Cloud Run functions, тригери Firestore created на orders/{id} і reviews/{id}). **Розгорнуто 18.12.2026** у europe-central2 через Cloud Shell (`notify-manager` + `notify-manager-reviews`), перевірено — працює. Команди — в README там.
