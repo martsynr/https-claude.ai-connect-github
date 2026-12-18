@@ -448,6 +448,7 @@ body[data-t=home] #ttl{font-size:32px;line-height:1.05}body[data-t=home] #sub{fo
 .phb{background:var(--card);color:var(--ink);border:1.5px solid var(--deep)}
 .ibt{display:inline-flex;align-items:center;justify-content:center;gap:8px}.ibt svg{width:20px;height:20px;flex:none}.btn.sm.ibt svg{width:17px;height:17px}.phb.ibt svg{width:22px;height:22px;color:var(--leaf)}
 .phv{display:grid;gap:8px;max-height:65vh;overflow:auto}.phv img{width:100%;border-radius:10px;display:block}
+.rvp{font-size:13px;margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#f2f4f1;color:#555}.rvp.ok{background:#e6f2e6;color:#1f5f2a}.rvp.no{background:#fff4dc;color:#7a5200}
 </style>
 </head>
 <body>
@@ -2301,7 +2302,7 @@ async function purEdit(id){
       const b=t.closest("[data-psave]");b.disabled=true;b.textContent="Зберігаю…";
       try{const B=FB.db.batch();B.set(FB.db.doc("purchases/"+o.uid),{items,upd:sts(),by:(USER.displayName||USER.email||"").slice(0,80)});
         if(o.status!=="done")B.update(FB.db.doc("orders/"+id),{status:"done",mgr:USER.displayName||USER.email||"",updated:sts()});
-        await B.commit();dlg.close();toast(`Збережено ${items.length} ${plural(items.length,"позицію","позиції","позицій")} — клієнт побачить їх у профілі`)}
+        await B.commit();delete REVPUR[o.uid];dlg.close();toast(`Збережено ${items.length} ${plural(items.length,"позицію","позиції","позицій")} — клієнт побачить їх у профілі`)}
       catch(x){b.disabled=false;b.textContent="Зберегти";toast("Не вдалося: "+(x.code||x.message))}}};
 }
 function loyHome(){
@@ -2336,7 +2337,7 @@ function revGo(hid){ui.revNext={h:hid||"",r:0,text:"",sent:false,err:""};locatio
 function review(){
   const o=ui.rev||(ui.rev={h:"",r:0,text:"",sent:false,err:""});
   if(o.sent){app.innerHTML=`<div class="card okc"><div class="okb" aria-hidden="true">✓</div><h2>Дякуємо за відгук!</h2>
-    <p>Після перевірки менеджером відгук з'явиться в картці гібрида, а вам буде нараховано <b>${fmtPts(PTS.review)} балів</b>.</p>
+    <p>Менеджер перевірить, що ви купували і сіяли цей гібрид. Після цього відгук з'явиться в картці гібрида, а вам буде нараховано <b>${fmtPts(PTS.review)} балів</b>.</p>
     <div class="acts">${o.h?`<button class="btn" data-h2="${esc(o.h)}">До гібрида</button>`:""}<a class="btn alt" href="#profile">Мої бали</a></div></div>`;return}
   if(!FB){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card"><b>Відгуки</b><p class="sub">Залишити відгук можна в застосунку на сайті maister.mais-seeds.com після входу.</p></div>`;return}
   if(!USER){app.innerHTML=`<button class="back" onclick="history.back()">← Назад</button><div class="card loy"><div class="loyh"><span class="hs">${GIFT}</span><b>Увійдіть, щоб залишити відгук</b></div>
@@ -2348,7 +2349,7 @@ function review(){
     <div class="lbl">Оцінка</div><div class="stars" role="radiogroup" aria-label="Оцінка">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="${o.r===i}" aria-label="${i} з 5" data-star="${i}" class="${i<=o.r?"on":""}">★</button>`).join("")}</div>
     <label>Область<select name="obl"><option value="">—</option>${OBL.map(x=>`<option ${x[0]===obl?"selected":""}>${x[0]}</option>`).join("")}</select></label>
     <label>Ваш досвід<textarea name="text" rows="6" maxlength="1000" placeholder="Площа і попередник, густота, як перезимували сходи і пережили посуху, урожайність і вологість на збиранні…">${esc(o.text)}</textarea></label>
-    <p class="hint">Від 20 символів. Відгук буде опубліковано з вашим ім'ям (${esc(revName())}) та областю — без телефону й пошти.</p>
+    <p class="hint">Відгуки публікуємо лише від тих, хто сіяв гібрид: менеджер звірить відгук з історією ваших покупок. Від 20 символів. Відгук буде опубліковано з вашим ім'ям (${esc(revName())}) та областю — без телефону й пошти.</p>
   </div>
   ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:""}
   <button class="btn big" type="submit" id="revbtn">Надіслати відгук · +${fmtPts(PTS.review)} балів</button></form>`;
@@ -2404,18 +2405,36 @@ async function ordSpend(id){
 }
 async function revSet(id,ok){
   const r=(REVS||[]).find(x=>x.id===id);if(!r)return;
+  if(ok){const v=revPur(r);if(!(v&&v.ev.length)&&!confirm(`Покупку ${r.hybrid} цим клієнтом не підтверджено.\nОпублікувати відгук і нарахувати бали все одно?`))return}
   const upd=T=>T.update(FB.db.doc("reviews/"+id),{status:ok?"ok":"rej",mgr:USER.displayName||USER.email||"",upd:sts()});
   try{if(ok){const bal=await loyAdd(r.uid,"rev_"+id,{pts:PTS.review,type:"review",note:r.hybrid,review:id},upd);toast(`Відгук опубліковано · +${fmtPts(PTS.review)} балів (баланс ${fmtPts(bal)})`);delete REVC[r.hybrid]}
     else{await FB.db.runTransaction(async T=>upd(T));toast("Відгук відхилено")}}
   catch(e){toast("Не вдалося: "+(e.code||e.message))}
 }
+// Перевірка відгуку: чи купував автор цей гібрид (облік purchases/{uid} + заявки з мішками)
+const REVPUR={};
+const hEq=(a,b)=>short(String(a||"")).toLowerCase()===short(String(b||"")).toLowerCase();
+function revPur(r){
+  const p=REVPUR[r.uid];
+  if(p===undefined){REVPUR[r.uid]=null;FB.db.doc("purchases/"+r.uid).get().then(d=>{REVPUR[r.uid]=d.exists&&d.data().items||[]},()=>{REVPUR[r.uid]=false}).then(()=>{if(tab()==="orders")orders()});return null}
+  if(p===null)return null;
+  const ev=(p||[]).filter(x=>hEq(x.h,r.hybrid)).map(x=>({y:x.y,q:x.q}));
+  for(const o of ORDERS||[])if(o.uid===r.uid&&hEq(o.hybrid,r.hybrid)&&o.bags>0){const d=odate(o);ev.push({y:d?d.getFullYear():"",q:o.bags,app:1})}
+  const ph=((ORDERS||[]).find(o=>o.uid===r.uid&&o.phone)||{}).phone||"";
+  return {ev:ev.sort((a,b)=>(b.y||0)-(a.y||0)),ph,err:p===false};
+}
+function revPurHtml(r){
+  const v=revPur(r);if(!v)return `<p class="rvp">Перевіряю покупки автора…</p>`;
+  if(v.ev.length)return `<p class="rvp ok">✓ Купував ${esc(r.hybrid)}: ${v.ev.map(x=>`${x.y?x.y+" — ":""}${x.q} п. о.${x.app?" (заявка)":""}`).join(", ")}</p>`;
+  return `<p class="rvp no">${v.err?"Не вдалося прочитати покупки (правила purchases).":"Покупок цього гібрида в обліку не знайдено."} Уточніть у клієнта${v.ph?`: <a href="tel:${esc(v.ph)}">${esc(fmtPhone(v.ph))}</a>`:" або попросіть синхронізувати покупки в профілі"}.</p>`;
+}
 function revsMgr(){
   if(!REVS)return `<p class="note">Завантажую відгуки…</p>`;
   return `<div class="list">${REVS.map(r=>{const d=odate(r);return `<div class="card ord st-new"><div class="fl"><b>${esc(r.hybrid)}</b><span class="st">${stars(r.rating)}</span></div>
     <p class="sub" style="margin:2px 0 0">${esc([r.name,r.obl&&r.obl+" обл.",d&&d.toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})].filter(Boolean).join(" · "))}</p>
-    <p class="ocm">${esc(r.text)}</p>
+    <p class="ocm">${esc(r.text)}</p>${revPurHtml(r)}
     <div class="acts" style="margin:8px 0 0"><button class="btn sm" data-rok="${r.id}">Схвалити · +${fmtPts(PTS.review)}</button><button class="btn alt sm" data-rno="${r.id}">Відхилити</button></div></div>`}).join("")||`<p class="note">Нових відгуків немає.</p>`}</div>
-  <p class="note">Схвалений відгук з'являється в картці гібрида, а автору нараховується ${fmtPts(PTS.review)} балів. Ім'я показується без прізвища.</p>`;
+  <p class="note">Схвалюйте відгук лише тоді, коли клієнт справді сіяв гібрид: це видно з історії покупок (зелений рядок) або підтверджено дзвінком. Схвалений відгук з'являється в картці гібрида, а автору нараховується ${fmtPts(PTS.review)} балів. Ім'я показується без прізвища.</p>`;
 }
 
 // ---------- Заявки для менеджера ----------
