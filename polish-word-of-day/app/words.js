@@ -2,7 +2,7 @@
    note — пояснення, ff — пастка (HTML), forms — форми (HTML), ex — приклади [польською, українською], col — сполучення,
    t — 4 завдання: c вибір, g пропуск, o порядок слів, t переклад. */
 window.WORDS=[
-{w:'ufać',ipa:'',img:'img/ufac.webp',imgAlt:'Дитина стрибає з помосту в руки тата',imgCap:['Dziecko ufa tacie.','Дитина довіряє татові.'],pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
+{w:'ufać',gov:'komu? czemu?',ipa:'',img:'img/ufac.webp',imgAlt:'Дитина стрибає з помосту в руки тата',imgCap:['Dziecko ufa tacie.','Дитина довіряє татові.'],pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
 note:'Ufać — довіряти: йдеться про надійність, тобто чи можна на людину або річ покластися. Після ufać стоїть давальний відмінок (komu? czemu?): ufam ci, ufam lekarzowi.',
 ff:'<strong>Не плутайте з wierzyć!</strong> Wierzę ci — «я вірю тому, що ти кажеш». Ufam ci — «я можу на тебе покластися».',
 forms:'<b>ufam · ufasz · ufa · ufamy · ufacie · ufają</b> · доконаний вид <b>zaufać</b> (zaufałem, zaufam) · іменник <b>zaufanie</b>',

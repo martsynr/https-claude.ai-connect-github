@@ -51,7 +51,7 @@ button:disabled{cursor:default}
 .date div{font-weight:600;line-height:1.3}
 .date small{display:block;color:var(--mute);font-weight:500;font-size:14px}
 .word{padding:10px 24px 26px;border-bottom:2px dashed var(--line)}
-.word h1{font:400 clamp(54px,9vw,96px)/1 "DM Serif Display",Georgia,serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.word h1{font:400 clamp(54px,9vw,96px)/1 "DM Serif Display",Georgia,serif;letter-spacing:-.01em;overflow-wrap:break-word;max-width:100%}.word h1.long{font-size:clamp(40px,6.4vw,66px)}
 .tr{font-size:clamp(20px,2.4vw,26px);font-weight:600;margin-top:10px}
 .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;color:var(--mute)}
 .ipa{font-size:18px;color:var(--ink)}
@@ -65,6 +65,7 @@ button:disabled{cursor:default}
 .pic{margin:20px 0 0;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.35)}.pic img{display:block;width:100%;height:auto;aspect-ratio:3/4}
 .pic figcaption{padding:12px 18px 14px}.pic b{font:400 22px/1.2 "DM Serif Display",Georgia,serif;display:block}.pic span{color:var(--mute)}
 @media(max-width:860px){.pic{max-width:420px;margin-inline:auto}}
+.wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.gov{color:var(--mute);font-size:clamp(17px,2vw,21px)}
 .info p{margin:0 0 14px;max-width:68ch}
 @media(min-width:861px){.info{padding-top:76px}}
 .ff{background:var(--paper);border-left:4px solid var(--red);border-radius:0 12px 12px 0;padding:14px 18px;margin:0 0 18px}
@@ -172,7 +173,7 @@ label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .cw{min-height:36px;padding:0 6px;border:0;background:none;font-weight:600;font-size:17px;border-radius:6px;text-align:left;justify-self:start}
 .cw:hover{background:var(--soft)}
 .cw{display:inline-flex;align-items:center;gap:3px}
-.gi{width:20px;height:20px;flex:none;fill:currentColor}.gm{color:light-dark(#2463a8,#86b7f0)}.gf{color:var(--red)}.gn{color:var(--ok)}
+.gi{width:20px;height:20px;flex:none;fill:currentColor}.pfi{fill:none;stroke:var(--ok);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:2px}.gm{color:light-dark(#2463a8,#86b7f0)}.gf{color:var(--red)}.gn{color:var(--ok)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:-4px 0 12px}.leg span{display:inline-flex;align-items:center;gap:3px}.leg .gi{width:16px;height:16px}
 .cjn{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .tnav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px}
@@ -249,7 +250,7 @@ footer{color:var(--mute);font-size:14px}
       <div class="rings"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="date"><big id="dnum"></big><div id="dtxt"></div></div>
       <div class="word">
-        <h1 id="w"></h1>
+        <div class="wh"><h1 id="w"></h1><span class="gov" id="gov"></span></div>
         <div class="tr" id="tr"></div>
         <div class="meta">
           <span class="ipa" id="ipa"></span>
@@ -332,6 +333,9 @@ const CST=['Теперішній час','Минулий час','Майбутн
 const GI={m:'<svg class="gi gm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="2.6"/><path d="M8 9a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6h-1.2v7.2h-2.3V15.6h-1v6.6H9.2V15H8z"/></svg>',
  f:'<svg class="gi gf" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="2.6"/><path d="M10.2 7h3.6a1.6 1.6 0 0 1 1.5 1l3.2 8.4h-3.6V22h-1.9v-5.6h-2V22H9.1v-5.6H5.5L8.7 8a1.6 1.6 0 0 1 1.5-1z"/></svg>',
  n:'<svg class="gi gn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="2.7"/><path d="M9.8 12.6h4.4a1.6 1.6 0 0 1 1.6 1.6v3.4h-1v4.4h-1.9v-3.8h-1.8v3.8H9.2v-4.4h-1v-3.4a1.6 1.6 0 0 1 1.6-1.6z"/></svg>'};
+const PF='<svg class="gi pfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg>';
+/* галочка перед «доконаний» / «док.» (але не «недоконаний»), лише в тексті, не в тегах */
+const pfi=h=>String(h).replace(/<[^>]*>|(?<![а-яіїєґА-ЯІЇЄҐ])(?:[Дд]оконан|док\.)/g,m=>m[0]==='<'?m:PF+m);
 const GT={m:'чоловічий рід',f:'жіночий рід',n:'середній рід',mf:'група, де є чоловік',ff:'лише жінки, діти чи предмети'};
 const gico=g=>g==='mf'?GI.m+GI.f:g==='ff'?GI.f:GI[g]||'';
 const cw=(f,g)=>`<button class="cw" data-sayt="${esc(f)}"${g&&GT[g]?` title="${GT[g]}"`:''}>${g?gico(g):''}${esc(f)}</button>`;
@@ -402,16 +406,16 @@ function card(){
   const d=at(off),x=W[idx(d)];
   $('dnum').textContent=d.getDate();
   $('dtxt').innerHTML=`${PLD[d.getDay()]}, ${d.getDate()} ${PLM[d.getMonth()]}<small>${UKD[d.getDay()]}, ${d.getDate()} ${UKM[d.getMonth()]} ${d.getFullYear()}</small>`;
-  $('w').textContent=x.w;$('tr').textContent=x.tr;$('pic').hidden=!x.img;if(x.img){$('picimg').src=x.img;$('picimg').alt=x.imgAlt||'';$('picpl').textContent=x.imgCap?x.imgCap[0]:'';$('picuk').textContent=x.imgCap?x.imgCap[1]:''}
-  $('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').textContent=x.pos;
-  $('note').textContent=x.note;$('ff').innerHTML=x.ff;$('forms').innerHTML=x.forms;
+  $('w').textContent=x.w;$('w').classList.toggle('long',x.w.length>8);$('gov').textContent=x.gov||'';$('tr').textContent=x.tr;$('pic').hidden=!x.img;if(x.img){$('picimg').src=x.img;$('picimg').alt=x.imgAlt||'';$('picpl').textContent=x.imgCap?x.imgCap[0]:'';$('picuk').textContent=x.imgCap?x.imgCap[1]:''}
+  $('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').innerHTML=pfi(esc(x.pos));
+  $('note').innerHTML=pfi(esc(x.note));$('ff').innerHTML=pfi(x.ff);$('forms').innerHTML=pfi(x.forms);
   $('ex').innerHTML=x.ex.map((e,i)=>`<li><span class="pl">${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-say="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="e${i}"><i></i><span>${AUD[key(x.w)+'-e'+i]?'Перезаписати':'Записати'} приклад</span></button>`:''}</li>`).join('');
   $('saylbl').textContent=AUD[key(x.w)]?'Послухати вчителя':'Послухати';
   const tb=document.querySelector('[data-up="w"]');tb.hidden=!(isT&&sb);if(!tb.classList.contains('on'))tb.querySelector('span').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
   mine();
   $('col').innerHTML=x.col.map(c=>`<span>${esc(c)}</span>`).join('');
   $('lesson').hidden=!(x.more||x.der||x.sent||CJ[x.w]);
-  $('lessonw').innerHTML=cjHtml(x)+(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.der?`<h2>Похідні слова</h2><ul class="ex sents der">${x.der.map((d,i)=>`<li><span class="pl"><b class="dw">${esc(d.w)}</b> <span class="dp">${esc(d.pos)}</span> — ${esc(d.tr)}</span><span class="pl dx">${esc(d.ex[0])}</span><span class="uk">${esc(d.ex[1])}</span><button data-sd="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="d${i}"><i></i><span>${AUD[key(x.w)+'-d'+i]?'Перезаписати':'Записати'} приклад</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="s${i}"><i></i><span>${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:'');
+  $('lessonw').innerHTML=pfi(cjHtml(x)+(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.der?`<h2>Похідні слова</h2><ul class="ex sents der">${x.der.map((d,i)=>`<li><span class="pl"><b class="dw">${esc(d.w)}</b> <span class="dp">${esc(d.pos)}</span> — ${esc(d.tr)}</span><span class="pl dx">${esc(d.ex[0])}</span><span class="uk">${esc(d.ex[1])}</span><button data-sd="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="d${i}"><i></i><span>${AUD[key(x.w)+'-d'+i]?'Перезаписати':'Записати'} приклад</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="s${i}"><i></i><span>${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:''));
   prog();
 }
 
