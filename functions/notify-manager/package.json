@@ -1,0 +1,11 @@
+{
+  "name": "notify-manager",
+  "version": "1.0.0",
+  "description": "Maister: пуш-сповіщення менеджерам про нові заявки й відгуки",
+  "main": "index.js",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.4.0",
+    "firebase-admin": "^12.7.0"
+  }
+}
