@@ -286,6 +286,7 @@ header .hlogo{z-index:1}header h1,header p{position:relative;z-index:1}
 .calc input,.calc select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px system-ui,sans-serif}
 .calc .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc .g2 label{display:flex;flex-direction:column;justify-content:flex-end}
 .calc .hint{margin:8px 0 0}
+.mpush{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;margin:10px 0}.mpush b{display:block}.mpush .sub{display:block;font-size:13px}.mpush .btn{grid-column:1/-1;width:100%}
 .delacc{display:flex;width:100%;margin:18px 0 0;min-height:44px}
 .dlv{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--lime);background:light-dark(#f7f9e6,#1f2a12);font-size:13px;color:var(--mut);line-height:1.3}
 .dlv .hs{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--corn);color:#0b3b29}
@@ -2419,14 +2420,43 @@ function revsMgr(){
 
 // ---------- Заявки для менеджера ----------
 async function mgrCheck(){
-  MGR=false;if(ORD_UNSUB){ORD_UNSUB();ORD_UNSUB=null;ORDERS=null}if(REV_UNSUB){REV_UNSUB();REV_UNSUB=null;REVS=null}
+  MGR=false;MGR_SEEN=null;if(ORD_UNSUB){ORD_UNSUB();ORD_UNSUB=null;ORDERS=null}if(REV_UNSUB){REV_UNSUB();REV_UNSUB=null;REVS=null}
   if(!USER||!FB)return;
   try{const d=await FB.db.doc("managers/"+USER.uid).get();MGR=d.exists}catch(e){MGR=false}
-  if(MGR){ORD_UNSUB=FB.db.collection("orders").orderBy("created","desc").limit(300).onSnapshot(s=>{
-      ORDERS=s.docs.map(x=>({id:x.id,...x.data()}));mgrBadge();if(tab()==="orders")orders()},e=>{ORDERS=[];ui.ordErr=e.code||e.message;if(tab()==="orders")orders()});
-    REV_UNSUB=FB.db.collection("reviews").where("status","==","new").limit(200).onSnapshot(s=>{REVS=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.created&&b.created.seconds||0)-(a.created&&a.created.seconds||0));mgrBadge();if(tab()==="orders")orders()},()=>{REVS=[]})}
+  if(MGR){mgrPushOn(false);ORD_UNSUB=FB.db.collection("orders").orderBy("created","desc").limit(300).onSnapshot(s=>{
+      ORDERS=s.docs.map(x=>({id:x.id,...x.data()}));mgrNew("o",ORDERS);mgrBadge();if(tab()==="orders")orders()},e=>{ORDERS=[];ui.ordErr=e.code||e.message;if(tab()==="orders")orders()});
+    REV_UNSUB=FB.db.collection("reviews").where("status","==","new").limit(200).onSnapshot(s=>{REVS=s.docs.map(x=>({id:x.id,...x.data()}));mgrNew("r",REVS);REVS=REVS.sort((a,b)=>(b.created&&b.created.seconds||0)-(a.created&&a.created.seconds||0));mgrBadge();if(tab()==="orders")orders()},()=>{REVS=[]})}
   mgrBadge();if(tab()==="profile")profile();
 }
+// ---------- Сповіщення менеджеру про нові заявки й відгуки ----------
+// Поки застосунок відкритий: звук, вібрація і системне сповіщення (якщо екран не на застосунку).
+// Коли застосунок закрито — пуш надсилає хмарна функція functions/notify-manager (тег той самий, тож дублів не буде).
+const ordKind=o=>isFake(o)?"Повідомлення про підробку":isSync(o)?"Запит синхронізації покупок":o.photos&&!o.qty?"Фото від клієнта":"Нова заявка";
+const ordLine=o=>[o.name,o.phone,isFake(o)||isSync(o)?"":o.hybrid,o.qty?o.qty+" п. о.":"",o.obl].filter(Boolean).join(" · ");
+let MGR_SEEN=null,ACX=null;
+function chime(){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();const t=ACX.currentTime;
+  [[880,0],[1175,.16],[1568,.32]].forEach(([f,d])=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.45);o.connect(g).connect(ACX.destination);o.start(t+d);o.stop(t+d+.5)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function mgrAlert(tag,title,body){
+  chime();toast(title+": "+body);
+  if(document.hidden&&"Notification" in window&&Notification.permission==="granted")swReg().then(r=>r.showNotification(title,{body,tag,renotify:true,icon:"icon-192.png",badge:"icon-192.png",vibrate:[200,100,200],data:{FCM_MSG:{data:{link:"#orders"}}}})).catch(()=>{});
+}
+function mgrNew(kind,docs){ // kind: "o" | "r"; при першому завантаженні лише запам'ятовуємо
+  MGR_SEEN=MGR_SEEN||{o:null,r:null};const ids=docs.map(d=>d.id);
+  if(MGR_SEEN[kind]){const fresh=docs.filter(d=>!MGR_SEEN[kind].has(d.id)&&(kind==="r"||d.status==="new"));
+    if(fresh.length===1){const d=fresh[0];kind==="o"?mgrAlert("orders-"+d.id,ordKind(d),ordLine(d)):mgrAlert("reviews-"+d.id,"Новий відгук",(d.name||"")+" · "+(d.hybrid||"")+" · "+"★".repeat(d.rating||0))}
+    else if(fresh.length>1)mgrAlert(kind+"-many",kind==="o"?"Нові заявки":"Нові відгуки",fresh.length+" нових")}
+  MGR_SEEN[kind]=new Set(ids);
+}
+// Окремий токен для сповіщень менеджеру (не залежить від перемикача «Новини і поради»)
+async function mgrPushOn(ask){
+  if(!("Notification" in window)||!USER)return;
+  if(Notification.permission!=="granted"){if(!ask)return;let p;try{p=await Notification.requestPermission()}catch(e){}if(p!=="granted"){toast("Сповіщення заблоковано в налаштуваннях телефону");return}}
+  try{const m=await msgInit(),reg=await swReg(),t=await m.getToken({serviceWorkerRegistration:reg});if(!t)return;
+    await FB.db.doc("users/"+USER.uid).set({mgrPush:firebase.firestore.FieldValue.arrayUnion(t)},{merge:true});
+    try{localStorage.setItem("agro-mpush",t)}catch(e){}if(ask)toast("Сповіщення про заявки увімкнено");if(tab()==="orders")orders()}catch(e){if(ask)toast("Не вдалося увімкнути сповіщення")}
+}
+const mgrPushOk=()=>"Notification" in window&&Notification.permission==="granted"&&!!localStorage.getItem("agro-mpush");
 function mgrBadge(){const n=(ORDERS?ORDERS.filter(o=>o.status==="new").length:0)+(REVS?REVS.length:0),a=document.querySelector('nav.tabs a[data-t=profile]');if(a)a.dataset.badge=n?String(n):"";}
 const odate=o=>o.created&&o.created.toDate?o.created.toDate():null;
 function orders(){
@@ -2439,6 +2469,7 @@ function orders(){
   const list=ORDERS.filter(o=>f==="all"||o.status===f);
   app.innerHTML=`${mseg}<div class="chips" role="group" aria-label="Статус">${[...Object.keys(ORD_ST),"all"].map(k=>`<button class="chip" data-ost="${k}" aria-pressed="${f===k}">${k==="all"?"Усі "+ORDERS.length:{new:"Нові",work:"В роботі",done:"Виконані",cancel:"Скасовані"}[k]+" "+cnt(k)}</button>`).join("")}</div>
   ${ui.ordErr?`<p class="err">Помилка доступу: ${esc(ui.ordErr)}</p>`:""}
+  ${mgrPushOk()?"":`<div class="card mpush"><span class="hs">${BELLI}</span><span><b>Сповіщення про нові заявки</b><span class="sub">Звук і сповіщення на екрані, навіть коли застосунок закрито</span></span><button class="btn sm" type="button" data-mpush>Увімкнути</button></div>`}
   <div class="list">${list.map(o=>{const d=odate(o);return `<div class="card ord st-${esc(o.status)}">
     <div class="fl"><b>${esc(o.hybrid)}${o.qty?` · ${o.qty} п. о.`:""}${o.area?` · ${o.area} га`:""}</b><span class="stb">${ORD_ST[o.status]||esc(o.status)}</span></div>
     <p style="margin:6px 0 2px">${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(fmtPhone(o.phone))}</a></p>
@@ -2800,6 +2831,7 @@ app.addEventListener("click",e=>{
   else if(g("data-phback")){ui.ph={num:ui.ph&&ui.ph.num||""};CONF=null;route()}
   else if(g("data-nmsave"))nameSave();
   else if(g("data-delacc")){delAccount()}
+  else if(g("data-mpush")){mgrPushOn(true)}
   else if(g("data-signout")){FB.auth.signOut();PROF=undefined;toast("Ви вийшли. Записи лишилися на цьому телефоні")}
   else if(g("data-locate"))locate();
   else if(b=g("data-kbid")){e.preventDefault();if(tab()==="kb"){ui.kb=b.dataset.kbid;kb();scrollTo(0,0)}else{ui.kbNext=b.dataset.kbid;location.hash="#kb"}}
