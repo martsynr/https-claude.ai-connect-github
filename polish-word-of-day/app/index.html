@@ -151,6 +151,28 @@ label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .lesson .sents{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
 #lesson{background:var(--soft)}
 .tips{background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;margin-top:24px}.tips h3{color:#fff}.tips ul{margin:0;padding-left:20px}.tips b{color:#fff}
+.cjp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.cjp button{min-height:38px;border-radius:99px;font-size:14px;padding:0 14px}
+.cjp .cur{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.cjp .dn{border-color:var(--ok);color:var(--ok)}
+.cjp button:disabled{opacity:.45}
+.cjs{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.cjs h3{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin-bottom:6px}
+.cjs .hint{margin-bottom:12px;max-width:70ch}
+.cjg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+.cjg h4{margin:0 0 4px;font-size:14px;color:var(--red)}
+.cr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;min-height:46px}
+.cr>span{color:var(--mute);font-size:14px}.cr>span b{color:var(--red);display:inline-block;min-width:2.2em}
+.cr>div{display:flex;flex-wrap:wrap;align-items:center}.cr i{color:var(--mute);font-style:normal;padding:0 2px}
+@media(max-width:640px){.cjg{gap:8px 14px}.cjs{padding:14px}.cr{grid-template-columns:minmax(0,1fr);gap:0;padding:6px 0}.cr>span{font-size:12px;line-height:1.2}.cr>span b{min-width:0;margin-right:4px}.cr>div{flex-direction:column;align-items:flex-start}.cr i{display:none}.cw{font-size:15px;padding:0;min-height:26px;white-space:nowrap}}
+.cw{min-height:36px;padding:0 6px;border:0;background:none;font-weight:600;font-size:17px;border-radius:6px;text-align:left;justify-self:start}
+.cw:hover{background:var(--soft)}
+.cjn{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tnav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px}
+.tnav>button{font-weight:600}.tnav>button:last-child{justify-self:end}.tnav>button:first-child{justify-self:start}
+.dots{display:flex;gap:6px}.dots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;background:var(--line);border:0}
+.dots button.on{background:var(--red)}
+@media(max-width:480px){.tnav>button{padding:0 10px;font-size:14px}}
 #done{display:none;margin-top:18px;background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;font-size:18px}
 #done.on{display:block}
 
@@ -292,6 +314,32 @@ footer{color:var(--mute);font-size:14px}
 {
 const W=window.WORDS;
 
+const CJ=window.CONJ||{};
+
+/* відмінювання: теперішній → минулий → майбутній → умовний → наказовий */
+const CP=[['I','ja'],['II','ty'],['III','on, ona, ono'],['I','my'],['II','wy'],['III','oni, one']],BE=['będę','będziesz','będzie','będziemy','będziecie','będą'];
+const CST=['Теперішній час','Минулий час','Майбутній час','Умовний спосіб','Наказовий спосіб'];
+const cw=f=>`<button class="cw" data-sayt="${esc(f)}">${esc(f)}</button>`;
+/* 2 стовпчики (однина, множина) × 3 рядки (I, II, III особа); у клітинці кілька форм через / */
+const tbl=rows=>`<div class="cjg">${[0,3].map(o=>`<div><h4>${o?'Множина':'Однина'}</h4>${[0,1,2].map(i=>{const r=rows[o+i],p=CP[o+i];return `<div class="cr"><span><b>${p[0]}</b> ${p[1]}</span><div>${r.length?r.map(cw).join('<i>/</i>'):'<span class="hint">—</span>'}</div></div>`}).join('')}</div>`).join('')}</div>`;
+const six=(a,s)=>tbl(a.map(x=>[x+s]));
+function gend(c,e){const s=c.sie?' się':'',[m,f,n,v,nv]=c.past,E=e?['bym','byś','by','byśmy','byście','by']:['em','eś','','śmy','ście',''],F=e?E:['m','ś','','śmy','ście',''];
+  return tbl([[m+E[0]+s,f+F[0]+s],[m+E[1]+s,f+F[1]+s],[m+E[2]+s,f+F[2]+s,n+E[2]+s],[v+E[3]+s,nv+F[3]+s],[v+E[4]+s,nv+F[4]+s],[v+E[5]+s,nv+F[5]+s]])}
+function cjStep(c,i){const s=c.sie?' się':'',[m,f]=c.past,inf=c.inf+(c.sie?' się':'');
+  if(i===0)return c.pres?[`${inf} — ${c.asp} вид${c.pair?' (доконаний: '+c.pair+')':''}. Займенник зазвичай пропускають, бо особу видно із закінчення: ${c.pres[0]}${s} = ja ${c.pres[0]}${s}.`,six(c.pres,s)]
+    :[`${inf} — доконаний вид, тому теперішнього часу не має. Для «тепер» беремо пару недоконаного виду ${c.pf.inf}:`,six(c.pf.pres,c.pf.inf.endsWith(' się')?' się':'')];
+  if(i===1)return[`В однині форми йдуть у порядку: чоловічий, жіночий (і середній) рід. чоловік каже ${m}em${s}, жінка — ${f}m${s}. У множині перша форма — для групи, де є хоча б один чоловік (oni), друга — лише жінки, діти чи предмети (one).`,gend(c,0)];
+  if(i===2)return c.fut?[`Доконаний вид: прості форми мають значення майбутнього. ${c.fut[0]}${s} — це вже «зроблю», а не «роблю».`,six(c.fut,s)]
+    :[`Складений майбутній: być (będę, będziesz…) + інфінітив або форма на -ł. Обидва варіанти правильні: będę${s} ${c.inf} = będę${s} ${m} / ${f}.`,tbl(BE.map(x=>[x+s+' '+c.inf]))];
+  if(i===3)return[`Припущення, мрія або ввічливе прохання: форма минулого часу + -bym, -byś, -by… Роди в тому ж порядку, що й у минулому часі: ${m}bym${s} (чоловік) / ${f}bym${s} (жінка).`,gend(c,1)];
+  return[`I особа однини наказу не має. Для ty, my, wy — окремі форми; для III особи — niech + особова форма. Заборона: nie + форма, наприклад Nie ${c.imp[0]}!${c.impNote?' '+c.impNote:''}`,tbl([[],[c.imp[0]],[c.imp[1]],[c.imp[2]],[c.imp[3]],[c.imp[4]]])]}
+function cjHtml(x){const c=CJ[x.w];if(!c)return'';S.cjt=S.cjt||{};S.cj=S.cj||{};
+  const t=S.cjt[x.w]??1,m=Math.min(2,S.cj[x.w]||0),TI=[1,0,2],[h,b]=cjStep(c,TI[t]);
+  const nav=`<div class="tnav">${t>0?`<button data-cjt="${t-1}">← ${CST[TI[t-1]]}</button>`:'<span></span>'}<div class="dots">${[0,1,2].map(i=>`<button data-cjt="${i}" class="${i===t?'on':''}" aria-label="${CST[TI[i]]}"></button>`).join('')}</div>${t<2?`<button data-cjt="${t+1}">${CST[TI[t+1]]} →</button>`:'<span></span>'}</div>`;
+  return `<h2>Відмінювання</h2><div class="cjs" id="cjs1"><h3>${CST[TI[t]]}</h3><div class="hint">${esc(h)}</div>${b}${nav}</div>`
+  +[3,4].slice(0,m).map(i=>{const [h2,b2]=cjStep(c,i);return `<div class="cjs" id="cjs${i}"><h3>${CST[i]}</h3><div class="hint">${esc(h2)}</div>${b2}</div>`}).join('')
+  +`<div class="cjn">${m<2?`<button class="pri" data-cjn="1">Далі: ${CST[3+m].toLowerCase()}${m?'':' ('+c.past[0]+'bym)'} →</button>`:''}${m?'<button data-cjr="1">Сховати способи</button>':''}</div>`}
+
 const PLD=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 const PLM=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 const UKD=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
@@ -344,8 +392,8 @@ function card(){
   const tb=document.querySelector('[data-up="w"]');tb.hidden=!(isT&&sb);if(!tb.classList.contains('on'))tb.querySelector('span').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
   mine();
   $('col').innerHTML=x.col.map(c=>`<span>${esc(c)}</span>`).join('');
-  $('lesson').hidden=!(x.more||x.sent);
-  $('lessonw').innerHTML=(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="s${i}"><i></i><span>${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:'');
+  $('lesson').hidden=!(x.more||x.sent||CJ[x.w]);
+  $('lessonw').innerHTML=cjHtml(x)+(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="s${i}"><i></i><span>${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:'');
   prog();
 }
 
@@ -404,6 +452,10 @@ document.addEventListener('click',e=>{
   const d=b.dataset,x=W[idx(at(off))];
   if(b.id==='say')return play(key(x.w),x.w);
   if(d.say!==undefined)return play(key(x.w)+'-e'+d.say,x.ex[+d.say][0]);
+  if(d.sayt!==undefined)return say(d.sayt);
+  if(d.cjt!==undefined){S.cjt=S.cjt||{};S.cjt[x.w]=+d.cjt;save();card();return $('cjs1').scrollIntoView({block:'nearest'})}
+  if(d.cjn!==undefined){S.cj=S.cj||{};S.cj[x.w]=Math.min(2,(S.cj[x.w]||0)+1);save();card();return $('cjs'+(2+S.cj[x.w])).scrollIntoView({behavior:'smooth',block:'start'})}
+  if(d.cjr!==undefined){S.cj[x.w]=0;save();card();return $('cjs1').scrollIntoView({behavior:'smooth',block:'start'})}
   if(d.ss!==undefined)return play(key(x.w)+'-s'+d.ss,x.sent[+d.ss][0]);
   if(d.up)return teacherRec(b,key(x.w)+(d.up==='w'?'':'-'+d.up));
   if(b.id==='tocls')return $('cls').scrollIntoView({behavior:'smooth'});

@@ -364,3 +364,14 @@ t:[{k:'c',q:'Як правильно: «Пахне кавою»?',o:['Pachnie ka
 {k:'o',s:'Cały dom pachnie świątecznym ciastem'},
 {k:'t',uk:'Квіти гарно пахнуть.',pl:'Kwiaty ładnie pachną.'}]}
 ];
+
+/* Відмінювання дієслів (ключ — слово): pres теперішній, past [ч., ж., с., чол.-ос. мн., нечол.-ос. мн.], fut — простий майбутній доконаного виду, imp [ty, on, my, wy, oni], pf — пара недоконаного виду. */
+window.CONJ={
+'ufać':{inf:'ufać',asp:'недоконаний',pair:'zaufać',pres:['ufam','ufasz','ufa','ufamy','ufacie','ufają'],past:['ufał','ufała','ufało','ufali','ufały'],imp:['ufaj','niech ufa','ufajmy','ufajcie','niech ufają']},
+'zapomnieć':{inf:'zapomnieć',asp:'доконаний',pf:{inf:'zapominać',pres:['zapominam','zapominasz','zapomina','zapominamy','zapominacie','zapominają']},fut:['zapomnę','zapomnisz','zapomni','zapomnimy','zapomnicie','zapomną'],past:['zapomniał','zapomniała','zapomniało','zapomnieli','zapomniały'],imp:['zapomnij','niech zapomni','zapomnijmy','zapomnijcie','niech zapomną'],impNote:'Найчастіше з запереченням: Nie zapomnij!'},
+'spóźnić się':{inf:'spóźnić',sie:1,asp:'доконаний',pf:{inf:'spóźniać się',pres:['spóźniam','spóźniasz','spóźnia','spóźniamy','spóźniacie','spóźniają']},fut:['spóźnię','spóźnisz','spóźni','spóźnimy','spóźnicie','spóźnią'],past:['spóźnił','spóźniła','spóźniło','spóźnili','spóźniły'],imp:['spóźnij się','niech się spóźni','spóźnijmy się','spóźnijcie się','niech się spóźnią'],impNote:'Найчастіше з запереченням: Nie spóźnij się!'},
+'cieszyć się':{inf:'cieszyć',sie:1,asp:'недоконаний',pair:'ucieszyć się',pres:['cieszę','cieszysz','cieszy','cieszymy','cieszycie','cieszą'],past:['cieszył','cieszyła','cieszyło','cieszyli','cieszyły'],imp:['ciesz się','niech się cieszy','cieszmy się','cieszcie się','niech się cieszą']},
+'potrzebować':{inf:'potrzebować',asp:'недоконаний',pres:['potrzebuję','potrzebujesz','potrzebuje','potrzebujemy','potrzebujecie','potrzebują'],past:['potrzebował','potrzebowała','potrzebowało','potrzebowali','potrzebowały'],imp:['potrzebuj','niech potrzebuje','potrzebujmy','potrzebujcie','niech potrzebują'],impNote:'Наказовий спосіб від potrzebować у мовленні майже не вживається.'},
+'pachnieć':{inf:'pachnieć',asp:'недоконаний',pres:['pachnę','pachniesz','pachnie','pachniemy','pachniecie','pachną'],past:['pachniał','pachniała','pachniało','pachnieli','pachniały'],imp:['pachnij','niech pachnie','pachnijmy','pachnijcie','niech pachną'],impNote:'Найчастіше трапляється форма niech pachnie.'},
+'przepraszam':{inf:'przepraszać',asp:'недоконаний',pair:'przeprosić',pres:['przepraszam','przepraszasz','przeprasza','przepraszamy','przepraszacie','przepraszają'],past:['przepraszał','przepraszała','przepraszało','przepraszali','przepraszały'],imp:['przepraszaj','niech przeprasza','przepraszajmy','przepraszajcie','niech przepraszają']}
+};
