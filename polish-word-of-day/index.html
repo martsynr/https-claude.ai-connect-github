@@ -256,7 +256,7 @@ footer{color:var(--mute);font-size:14px}
 
 <section id="arch" class="band">
   <div class="wrap">
-    <h2>Останні сім днів</h2>
+    <h2>Історія слів</h2>
     <div class="days" id="days"></div>
   </div>
 </section>
@@ -667,6 +667,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const at=o=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate()+o)};
+const minOff=()=>Math.min(0,Math.round((START-at(0))/864e5));
 const idx=d=>{const n=Math.round((d-START)/864e5);return ((n%W.length)+W.length)%W.length};
 const norm=s=>s.toLowerCase().replace(/[.,!?;:—–-]/g,' ').replace(/\s+/g,' ').trim();
 const flat=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
@@ -694,7 +695,7 @@ function header(){
   const learned=Object.values(S.d).filter(x=>x.r.every(y=>y!==null)).length;
   const right=Object.values(S.d).reduce((s,x)=>s+x.r.filter(y=>y===true).length,0);
   $('stat').innerHTML=`<div><strong>${streak()}</strong>днів поспіль</div><div><strong>${learned}</strong>слів вивчено</div><div><strong>${right}</strong>правильних відповідей</div>`;
-  $('next').disabled=off>=0;$('today').disabled=off===0;
+  $('next').disabled=off>=0;$('prev').disabled=off<=minOff();$('today').disabled=off===0;
 }
 
 function card(){
@@ -779,7 +780,7 @@ document.addEventListener('click',e=>{
   if(b.id==='clsre')return loadClass();
   if(d.note){const [u,k]=d.note.split('|'),v=$('n-'+u+'-'+k).value.trim().slice(0,1000);b.disabled=true;
     db.doc(`results/${u}/notes/${k}`).set({t:v,at:Date.now()}).then(()=>{b.textContent='Збережено'},()=>{b.textContent='Не вдалося зберегти'}).finally(()=>{b.disabled=false;setTimeout(()=>b.textContent='Зберегти коментар',2000)});return}
-  if(b.id==='prev'){off--;return go()}
+  if(b.id==='prev'){if(off>minOff())off--;return go()}
   if(b.id==='next'){if(off<0)off++;return go()}
   if(b.id==='today'){off=0;return go()}
   if(d.day!==undefined){off=+d.day;go();return $('hero').scrollIntoView({behavior:'smooth'})}
@@ -805,7 +806,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.s
 
 function days(){
   let h='';
-  for(let o=-6;o<=0;o++){const d=at(o),x=W[idx(d)],r=S.d[ds(d)],n=r?r.r.filter(v=>v!==null).length:0;
+  for(let o=Math.max(-6,minOff());o<=0;o++){const d=at(o),x=W[idx(d)],r=S.d[ds(d)],n=r?r.r.filter(v=>v!==null).length:0;
     const st=n===4?'<em class="y">Виконано</em>':n?`<em class="p">${n} з 4</em>`:'<em class="l">Не розпочато</em>';
     h+=`<button data-day="${o}" class="${o===off?'cur':''}"><small>${o===0?'Сьогодні':PLD[d.getDay()]+', '+d.getDate()}</small><b>${esc(x.w)}</b>${st}</button>`}
   $('days').innerHTML=h;
@@ -885,7 +886,7 @@ async function loadClass(){
   go();
 })();
 
-function go(){card();tasks();prog();window.claude?.hot?.snapshot?.(()=>({off}))}
+function go(){if(off<minOff())off=minOff();card();tasks();prog();window.claude?.hot?.snapshot?.(()=>({off}))}
 
 function start(data){if(data&&typeof data.off==='number'&&data.off<=0)off=data.off;go()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
