@@ -333,6 +333,8 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .sttb{padding:4px 8px;overflow-x:auto}.sttb table{width:100%;border-collapse:collapse;font-size:13px}.sttb th{font:700 11px Montserrat,sans-serif;color:var(--mut);text-align:right;padding:6px 4px}.sttb th:first-child,.sttb td:first-child{text-align:left}.sttb td{padding:7px 4px;border-top:1px solid var(--line);text-align:right}.sttb td.fk{color:var(--red);font-weight:700}
 .stbars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:130px}.stbars>div{display:flex;flex-direction:column;align-items:center;gap:3px}.stbars .b{flex:1;width:60%;display:flex;align-items:flex-end}.stbars .b i{display:block;width:100%;background:#2f7d4f;border-radius:4px 4px 0 0;min-height:2px}.stbars .v{font-size:12px;font-weight:700}.stbars .m{font-size:11px;color:var(--mut)}
 .sthy{list-style:none;margin:0;padding:0}.sthy li{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.sthy li span{flex:1}.sthy small{color:var(--mut);min-width:56px;text-align:right}
+.cx2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:8px;margin:0 0 8px}.cx2 #calcw,.cx2 form.calc{display:contents}.cx2 .cx{margin:0}.cx2 .cx.on{grid-column:1/-1}
+.cx2 .cx:not(.on) .cxh{position:relative;flex-direction:column;align-items:flex-start;gap:8px;height:100%;padding:12px 12px 14px}.cx2 .cx:not(.on) .cxh .hs{margin:0}.cx2 .cx:not(.on) .chev{position:absolute;top:10px;right:10px;font-size:20px;padding:0}.cx2 .cx:not(.on) .cxt{width:100%}.cx2 .cx:not(.on) .cxt>b{font-size:15px;line-height:1.25;padding-right:8px;overflow-wrap:anywhere}.cx2 .cx:not(.on) .cxt .sub{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cxs{margin:14px 0 0;font-size:14px}.cxb{display:none;padding:0 14px 14px}.cx.on .cxb{display:block}.cx.on .cxh{border-bottom:1px solid var(--line);margin-bottom:12px}.cxb .btn{width:100%;margin-top:10px}.cxh:active{background:light-dark(#0000000a,#ffffff0d)}
 .wrb{margin:2px 0 6px;width:100%}.wrh{margin:0 0 6px}
 .wre{background:var(--panel);border-radius:14px;padding:12px;margin:4px 0 8px;border-left:4px solid var(--leaf)}.wre .sub{font-size:13px;margin:6px 0 0}.wre .note{margin:8px 0 0;font-size:12px}
@@ -2040,7 +2042,7 @@ function kb(){
   <div id="cml">${calList()}</div>
   <button class="card kbh" data-kbid="cal"><span class="hi">${HICO.kb}</span><b>Календар робіт за фазами</b><span>Що робити від підготовки поля до збирання</span></button>
   <h3 class="sect">Теми</h3>
-  ${KBT.map(t=>`<section class="card cx kbt${ui.kbt===t.id?" on":""}"><button type="button" class="cxh" data-kbt="${t.id}" aria-expanded="${ui.kbt===t.id}"><span class="hs">${t.i}</span><span class="cxt"><b>${t.t}</b><span class="sub">${t.d}</span></span><span class="chev" aria-hidden="true">›</span></button><div class="cxb">${ui.kbt===t.id?body(t):""}</div></section>`).join("")}
+  <div class="cx2">${KBT.map(t=>`<section class="card cx kbt${ui.kbt===t.id?" on":""}"><button type="button" class="cxh" data-kbt="${t.id}" aria-expanded="${ui.kbt===t.id}"><span class="hs">${t.i}</span><span class="cxt"><b>${t.t}</b><span class="sub">${t.d}</span></span><span class="chev" aria-hidden="true">›</span></button><div class="cxb">${ui.kbt===t.id?body(t):""}</div></section>`).join("")}</div>
   <div class="hmore"><button class="card row kbi" data-kbid="s1"><span style="flex:1;text-align:left"><b>Технологія вирощування — 9 кроків</b><span class="sub" style="display:block">Від попередника до догляду, крок за кроком</span></span><span class="go" aria-hidden="true">›</span></button></div>
   <button class="card kbm" data-kbid="mais"><img src="img/mais/team.jpg" alt="" loading="lazy"><span class="kbmt"><b>Компанія Маїс</b><span>Селекція і насінництво з 1992 року</span></span></button>`;
   calBind();
@@ -2061,6 +2063,7 @@ function profile(){
     ${(()=>{const ks=satKeys();return ks.length?`<p class="sub" style="margin:12px 0 8px">Супутникові знімки на телефоні: <b>${fmtMB(satSize(ks))}</b> · ${(n=>n+" "+plural(n,"поле","поля","полів"))(new Set(ks.map(k=>k.slice(9,k.lastIndexOf("-")))).size)}</p><button class="btn alt sm" data-satclr>Видалити всі знімки</button>`:""})()}</div>
   <div class="list plinks">
     ${ANDR&&!STANDALONE?`<a class="card row" href="install.html" target="_blank" rel="noopener"><span class="hs">${PRI.apk}</span><span style="flex:1"><b>Застосунок для Android</b><span class="sub" style="display:block">Завантажити і встановити на телефон</span></span><span class="go">›</span></a>`:""}
+    ${IOS&&!STANDALONE?`<a class="card row" href="install-ios.html" target="_blank" rel="noopener"><span class="hs">${PRI.apk}</span><span style="flex:1"><b>Застосунок для iPhone</b><span class="sub" style="display:block">Встановити на початковий екран за 30 секунд</span></span><span class="go">›</span></a>`:""}
     <a class="card row" href="privacy.html" target="_blank" rel="noopener"><span class="hs">${PRI.prv}</span><span style="flex:1"><b>Політика конфіденційності</b><span class="sub" style="display:block">І джерела даних, якими користується застосунок</span></span><span class="go">›</span></a>
     <a class="card row" href="terms.html" target="_blank" rel="noopener"><span class="hs">${PRI.trm}</span><span style="flex:1"><b>Умови використання</b><span class="sub" style="display:block">Замовлення, бонусна програма, відгуки</span></span><span class="go">›</span></a>
   </div>
@@ -2837,9 +2840,9 @@ function polRender(){const el=document.getElementById("polw");if(el)el.innerHTML
 function useful(){
   const it=(h,ico,t,d,x="")=>`<a class="card row" href="${h}" ${x}><span class="hs">${ico}</span><span style="flex:1"><b>${t}</b><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></a>`;
   app.innerHTML=`<h3 class="sect">Калькулятори</h3>
-  <div id="calcw"></div>
+  <div class="cx2"><div id="calcw"></div>
   <section class="card cx pol${ui.polOn?" on":""}" id="polsec"><button type="button" class="cxh" data-polon aria-expanded="${!!ui.polOn}"><span class="hs">${POLI}</span><span class="cxt"><b>Цвітіння і термічний стрес</b><span class="sub">Коли зацвіте гібрид і чи буде спека о 11:00, коли висипається пилок</span></span><span class="chev" aria-hidden="true">›</span></button>
-    <div class="cxb" id="polw">${ui.polOn?polBody():""}</div></section>
+    <div class="cxb" id="polw">${ui.polOn?polBody():""}</div></section></div>
   <div class="hmore">
     ${it("#log",HICO.log,"Щоденник агронома","Посів, удобрення, захист, збирання")}
   </div>`;
@@ -3192,7 +3195,7 @@ function pushSaveToken(t){
 function rerenderPush(){if(["catalog","fields","log"].includes(tab())&&!ui.field&&!ui.hyb&&!dlg.open)route()}
 function pushBlock(compact){
   if(!FB)return "";
-  if(IOS&&!STANDALONE)return compact?"":`<div class="card acct" style="cursor:default"><b class="bhd"><span class="bli">${BELLI}</span>Сповіщення на iPhone</b><span class="sub">Щоб отримувати новини й нагадування, додайте застосунок на головний екран: «Поділитися» → «На екран „Додому“», і відкрийте його звідти.</span></div>`;
+  if(IOS&&!STANDALONE)return compact?"":`<div class="card acct" style="cursor:default"><b class="bhd"><span class="bli">${BELLI}</span>Сповіщення на iPhone</b><span class="sub">Щоб отримувати новини й нагадування, додайте застосунок на початковий екран: «Поділитися» → «На початковий екран», і відкрийте його звідти. <a href="install-ios.html" target="_blank" rel="noopener">Покрокова інструкція</a></span></div>`;
   if(!PUSH_OK)return "";
   if(Notification.permission==="denied")return compact?"":`<div class="card acct" style="cursor:default"><b class="bhd"><span class="bli">${BELLOFFI}</span>Сповіщення заблоковано</b><span class="sub">Дозвольте сповіщення для цього сайту в налаштуваннях браузера.</span></div>`;
   if(PUSH)return compact?"":`<div class="card acct row" style="cursor:default"><span style="flex:1"><b class="bhd"><span class="bli">${BELLI}</span>Сповіщення увімкнено</b><span class="sub" style="display:block">Новини, нагадування про строки робіт і результати полігонів.</span></span><button class="btn alt sm" data-pushoff>Вимкнути</button></div>`;
