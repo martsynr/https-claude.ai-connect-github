@@ -1744,6 +1744,10 @@ const UNIT=80000;
 let CALC={};try{CALC=JSON.parse(localStorage.getItem("agro-calc")||"{}")}catch(e){}
 function densMid(h,z){const m=String(h.dens[z]||"").match(/(\d+)\D+(\d+)/);return m?Math.round((+m[1]+ +m[2])/2):(parseFloat(h.dens[z])||"")}
 function farmAvg(h){const f=h.site&&h.site.f;if(!f||!f.length)return "";return +(f.reduce((s,x)=>s+x[3],0)/f.length).toFixed(1)}
+// Густота в штуках на 1 м рядка (висів, зі страховою надбавкою) ↔ тис./га перед збиранням
+const cnum=v=>parseFloat(String(v??"").replace(",","."))||0;
+const spmOf=c=>{const rs=cnum(c.rs)||70;return +(cnum(c.dens)*(1+cnum(c.ins)/100)*rs/1000).toFixed(1)};
+const densOf=c=>{const rs=cnum(c.rs);return rs?+(cnum(c.spm)*1000/rs/(1+cnum(c.ins)/100)).toFixed(2):0};
 function calcDefaults(h,z){return {dens:densMid(h,z)||60,price:PRICE[short(h.name)]||"",yld:farmAvg(h)||(h.pot?+(h.pot*0.65).toFixed(1):9)}}
 // Локація для «Планованого врожаю»: поле, моя локація або область + населений пункт
 const fieldObl=f=>oblBy(f.obl)?f.obl:OBL.find(x=>(f.place||"").startsWith(x[0]))?.[0]||"";
@@ -1843,6 +1847,7 @@ function calc(el){
   const hs=[...H].sort((a,b)=>a.fao-b.fao);
   if(!CALC.h||!byId(CALC.h)){const r=hs.find(h=>short(h.name)==="Юніті")||hs[0];CALC={h:r.id,z:ui.zone,ins:16,area:100,gp:8000,oc:22000,...calcDefaults(r,ui.zone)}}
   if(CALC.rs==null)CALC.rs=70;
+  if(CALC.dm==="m"&&!CALC.spm)CALC.spm=spmOf(CALC);
   if(CALC.w1==null)Object.assign(CALC,{dm:10,w1:22,w2:14});
   if(CALC.wr==null)CALC.wr=150;
   if(CALC.prc==null)Object.assign(CALC,{prc:"wht",ypr:5,prr:"1",nmin:"",hum:3.5,pcl:0,kcl:0});
@@ -1853,9 +1858,12 @@ function calc(el){
   ${px("n",CXI.seed,"Норма висіву",`
     <label>Гібрид<select name="h">${hs.map(x=>`<option value="${x.id}" ${x.id===c.h?"selected":""}>${esc(x.name)} · ФАО ${x.fao}</option>`).join("")}</select></label>
     <div class="g2"><label>Зона<select name="z">${ZONES.map((z,i)=>`<option value="${i}" ${+c.z===i?"selected":""}>${z}</option>`).join("")}</select></label>${inp("area","Площа","га")}</div>
-    <div class="g2">${inp("dens","Густота перед збиранням","тис./га")}${inp("ins","Страхова надбавка","%")}</div>
+    <div class="lbl">Густоту задаю</div><div class="seg" role="group" aria-label="Густоту задаю">${[["ha","тис./га"],["m","шт. на 1 м"]].map(([k,t])=>`<button type="button" data-dm="${k}" ${(c.dm||"ha")===k?'aria-current="true"':""}>${t}</button>`).join("")}</div>
+    ${c.dm==="m"?`<div class="g2">${inp("spm","Висів на 1 м рядка","шт.")}${inp("rs","Міжряддя","см")}</div>
+    <div class="g2">${inp("ins","Страхова надбавка","%")}${inp("price","Ціна за п. о.","₴")}</div>
+    <p class="hint" id="cdh"></p>`:`<div class="g2">${inp("dens","Густота перед збиранням","тис./га")}${inp("ins","Страхова надбавка","%")}</div>
     <p class="hint" id="cdh"></p>
-    <div class="g2">${inp("rs","Міжряддя","см")}${inp("price","Ціна за п. о.","₴")}</div>
+    <div class="g2">${inp("rs","Міжряддя","см")}${inp("price","Ціна за п. о.","₴")}</div>`}
     <div class="res3" id="cr1"></div>
     <p class="note">Посівна одиниця — 80 тис. насінин. Ціни на насіння — станом на 1 грудня 2025. Розрахунок орієнтовний.</p>
     <button class="btn" type="button" data-order="calc">Замовити цей гібрид</button>`)}
@@ -1885,9 +1893,10 @@ function calc(el){
     <p class="hint">Формула Дюваля: усушка X = 100 × (a − b) / (100 − b), де a — фактична вологість, b — базова (для кукурудзи зазвичай 14%). Маса після сушіння = маса × (100 − a) / (100 − b).</p>`)}
   </form>`;
   const F=$("#calc");
-  F.oninput=e=>{const n=e.target.name;if(n==="loc"||n==="lobl"){c[n]=e.target.value;if(n==="loc"&&e.target.value==="new"){c.loc="";ui.calcAddF=1;fieldForm();return}if(n==="loc"&&e.target.value==="gps"){c.loc="";ui.calcGps=1;ui.locMsg="";calc(el);locate();return}calc(el);return}if(n==="lpl"){c.lpl=e.target.value;calcOut();return}if(n==="prc"){c.prc=e.target.value;const q=PREC.find(x=>x[0]===c.prc);c.ypr=q?q[5]:"";const yi=F.elements.ypr;if(yi)yi.value=c.ypr;calcOut();return}if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));calc(el);return}c[n]=e.target.value;calcOut()};
+  F.oninput=e=>{const n=e.target.name;if(n==="loc"||n==="lobl"){c[n]=e.target.value;if(n==="loc"&&e.target.value==="new"){c.loc="";ui.calcAddF=1;fieldForm();return}if(n==="loc"&&e.target.value==="gps"){c.loc="";ui.calcGps=1;ui.locMsg="";calc(el);locate();return}calc(el);return}if(n==="lpl"){c.lpl=e.target.value;calcOut();return}if(n==="prc"){c.prc=e.target.value;const q=PREC.find(x=>x[0]===c.prc);c.ypr=q?q[5]:"";const yi=F.elements.ypr;if(yi)yi.value=c.ypr;calcOut();return}if(n==="h"||n==="z"){c[n]=n==="z"?+e.target.value:e.target.value;Object.assign(c,calcDefaults(byId(c.h),+c.z));if(c.dm==="m")c.spm=spmOf(c);calc(el);return}c[n]=e.target.value;calcOut()};
   F.onclick=e=>{
     if(e.target.closest("[data-cagain]")){const cu=c.cur;if(cu){c.hist=[cu,...(c.hist||[]).filter(x=>!(x.lbl===cu.lbl&&x.y===cu.y))].slice(0,5)}c.loc="";calc(el);const s=$("select[name=loc]");if(s){s.scrollIntoView({block:"center"});s.focus()}return}
+    const dm=e.target.closest("[data-dm]");if(dm){const v=dm.dataset.dm;if((c.dm||"ha")!==v){if(v==="m")c.spm=spmOf(c);else c.dens=Math.round(densOf(c)*10)/10;c.dm=v;calc(el)}return}
     if(e.target.closest("[data-chclr]")){c.hist=[];calcOut();return}
     if(e.target.closest("[data-wrrun]")){wrRun();return}
     const b=e.target.closest("[data-cx]");if(!b)return;const k=b.dataset.cx,on=!op[k];op[k]=on;b.parentNode.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
@@ -1897,11 +1906,14 @@ function calcOut(){
   const c=CALC,h=byId(c.h),z=+c.z,num=k=>parseFloat(String(c[k]??"").replace(",","."))||0;
   try{localStorage.setItem("agro-calc",JSON.stringify(c))}catch(e){}
   const f0=n=>Math.round(n).toLocaleString("uk-UA"),f1=n=>n.toLocaleString("uk-UA",{maximumFractionDigits:1}),f2=n=>n.toLocaleString("uk-UA",{maximumFractionDigits:2});
-  const dh=$("#cdh");dh.innerHTML=h.dens[z]?`Рекомендовано для «${esc(ZONES[z])}»: <b>${esc(h.dens[z].replace("-","–"))} тис./га</b> перед збиранням${h.site&&h.site.rec[z]===false?" · у цій зоні гібрид не рекомендовано":""}.`:`Для цієї зони немає рекомендації по густоті.`;
-  const seeds=num("dens")*1000*(1+num("ins")/100),units=seeds/UNIT,tot=Math.ceil(units*num("area")),sc=units*num("price");
+  const mm=c.dm==="m";if(mm)c.dens=densOf(c);
+  const rg=String(h.dens[z]||"").match(/\d+(?:[.,]\d+)?/g)||[],rsx=num("rs"),rgM=mm&&rsx&&rg.length?` = <b>${rg.map(v=>f1(cnum(v)*(1+num("ins")/100)*rsx/1000)).join("–")} шт./м</b> висіву при міжрядді ${f1(rsx)} см і надбавці ${f1(num("ins"))} %`:"";
+  const dh=$("#cdh");dh.innerHTML=h.dens[z]?`Рекомендовано для «${esc(ZONES[z])}»: <b>${esc(h.dens[z].replace("-","–"))} тис./га</b> перед збиранням${rgM}${h.site&&h.site.rec[z]===false?" · у цій зоні гібрид не рекомендовано":""}.`:`Для цієї зони немає рекомендації по густоті.`;
+  const seeds=mm&&num("rs")?num("spm")*1e6/num("rs"):num("dens")*1000*(1+num("ins")/100),units=seeds/UNIT,tot=Math.ceil(units*num("area")),sc=units*num("price");
   const rs=num("rs"),perM=rs?seeds*rs/1e6:0,plM=rs?num("dens")*rs/1000:0;
   $("#cr1").innerHTML=`<div><b>${f1(seeds/1000)}</b>тис. насінин/га</div><div><b>${f2(units)}</b>п. о./га</div>
-    <div class="w"><b>${rs?f1(perM)+" шт./м":"—"}</b>${rs?`насінин на 1 м рядка · між насінинами ${f1(100/perM)} см · перед збиранням ${f1(plM)} рослин/м`:"вкажіть міжряддя"}</div>
+    ${mm?`<div class="w"><b>${rs?f1(num("dens"))+" тис./га":"—"}</b>${rs?`рослин перед збиранням · між насінинами ${perM?f1(100/perM):"—"} см · ${f1(plM)} рослин/м`:"вкажіть міжряддя"}</div>`
+    :`<div class="w"><b>${rs?f1(perM)+" шт./м":"—"}</b>${rs?`насінин на 1 м рядка · між насінинами ${perM?f1(100/perM):"—"} см · перед збиранням ${f1(plM)} рослин/м`:"вкажіть міжряддя"}</div>`}
     <div class="w"><b>${f0(tot)}</b>посівних одиниць на ${f1(num("area"))} га</div>
     <div class="w"><b>${num("price")?f0(sc)+" ₴":"—"}</b>насіння на 1 га${num("price")?` · ${f0(tot*num("price"))} ₴ на площу`:""}</div>`;
   const wrel=$("#cwr");if(wrel)wrel.innerHTML=wrBlock();
