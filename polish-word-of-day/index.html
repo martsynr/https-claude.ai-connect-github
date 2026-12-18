@@ -224,10 +224,6 @@ footer{color:var(--mute);font-size:14px}
       <h3>Що це означає</h3>
       <p id="note"></p>
       <div class="ff" id="ff"></div>
-      <h3>Форми</h3>
-      <div class="forms" id="forms"></div>
-      <h3>Приклади</h3>
-      <ul class="ex" id="ex"></ul>
       <h3>Часті сполучення</h3>
       <div class="chips" id="col"></div>
     </div>
@@ -736,8 +732,7 @@ function card(){
   $('dtxt').innerHTML=`${PLD[d.getDay()]}, ${d.getDate()} ${PLM[d.getMonth()]}<small>${UKD[d.getDay()]}, ${d.getDate()} ${UKM[d.getMonth()]} ${d.getFullYear()}</small>`;
   $('w').textContent=x.w;$('w').classList.toggle('long',x.w.length>8);$('gov').textContent=x.gov||'';$('tr').textContent=x.tr;$('pic').hidden=!x.img;if(x.img){$('picimg').src=x.img;$('picimg').alt=x.imgAlt||'';$('picpl').textContent=x.imgCap?x.imgCap[0]:'';}
   $('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').innerHTML=pfi(esc(x.pos));
-  $('note').innerHTML=pfi(esc(x.note));$('ff').innerHTML=pfi(x.ff);$('forms').innerHTML=pfi(x.forms);
-  $('ex').innerHTML=x.ex.map((e,i)=>`<li><span class="pl">${esc(e[0])}</span><button data-say="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&AS?`<button class="tup" data-up="e${i}">${AUD[key(x.w)+'-e'+i]?'Перезаписати':'Записати'} приклад</button>`:''}</li>`).join('');
+  $('note').innerHTML=pfi(esc(x.note));$('ff').innerHTML=pfi(x.ff);
   $('saylbl').textContent=AUD[key(x.w)]?'Послухати вчителя':'Послухати';
   document.querySelector('[data-up="w"]').hidden=!(isT&&AS);
   document.querySelector('[data-up="w"]').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
