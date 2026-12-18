@@ -66,6 +66,10 @@ service cloud.firestore {
       allow create, update: if isManager()
         && request.resource.data.keys().hasOnly(['bal','name','created','upd'])
         && request.resource.data.bal is int && request.resource.data.bal >= 0;
+      // Видалення облікового запису: клієнт лише стирає своє ім'я (баланс не змінюється, щоб не можна було заново отримати вітальні бали).
+      allow update: if own()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.name == '';
       allow delete: if false;
 
       match /tx/{tid} {
@@ -95,7 +99,8 @@ service cloud.firestore {
         && request.resource.data.items is list && request.resource.data.items.size() <= 300
         && request.resource.data.upd == request.time
         && str(request.resource.data.by, 0, 80);
-      allow delete: if false;
+      // Клієнт може видалити свою історію покупок разом з обліковим записом.
+      allow delete: if (request.auth != null && request.auth.uid == uid) || isManager();
     }
 
     // Відгуки: автор — увійшов користувач; публічні лише схвалені (status 'ok').
