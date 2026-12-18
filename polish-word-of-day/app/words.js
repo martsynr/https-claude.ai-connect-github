@@ -20,6 +20,17 @@ more:[{h:'ufać чи wierzyć',html:`<div class="grid2">
 <div class="grid2"><div class="card"><p class="big">Wierzę mu, ale mu nie ufam.</p><p>Я вірю тому, що він каже, але не довіряю йому як людині. Він щиро розповідає про свої наміри, але я знаю, що він ненадійний.</p></div>
 <div class="card"><p class="big">Ufam mu, ale nie wierzę w ten plan.</p><p>Я йому довіряю, але не вірю в цей план.</p></div></div>
 <div class="ff" style="margin-top:16px"><strong>Зверніть увагу:</strong> wierzyć вживається з <b>w + Зн. в.</b> (w coś) або з <b>Д. в.</b> (komuś), а ufać майже завжди з Д. в. (komuś). «Довіряти собі» — <b>ufać sobie</b> (довіра власному судженню), «вірити в себе» — <b>wierzyć w siebie</b> (віра у власні сили).</div>`}],
+der:[{w:'zaufać',pos:'дієслово, док. вид',tr:'довіритися',ex:['Zaufaj mi, wszystko będzie dobrze.','Довірся мені, все буде добре.']},
+{w:'zaufanie',pos:'іменник, с. р.',tr:'довіра',ex:['Straciłem do niego zaufanie.','Я втратив до нього довіру.']},
+{w:'godny zaufania',pos:'вираз',tr:'гідний довіри, надійний',ex:['To człowiek godny zaufania.','Це людина, гідна довіри.']},
+{w:'zaufany',pos:'прикметник',tr:'довірений, перевірений',ex:['Kupuję tylko w zaufanych sklepach.','Я купую лише в перевірених магазинах.']},
+{w:'ufny',pos:'прикметник',tr:'довірливий',ex:['Dzieci są bardzo ufne.','Діти дуже довірливі.']},
+{w:'ufność',pos:'іменник, ж. р.',tr:'довіра, довірливість',ex:['Patrzył na mnie z ufnością.','Він дивився на мене з довірою.']},
+{w:'ufnie',pos:'прислівник',tr:'довірливо',ex:['Pies ufnie podszedł do mnie.','Пес довірливо підійшов до мене.']},
+{w:'nieufny',pos:'прикметник',tr:'недовірливий',ex:['Jest nieufny wobec obcych.','Він недовірливий до чужих.']},
+{w:'nieufność',pos:'іменник, ж. р.',tr:'недовіра',ex:['Jego nieufność mnie nie dziwi.','Його недовіра мене не дивує.']},
+{w:'nadużyć zaufania',pos:'вираз',tr:'зловжити довірою',ex:['Nie nadużywaj mojego zaufania.','Не зловживай моєю довірою.']},
+{w:'telefon zaufania',pos:'вираз',tr:'телефон довіри',ex:['W trudnej sytuacji możesz zadzwonić na telefon zaufania.','У скрутній ситуації можеш зателефонувати на телефон довіри.']}],
 sent:[['Ufam ci.','Я тобі довіряю.'],['Nie ufam mu.','Я йому не довіряю.'],['Ufamy naszej nauczycielce.','Ми довіряємо нашій вчительці.'],['Czy możesz mi zaufać?','Чи можеш ти мені довіритися?'],['Ufaj sobie!','Довіряй собі!'],['Nie ufam tej stronie internetowej.','Я не довіряю цьому сайту.'],['Jest miły, ale mu nie ufam.','Він милий, але я йому не довіряю.'],['Ufam swojemu lekarzowi.','Я довіряю своєму лікареві.'],['Dzieci ufają rodzicom.','Діти довіряють батькам.'],['Nie ufaj nieznajomym w internecie.','Не довіряй незнайомцям в інтернеті.'],['Zaufałem jej od razu.','Я одразу їй довірився (говорить чоловік).'],['Trudno ufać ludziom po zdradzie.','Важко довіряти людям після зради.'],['Ufamy tej firmie od lat.','Ми довіряємо цій фірмі вже багато років.'],['Ona mi nie ufa.','Вона мені не довіряє.'],['Można mu ufać.','Йому можна довіряти.']],
 tips:`<ul><li>Для повсякденного вжитку досить трьох конструкцій: <b>Ufam + Д. в.</b>, <b>Nie ufam + Д. в.</b>, <b>Można ufać + Д. в.</b></li><li>Не плутай з wierzyć: <b>Wierzę ci</b> — «я вірю тому, що ти кажеш», а <b>Ufam ci</b> — «я можу на тебе покластися».</li></ul>`,
 t:[{k:'c',q:'Як сказати «Я тобі вірю» (вважаю, що ти кажеш правду)?',o:['Ufam ci','Wierzę ci','Wierzę w ciebie','Zaufam ci'],a:1,e:'Ufam ci — довіряю, можу покластися; Wierzę w ciebie — вірю в тебе, у твої сили.'},

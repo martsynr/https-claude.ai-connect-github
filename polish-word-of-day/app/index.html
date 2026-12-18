@@ -148,6 +148,7 @@ label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .lesson .big{font:400 24px/1.2 "DM Serif Display",Georgia,serif}
 .lesson h2{margin-top:34px}.lesson h2:first-child{margin-top:0}
 .steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.steps b{background:var(--redbg);color:#fff;padding:6px 14px;border-radius:99px;font-weight:600}.steps i{color:var(--mute);font-style:normal;font-size:20px}
+.der .dw{font:400 22px/1.1 "DM Serif Display",Georgia,serif;color:var(--red)}.der .dp{color:var(--mute);font-size:13px;font-weight:400}.der .pl:first-child{font-weight:500}.der .dx{grid-column:1;margin-top:4px}
 .lesson .sents{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
 #lesson{background:var(--soft)}
 .tips{background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;margin-top:24px}.tips h3{color:#fff}.tips ul{margin:0;padding-left:20px}.tips b{color:#fff}
@@ -402,8 +403,8 @@ function card(){
   const tb=document.querySelector('[data-up="w"]');tb.hidden=!(isT&&sb);if(!tb.classList.contains('on'))tb.querySelector('span').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
   mine();
   $('col').innerHTML=x.col.map(c=>`<span>${esc(c)}</span>`).join('');
-  $('lesson').hidden=!(x.more||x.sent||CJ[x.w]);
-  $('lessonw').innerHTML=cjHtml(x)+(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="s${i}"><i></i><span>${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:'');
+  $('lesson').hidden=!(x.more||x.der||x.sent||CJ[x.w]);
+  $('lessonw').innerHTML=cjHtml(x)+(x.more||[]).map(m=>`<h2>${esc(m.h)}</h2>${m.html}`).join('')+(x.der?`<h2>Похідні слова</h2><ul class="ex sents der">${x.der.map((d,i)=>`<li><span class="pl"><b class="dw">${esc(d.w)}</b> <span class="dp">${esc(d.pos)}</span> — ${esc(d.tr)}</span><span class="pl dx">${esc(d.ex[0])}</span><span class="uk">${esc(d.ex[1])}</span><button data-sd="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="d${i}"><i></i><span>${AUD[key(x.w)+'-d'+i]?'Перезаписати':'Записати'} приклад</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.sent?`<h2>${x.sent.length} речень на щодень</h2><ul class="ex sents">${x.sent.map((e,i)=>`<li><span class="pl">${i+1}. ${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-ss="${i}" aria-label="Послухати речення">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="s${i}"><i></i><span>${AUD[key(x.w)+'-s'+i]?'Перезаписати':'Записати'} речення</span></button>`:''}</li>`).join('')}</ul>`:'')+(x.tips?`<div class="tips"><h3>Запамʼятай</h3>${x.tips}</div>`:'');
   prog();
 }
 
@@ -466,6 +467,7 @@ document.addEventListener('click',e=>{
   if(d.cjt!==undefined){S.cjt=S.cjt||{};S.cjt[x.w]=+d.cjt;save();card();return $('cjs1').scrollIntoView({block:'nearest'})}
   if(d.cjn!==undefined){S.cj=S.cj||{};S.cj[x.w]=Math.min(2,(S.cj[x.w]||0)+1);save();card();return $('cjs'+(2+S.cj[x.w])).scrollIntoView({behavior:'smooth',block:'start'})}
   if(d.cjr!==undefined){S.cj[x.w]=0;save();card();return $('cjs1').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(d.sd!==undefined)return play(key(x.w)+'-d'+d.sd,x.der[+d.sd].ex[0]);
   if(d.ss!==undefined)return play(key(x.w)+'-s'+d.ss,x.sent[+d.ss][0]);
   if(d.up)return teacherRec(b,key(x.w)+(d.up==='w'?'':'-'+d.up));
   if(b.id==='tocls')return $('cls').scrollIntoView({behavior:'smooth'});
