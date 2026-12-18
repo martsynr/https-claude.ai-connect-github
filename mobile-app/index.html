@@ -1842,6 +1842,7 @@ function calc(el){
   el=el||($("#calcw")?$("#calcw"):app);
   const hs=[...H].sort((a,b)=>a.fao-b.fao);
   if(!CALC.h||!byId(CALC.h)){const r=hs.find(h=>short(h.name)==="Юніті")||hs[0];CALC={h:r.id,z:ui.zone,ins:16,area:100,gp:8000,oc:22000,...calcDefaults(r,ui.zone)}}
+  if(CALC.rs==null)CALC.rs=70;
   if(CALC.w1==null)Object.assign(CALC,{dm:10,w1:22,w2:14});
   if(CALC.wr==null)CALC.wr=150;
   if(CALC.prc==null)Object.assign(CALC,{prc:"wht",ypr:5,prr:"1",nmin:"",hum:3.5,pcl:0,kcl:0});
@@ -1854,7 +1855,7 @@ function calc(el){
     <div class="g2"><label>Зона<select name="z">${ZONES.map((z,i)=>`<option value="${i}" ${+c.z===i?"selected":""}>${z}</option>`).join("")}</select></label>${inp("area","Площа","га")}</div>
     <div class="g2">${inp("dens","Густота перед збиранням","тис./га")}${inp("ins","Страхова надбавка","%")}</div>
     <p class="hint" id="cdh"></p>
-    ${inp("price","Ціна посівної одиниці","₴")}
+    <div class="g2">${inp("rs","Міжряддя","см")}${inp("price","Ціна за п. о.","₴")}</div>
     <div class="res3" id="cr1"></div>
     <p class="note">Посівна одиниця — 80 тис. насінин. Ціни на насіння — станом на 1 грудня 2025. Розрахунок орієнтовний.</p>
     <button class="btn" type="button" data-order="calc">Замовити цей гібрид</button>`)}
@@ -1898,7 +1899,9 @@ function calcOut(){
   const f0=n=>Math.round(n).toLocaleString("uk-UA"),f1=n=>n.toLocaleString("uk-UA",{maximumFractionDigits:1}),f2=n=>n.toLocaleString("uk-UA",{maximumFractionDigits:2});
   const dh=$("#cdh");dh.innerHTML=h.dens[z]?`Рекомендовано для «${esc(ZONES[z])}»: <b>${esc(h.dens[z].replace("-","–"))} тис./га</b> перед збиранням${h.site&&h.site.rec[z]===false?" · у цій зоні гібрид не рекомендовано":""}.`:`Для цієї зони немає рекомендації по густоті.`;
   const seeds=num("dens")*1000*(1+num("ins")/100),units=seeds/UNIT,tot=Math.ceil(units*num("area")),sc=units*num("price");
+  const rs=num("rs"),perM=rs?seeds*rs/1e6:0,plM=rs?num("dens")*rs/1000:0;
   $("#cr1").innerHTML=`<div><b>${f1(seeds/1000)}</b>тис. насінин/га</div><div><b>${f2(units)}</b>п. о./га</div>
+    <div class="w"><b>${rs?f1(perM)+" шт./м":"—"}</b>${rs?`насінин на 1 м рядка · між насінинами ${f1(100/perM)} см · перед збиранням ${f1(plM)} рослин/м`:"вкажіть міжряддя"}</div>
     <div class="w"><b>${f0(tot)}</b>посівних одиниць на ${f1(num("area"))} га</div>
     <div class="w"><b>${num("price")?f0(sc)+" ₴":"—"}</b>насіння на 1 га${num("price")?` · ${f0(tot*num("price"))} ₴ на площу`:""}</div>`;
   const wrel=$("#cwr");if(wrel)wrel.innerHTML=wrBlock();
@@ -1923,7 +1926,7 @@ function calcOut(){
   const hs=(CALC.hist||[]).filter(x=>!(CALC.cur&&x.lbl===CALC.cur.lbl&&x.y===CALC.cur.y)),hb=$("#chist");
   if(hb)hb.innerHTML=hs.length?`<h4 class="cxs">Попередні розрахунки</h4><ul class="chl">${hs.map(x=>`<li><span><b>${esc(x.lbl)}</b> · ${f1(x.y)} т/га · опади ${f0(x.pr)} мм</span><em class="${x.wb<0?"neg":"pos"}">${x.wb<0?"дефіцит "+f0(-x.wb)+" мм":"+"+f0(x.wb)+" мм"}</em></li>`).join("")}</ul><button class="btn alt sm" type="button" data-chclr>Очистити</button>`:"";
   const st=(k,t)=>{const e=$("#cs_"+k);if(e)e.innerHTML=t};
-  st("n",`${esc(short(h.name))} · <b>${f2(units)} п. о./га</b> · ${f0(tot)} п. о. на ${f1(num("area"))} га`);
+  st("n",`${esc(short(h.name))} · <b>${f2(units)} п. о./га</b>${num("rs")?` · ${f1(seeds*num("rs")/1e6)} шт./м`:""} · ${f0(tot)} п. о. на ${f1(num("area"))} га`);
   st("e",`${f1(y)} т/га: внести <b>N ${f0(r5(bl.N))} · P ${f0(r5(bl.P))} · K ${f0(r5(bl.K))}</b> кг/га${cl&&wb<0?` · <b class="neg">дефіцит вологи ${f0(-wb)} мм</b>`:` · вода ${f0(wn)} мм`}`);
   st("w",!okw?"формула Дюваля":a<=bw?`зерно сухе · ${f2(m2)} при ${f1(bw)}%`:`усушка <b>${f2(X)}%</b> · ${f2(m1)} → ${f2(m2)}`);
   const eh=$("#ceh");if(eh)eh.innerHTML=`Площа ${f1(ar)} га — ${lc&&lc.ar?"за полем":"з «Норми висіву»"}.${cl?` Опади — норма за 10 років, ${esc(cl.src)}.`:""}${h.pot?` Потенціал ${esc(short(h.name))} — до ${f1(h.pot)} т/га.`:""}`;
