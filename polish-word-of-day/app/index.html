@@ -396,7 +396,7 @@ function card(){
   const d=at(off),x=W[idx(d)];
   $('dnum').textContent=d.getDate();
   $('dtxt').innerHTML=`${PLD[d.getDay()]}, ${d.getDate()} ${PLM[d.getMonth()]}<small>${UKD[d.getDay()]}, ${d.getDate()} ${UKM[d.getMonth()]} ${d.getFullYear()}</small>`;
-  $('w').textContent=x.w;$('tr').textContent=x.tr;$('ipa').textContent=x.ipa;$('pos').textContent=x.pos;
+  $('w').textContent=x.w;$('tr').textContent=x.tr;$('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').textContent=x.pos;
   $('note').textContent=x.note;$('ff').innerHTML=x.ff;$('forms').innerHTML=x.forms;
   $('ex').innerHTML=x.ex.map((e,i)=>`<li><span class="pl">${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-say="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&sb?`<button class="tup recbtn" data-up="e${i}"><i></i><span>${AUD[key(x.w)+'-e'+i]?'Перезаписати':'Записати'} приклад</span></button>`:''}</li>`).join('');
   $('saylbl').textContent=AUD[key(x.w)]?'Послухати вчителя':'Послухати';

@@ -270,7 +270,7 @@ footer{color:var(--mute);font-size:14px}
 <script>
 {
 const W=[
-{w:'ufać',ipa:'[у́фаць]',pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
+{w:'ufać',ipa:'',pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
 note:'Ufać — довіряти: йдеться про надійність, тобто чи можна на людину або річ покластися. Після ufać стоїть давальний відмінок (komu? czemu?): ufam ci, ufam lekarzowi.',
 ff:'<strong>Не плутайте з wierzyć!</strong> Wierzę ci — «я вірю тому, що ти кажеш». Ufam ci — «я можу на тебе покластися».',
 forms:'<b>ufam · ufasz · ufa · ufamy · ufacie · ufają</b> · доконаний вид <b>zaufać</b> (zaufałem, zaufam) · іменник <b>zaufanie</b>',
@@ -724,7 +724,7 @@ function card(){
   const d=at(off),x=W[idx(d)];
   $('dnum').textContent=d.getDate();
   $('dtxt').innerHTML=`${PLD[d.getDay()]}, ${d.getDate()} ${PLM[d.getMonth()]}<small>${UKD[d.getDay()]}, ${d.getDate()} ${UKM[d.getMonth()]} ${d.getFullYear()}</small>`;
-  $('w').textContent=x.w;$('tr').textContent=x.tr;$('ipa').textContent=x.ipa;$('pos').textContent=x.pos;
+  $('w').textContent=x.w;$('tr').textContent=x.tr;$('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').textContent=x.pos;
   $('note').textContent=x.note;$('ff').innerHTML=x.ff;$('forms').innerHTML=x.forms;
   $('ex').innerHTML=x.ex.map((e,i)=>`<li><span class="pl">${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-say="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&AS?`<button class="tup" data-up="e${i}">${AUD[key(x.w)+'-e'+i]?'Перезаписати':'Записати'} приклад</button>`:''}</li>`).join('');
   $('saylbl').textContent=AUD[key(x.w)]?'Послухати вчителя':'Послухати';
