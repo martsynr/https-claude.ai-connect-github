@@ -62,6 +62,9 @@ button:disabled{cursor:default}
 .prog{display:flex;gap:6px}.prog i{width:28px;height:8px;border-radius:4px;background:var(--line)}
 .prog i.y{background:var(--ok)}.prog i.n{background:var(--bad)}
 
+.pic{margin:20px 0 0;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.35)}.pic img{display:block;width:100%;height:auto;aspect-ratio:3/4}
+.pic figcaption{padding:12px 18px 14px}.pic b{font:400 22px/1.2 "DM Serif Display",Georgia,serif;display:block}.pic span{color:var(--mute)}
+@media(max-width:860px){.pic{max-width:420px;margin-inline:auto}}
 .info p{margin:0 0 14px;max-width:68ch}
 @media(min-width:861px){.info{padding-top:76px}}
 .ff{background:var(--paper);border-left:4px solid var(--red);border-radius:0 12px 12px 0;padding:14px 18px;margin:0 0 18px}
@@ -196,6 +199,7 @@ footer{color:var(--mute);font-size:14px}
 
 <section id="hero" class="band">
   <div class="wrap hero">
+    <div class="lcol">
     <article class="page" aria-label="Сторінка календаря">
       <div class="rings"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="date"><big id="dnum"></big><div id="dtxt"></div></div>
@@ -212,6 +216,8 @@ footer{color:var(--mute);font-size:14px}
       </div>
       <div class="tear"><span id="ptxt"></span><div class="prog" id="prog"></div></div>
     </article>
+    <figure class="pic" id="pic" hidden><img id="picimg" alt=""><figcaption><b id="picpl"></b> <span id="picuk"></span></figcaption></figure>
+    </div>
 
     <div class="info">
       <h3>Що це означає</h3>
@@ -270,7 +276,7 @@ footer{color:var(--mute);font-size:14px}
 <script>
 {
 const W=[
-{w:'ufać',ipa:'',pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
+{w:'ufać',ipa:'',img:'img/ufac.webp',imgAlt:'Дитина стрибає з помосту в руки тата',imgCap:['Dziecko ufa tacie.','Дитина довіряє татові.'],pos:'дієслово, недок. вид',tr:'довіряти, покладатися на когось',
 note:'Ufać — довіряти: йдеться про надійність, тобто чи можна на людину або річ покластися. Після ufać стоїть давальний відмінок (komu? czemu?): ufam ci, ufam lekarzowi.',
 ff:'<strong>Не плутайте з wierzyć!</strong> Wierzę ci — «я вірю тому, що ти кажеш». Ufam ci — «я можу на тебе покластися».',
 forms:'<b>ufam · ufasz · ufa · ufamy · ufacie · ufają</b> · доконаний вид <b>zaufać</b> (zaufałem, zaufam) · іменник <b>zaufanie</b>',
@@ -724,7 +730,8 @@ function card(){
   const d=at(off),x=W[idx(d)];
   $('dnum').textContent=d.getDate();
   $('dtxt').innerHTML=`${PLD[d.getDay()]}, ${d.getDate()} ${PLM[d.getMonth()]}<small>${UKD[d.getDay()]}, ${d.getDate()} ${UKM[d.getMonth()]} ${d.getFullYear()}</small>`;
-  $('w').textContent=x.w;$('tr').textContent=x.tr;$('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').textContent=x.pos;
+  $('w').textContent=x.w;$('tr').textContent=x.tr;$('pic').hidden=!x.img;if(x.img){$('picimg').src=x.img;$('picimg').alt=x.imgAlt||'';$('picpl').textContent=x.imgCap?x.imgCap[0]:'';$('picuk').textContent=x.imgCap?x.imgCap[1]:''}
+  $('ipa').textContent=x.ipa;$('ipa').hidden=!x.ipa;$('pos').textContent=x.pos;
   $('note').textContent=x.note;$('ff').innerHTML=x.ff;$('forms').innerHTML=x.forms;
   $('ex').innerHTML=x.ex.map((e,i)=>`<li><span class="pl">${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-say="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&AS?`<button class="tup" data-up="e${i}">${AUD[key(x.w)+'-e'+i]?'Перезаписати':'Записати'} приклад</button>`:''}</li>`).join('');
   $('saylbl').textContent=AUD[key(x.w)]?'Послухати вчителя':'Послухати';
