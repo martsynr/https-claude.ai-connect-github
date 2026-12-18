@@ -101,6 +101,27 @@ textarea{font:inherit;font-size:16px;width:100%;min-height:84px;border:1px solid
 .fb.i{background:var(--soft)}
 .fb b{color:var(--ink)}
 .hint{font-size:14px;color:var(--mute)}
+label.btn{display:inline-flex;align-items:center;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 16px}
+label.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.mine{margin-top:18px}
+.mine video,.mine audio,.st video,.st audio{width:100%;max-width:420px;max-height:260px;border-radius:10px;background:#000}
+.mine audio,.st audio{background:none}
+.tnote{background:var(--soft);border-radius:10px;padding:10px 14px}
+.tup{min-height:36px;font-size:14px;padding:0 10px;border-style:dashed}
+.ex .tup{grid-column:1/-1;justify-self:start;margin-top:4px;width:auto;grid-row:auto}
+#cls{border-top:6px solid var(--red)}
+.st{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;background:var(--paper)}
+.st h3{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin-bottom:6px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);margin-bottom:12px}.sum b{color:var(--ink)}
+.dy{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 18px}
+@media(max-width:700px){.dy{grid-template-columns:minmax(0,1fr)}}
+.dy .wd{font:400 22px/1.1 "DM Serif Display",Georgia,serif}
+.dy ul{margin:0;padding-left:18px}.dy li{margin-bottom:4px}
+.ok{color:var(--ok)}.er{color:var(--bad)}
+.dy textarea{min-height:60px}
+.dy audio,.dy video{display:block;margin:8px 0}.dy label{display:block;margin-top:6px}
+.bar{height:10px;border-radius:5px;background:var(--badbg);overflow:hidden;max-width:420px}.bar i{display:block;height:100%;background:var(--ok)}
 #done{display:none;margin-top:18px;background:var(--redbg);color:#fff;border-radius:16px;padding:18px 22px;font-size:18px}
 #done.on{display:block}
 
@@ -129,6 +150,7 @@ footer{color:var(--mute);font-size:14px}
       <button id="prev" aria-label="Попередній день">← Учора</button>
       <button id="today">Сьогодні</button>
       <button id="next" aria-label="Наступний день">Далі →</button>
+      <button id="tocls" hidden>Учні</button>
     </div>
   </div>
 </header>
@@ -144,8 +166,10 @@ footer{color:var(--mute);font-size:14px}
         <div class="meta">
           <span class="ipa" id="ipa"></span>
           <span class="tag" id="pos"></span>
-          <button class="say" id="say"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Послухати</button>
+          <button class="say" id="say"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="saylbl">Послухати</span></button>
+          <button class="tup" data-up="w" hidden>Записати свою вимову</button>
         </div>
+        <input type="file" id="tfile" accept="audio/*,video/*,.m4a,.mp4,.webm,.mov" hidden>
       </div>
       <div class="tear"><span id="ptxt"></span><div class="prog" id="prog"></div></div>
     </article>
@@ -169,6 +193,25 @@ footer{color:var(--mute);font-size:14px}
     <h2>Завдання дня</h2>
     <div class="tasks" id="tasks"></div>
     <div id="done"></div>
+    <div class="task mine" id="mine" hidden>
+      <div class="k">5 · Прочитай уголос</div>
+      <div class="q">Прочитай слово й три приклади та надішли запис учителю.</div>
+      <div class="hint">Відео з фронтальної камери або аудіофайл у форматі m4a, mp4 чи webm (до 30 МБ). Запис і твої відповіді бачить лише вчитель.</div>
+      <div class="row">
+        <label class="btn pri">Записати відео<input type="file" id="recv" accept="video/*" capture="user" hidden></label>
+        <label class="btn">Вибрати аудіофайл<input type="file" id="reca" accept="audio/*,video/mp4,video/webm,.m4a,.mp4,.webm,.mov" hidden></label>
+      </div>
+      <div id="recst"></div>
+      <div id="tn"></div>
+    </div>
+  </div>
+</section>
+
+<section id="cls" class="band" hidden>
+  <div class="wrap">
+    <h2>Учні</h2>
+    <div class="row" style="margin-bottom:16px"><button id="clsre">Оновити</button><span class="hint" id="clsh"></span></div>
+    <div id="clsl"></div>
   </div>
 </section>
 
@@ -179,7 +222,7 @@ footer{color:var(--mute);font-size:14px}
   </div>
 </section>
 
-<footer class="band"><div class="wrap">Нове слово з’являється щоночі о 00:00 за вашим часом. Прогрес зберігається лише в цьому браузері. Озвучення працює, якщо в системі є польський голос.</div></footer>
+<footer class="band"><div class="wrap">Нове слово з’являється щоночі о 00:00 за вашим часом. Відповіді й записи зберігаються в застосунку, і вчитель бачить їх у розділі «Учні». Якщо вчитель ще не записав вимову слова, його читає голос браузера.</div></footer>
 
 <script>
 {
@@ -562,7 +605,11 @@ function card(){
   $('dtxt').innerHTML=`${PLD[d.getDay()]}, ${d.getDate()} ${PLM[d.getMonth()]}<small>${UKD[d.getDay()]}, ${d.getDate()} ${UKM[d.getMonth()]} ${d.getFullYear()}</small>`;
   $('w').textContent=x.w;$('tr').textContent=x.tr;$('ipa').textContent=x.ipa;$('pos').textContent=x.pos;
   $('note').textContent=x.note;$('ff').innerHTML=x.ff;$('forms').innerHTML=x.forms;
-  $('ex').innerHTML=x.ex.map((e,i)=>`<li><span class="pl">${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-say="${i}" aria-label="Послухати приклад">${SPK}</button></li>`).join('');
+  $('ex').innerHTML=x.ex.map((e,i)=>`<li><span class="pl">${esc(e[0])}</span><span class="uk">${esc(e[1])}</span><button data-say="${i}" aria-label="Послухати приклад">${SPK}</button>${isT&&AS?`<button class="tup" data-up="e${i}">${AUD[key(x.w)+'-e'+i]?'Перезаписати':'Записати'} приклад</button>`:''}</li>`).join('');
+  $('saylbl').textContent=AUD[key(x.w)]?'Послухати вчителя':'Послухати';
+  document.querySelector('[data-up="w"]').hidden=!(isT&&AS);
+  document.querySelector('[data-up="w"]').textContent=AUD[key(x.w)]?'Перезаписати вимову':'Записати свою вимову';
+  mine();
   $('col').innerHTML=x.col.map(c=>`<span>${esc(c)}</span>`).join('');
   prog();
 }
@@ -580,7 +627,7 @@ function prog(){
 
 const kb='<div class="kb">'+['ą','ć','ę','ł','ń','ó','ś','ź','ż'].map(c=>`<button data-k="${c}" tabindex="-1">${c}</button>`).join('')+'</div>';
 
-function mark(i,v){const r=rec(at(off));if(r.r[i]===null){r.r[i]=v;save();prog()}}
+function mark(i,v,a){const r=rec(at(off));if(r.r[i]===null){r.r[i]=v;r.a=r.a||['','','',''];r.a[i]=String(a??'').slice(0,300);save();push(ds(at(off)));prog()}}
 
 function tasks(){
   const x=W[idx(at(off))],r=rec(at(off)).r;
@@ -620,29 +667,34 @@ document.addEventListener('mousedown',e=>{if(e.target.closest('[data-k]'))e.prev
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset,x=W[idx(at(off))];
-  if(b.id==='say')return say(x.w);
-  if(d.say!==undefined)return say(x.ex[+d.say][0]);
+  if(b.id==='say')return play(key(x.w),x.w);
+  if(d.say!==undefined)return play(key(x.w)+'-e'+d.say,x.ex[+d.say][0]);
+  if(d.up){upKey=key(x.w)+(d.up==='w'?'':'-'+d.up);return $('tfile').click()}
+  if(b.id==='tocls')return $('cls').scrollIntoView({behavior:'smooth'});
+  if(b.id==='clsre')return loadClass();
+  if(d.note){const [u,k]=d.note.split('|'),v=$('n-'+u+'-'+k).value.trim().slice(0,1000);b.disabled=true;
+    db.doc(`results/${u}/notes/${k}`).set({t:v,at:Date.now()}).then(()=>{b.textContent='Збережено'},()=>{b.textContent='Не вдалося зберегти'}).finally(()=>{b.disabled=false;setTimeout(()=>b.textContent='Зберегти коментар',2000)});return}
   if(b.id==='prev'){off--;return go()}
   if(b.id==='next'){if(off<0)off++;return go()}
   if(b.id==='today'){off=0;return go()}
   if(d.day!==undefined){off=+d.day;go();return $('hero').scrollIntoView({behavior:'smooth'})}
   if(d.k){const inp=lastIn&&lastIn.closest('.task')?lastIn:b.closest('.task').querySelector('input,textarea');if(!inp||inp.disabled)return;const s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+d.k+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+1,s+1);return}
-  if(d.c!==undefined){const i=+d.c,t=x.t[i],ok=+d.j===t.a;if(!ok)b.classList.add('n');mark(i,ok);return solved(i,ok)}
+  if(d.c!==undefined){const i=+d.c,t=x.t[i],ok=+d.j===t.a;if(!ok)b.classList.add('n');mark(i,ok,t.o[+d.j]);return solved(i,ok)}
   if(d.g!==undefined){const i=+d.g,t=x.t[i],v=$('g'+i).value;if(!v.trim())return fb(i,'i','Впишіть слово.');
-    if(norm(v)===norm(t.a)){mark(i,true);return solved(i,true)}
-    if(flat(v)===flat(t.a)){mark(i,true);return solved(i,true,`Майже ідеально! Не забудьте діакритику: <b>${esc(t.a)}</b>`)}
-    mark(i,false);return solved(i,false)}
+    if(norm(v)===norm(t.a)){mark(i,true,v);return solved(i,true)}
+    if(flat(v)===flat(t.a)){mark(i,true,v);return solved(i,true,`Майже ідеально! Не забудьте діакритику: <b>${esc(t.a)}</b>`)}
+    mark(i,false,v);return solved(i,false)}
   if(d.op!==undefined){const i=+d.op;order[i].push(pool[i].splice(+d.n,1)[0]);return drawOrder(i)}
   if(d.ob!==undefined){const i=+d.ob;pool[i].push(order[i].splice(+d.n,1)[0]);return drawOrder(i)}
   if(d.or!==undefined){const i=+d.or;pool[i]=shuffle(pool[i].concat(order[i]));order[i]=[];return drawOrder(i)}
   if(d.o!==undefined){const i=+d.o,t=x.t[i];if(pool[i].length)return fb(i,'i','Використайте всі слова.');
-    const s=order[i].join(' '),ok=[t.s,...(t.alt||[])].some(a=>norm(a)===norm(s));mark(i,ok);return solved(i,ok)}
+    const s=order[i].join(' '),ok=[t.s,...(t.alt||[])].some(a=>norm(a)===norm(s));mark(i,ok,s);return solved(i,ok)}
   if(d.t!==undefined){const i=+d.t,t=x.t[i],v=$('t'+i).value;if(!v.trim())return fb(i,'i','Напишіть свій переклад.');
-    if(norm(v)===norm(t.pl)){mark(i,true);return solved(i,true)}
+    if(norm(v)===norm(t.pl)){mark(i,true,v);return solved(i,true)}
     $('task'+i).querySelectorAll('textarea,[data-t],[data-k]').forEach(e=>e.disabled=true);
     return fb(i,'i',`Зразок: <b>${esc(t.pl)}</b><br>Порівняйте зі своїм варіантом. Ваш переклад правильний?<div class="row" style="margin-top:8px"><button data-sg="${i}" data-v="1">Так, правильно</button><button data-sg="${i}" data-v="0">Ні, була помилка</button></div>`)}
-  if(d.sg!==undefined){const i=+d.sg,ok=d.v==='1';mark(i,ok);return solved(i,ok)}
-  if(d.again!==undefined){const i=+d.again,r=rec(at(off));r.r[i]=null;save();tasks();prog();return}
+  if(d.sg!==undefined){const i=+d.sg,ok=d.v==='1';mark(i,ok,$('t'+i).value);return solved(i,ok)}
+  if(d.again!==undefined){const i=+d.again,r=rec(at(off));r.r[i]=null;if(r.a)r.a[i]='';save();push(ds(at(off)));tasks();prog();return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.sent input')){e.preventDefault();e.target.closest('.task').querySelector('[data-g]').click()}});
 
@@ -653,6 +705,80 @@ function days(){
     h+=`<button data-day="${o}" class="${o===off?'cur':''}"><small>${o===0?'Сьогодні':PLD[d.getDay()]+', '+d.getDate()}</small><b>${esc(x.w)}</b>${st}</button>`}
   $('days').innerHTML=h;
 }
+
+/* ---------- shared data: teacher audio, student results ---------- */
+let db=null,U=null,AS=null,me=null,isT=false,AUD={},upKey='',NOTE={};
+const key=w=>flat(w).replace(/ /g,'-');
+const player=new Audio();
+function play(k,text){const a=AUD[k];if(!a)return say(text);try{speechSynthesis.cancel()}catch(e){}player.src='/_blob/'+a.id;player.play().catch(()=>say(text))}
+const upType=f=>{const n=(f.name||'').toLowerCase(),t=f.type||'';if(/webm/.test(t)||/\.webm$/.test(n))return'video/webm';if(/mp4|m4a|quicktime/.test(t)||/\.(m4a|mp4|mov)$/.test(n))return'video/mp4';return null};
+async function upload(f){const ty=upType(f);if(!ty)throw new Error('Цей формат не підтримується. Потрібен файл m4a, mp4, mov або webm.');if(f.size>30*1024*1024)throw new Error('Файл завеликий: максимум 30 МБ. Запишіть коротше.');const r=await AS.upload(new Blob([f],{type:ty}));return{id:r.id,t:(f.type||'').startsWith('audio')||/\.m4a$/i.test(f.name)?'a':'v'}}
+const media=r=>r.t==='a'?`<audio controls preload="none" src="/_blob/${esc(r.id)}"></audio>`:`<video controls playsinline preload="metadata" src="/_blob/${esc(r.id)}"></video>`;
+
+const queue={};
+function push(k){if(!db||!me)return;const r=S.d[k];if(!r)return;
+  const data={w:r.w,r:r.r,a:r.a||['','','',''],rec:r.rec||null,at:Date.now()};
+  queue[k]=(queue[k]||Promise.resolve()).then(()=>db.doc(`results/${me}/days/${k}`).set(data)).then(()=>db.doc('results/'+me).set({at:Date.now()})).catch(()=>{});}
+
+function mine(){
+  const box=$('mine');box.hidden=!(db&&me&&AS&&!isT);if(box.hidden)return;
+  const k=ds(at(off)),r=S.d[k];
+  $('recst').innerHTML=r&&r.rec?`<div class="fb y">Запис надіслано вчителю. Можна записати ще раз — новий замінить попередній.</div>${media(r.rec)}`:'';
+  const n=NOTE[k];$('tn').innerHTML=n&&n.t?`<div class="tnote"><b>Коментар учителя:</b> ${esc(n.t)}</div>`:'';
+}
+
+async function onRec(e){const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('recst').innerHTML='<div class="fb i">Надсилаю запис…</div>';
+  try{const r=rec(at(off));r.rec=await upload(f);save();push(ds(at(off)));mine()}
+  catch(err){$('recst').innerHTML=`<div class="fb n">${esc(err.message||'Не вдалося надіслати запис.')}</div>`}}
+$('recv').addEventListener('change',onRec);$('reca').addEventListener('change',onRec);
+
+$('tfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!upKey)return;const k=upKey,lbl=$('saylbl');lbl.textContent='Завантажую…';
+  try{const r=await upload(f),old=AUD[k];await db.doc('audio/'+k).set(r);if(old&&old.id!==r.id)AS.delete(old.id).catch(()=>{})}
+  catch(err){lbl.textContent='Помилка';$('ptxt').textContent=err.message||'Не вдалося завантажити файл.';}});
+
+async function loadClass(){
+  const L=$('clsl');$('clsh').textContent='Завантажую…';
+  try{
+    const s=await db.collection('results').get(),ids=s.docs.map(d=>d.id).filter(i=>i!==me);
+    const ps=ids.length?await U.profiles(ids).catch(()=>({})):{};
+    const rows=await Promise.all(ids.map(async id=>{const [d,n]=await Promise.all([db.collection(`results/${id}/days`).get(),db.collection(`results/${id}/notes`).get()]);
+      const notes={};n.docs.forEach(x=>notes[x.id]=x.data());return{id,name:(ps[id]&&ps[id].name)||'Учень без імені',days:d.docs.map(x=>({k:x.id,...x.data()})).sort((a,b)=>a.k<b.k?1:-1),notes}}));
+    if(!rows.length){L.innerHTML='<p class="hint">Поки що жоден учень не відповідав. Поділіться сторінкою з учнями, і їхні результати зʼявляться тут.</p>';$('clsh').textContent='';return}
+    L.innerHTML=rows.map(st=>{
+      const all=st.days.flatMap(d=>d.r||[]).filter(v=>v!==null),ok=all.filter(v=>v===true).length,pc=all.length?Math.round(ok/all.length*100):0;
+      const recs=st.days.filter(d=>d.rec).length;
+      const days=st.days.slice(0,14).map(d=>{const w=W.find(x=>x.w===d.w);
+        const li=(d.r||[]).map((v,i)=>{if(v===null)return'';const t=w&&w.t[i],ans=(d.a||[])[i]||'';
+          const right=t?(t.k==='c'?t.o[t.a]:t.k==='g'?t.a:t.k==='o'?t.s:t.pl):'';
+          return v?`<li class="ok">${i+1}. ${KIND[t?t.k:'c']}: правильно${ans?' — «'+esc(ans)+'»':''}</li>`:`<li class="er">${i+1}. ${KIND[t?t.k:'c']}: відповів «${esc(ans)}», правильно «${esc(right)}»</li>`}).join('');
+        const n=st.notes[d.k],nid=`n-${st.id}-${d.k}`;
+        return `<div class="dy"><div><div class="hint">${esc(d.k.split('-').reverse().join('.'))}</div><div class="wd">${esc(d.w||'')}</div><div class="hint">${(d.r||[]).filter(v=>v===true).length} з 4 правильно</div></div>
+        <div><ul>${li||'<li class="hint">Завдання ще не виконано</li>'}</ul>${d.rec?media(d.rec):''}
+        <label class="hint" for="${esc(nid)}">Коментар для учня</label><textarea id="${esc(nid)}">${esc(n&&n.t||'')}</textarea><div class="row" style="margin-top:6px"><button data-note="${esc(st.id+'|'+d.k)}">Зберегти коментар</button></div></div></div>`}).join('');
+      return `<div class="st"><h3>${esc(st.name)}</h3><div class="sum"><span><b>${st.days.length}</b> днів</span><span><b>${ok}</b> правильно</span><span><b>${all.length-ok}</b> помилок</span><span><b>${pc}%</b> точність</span><span><b>${recs}</b> записів</span></div><div class="bar"><i style="width:${pc}%"></i></div>${days}</div>`}).join('');
+    $('clsh').textContent='Оновлено о '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){$('clsh').textContent='Не вдалося завантажити результати.'}
+}
+
+(async()=>{
+  const C=window.claude;if(!C||!C.use)return;
+  [U,db,AS]=await Promise.all(['user','db','assets'].map(n=>C.use(n).catch(()=>null)));
+  if(U){try{me=await U.id()}catch(e){}try{isT=!!(await U.isOwner())}catch(e){}}
+  if(!db)return;
+  db.collection('audio').onSnapshot(s=>{AUD={};s.docs.forEach(d=>AUD[d.id]=d.data());card()},()=>{});
+  if(isT){$('cls').hidden=false;$('tocls').hidden=false;loadClass()}
+  else if(me){
+    try{const s=await db.collection(`results/${me}/days`).get();
+      if(!s.metadata||!s.metadata.fromCache)s.docs.forEach(d=>{const v=d.data(),l=S.d[d.id],n=x=>x?x.r.filter(y=>y!==null).length:0;
+        if(!l||n(v)>=n(l))S.d[d.id]={w:v.w,r:v.r.slice(),a:(v.a||[]).slice(),rec:v.rec||null}});
+      save();
+      Object.keys(S.d).forEach(k=>{if(!s.docs.some(d=>d.id===k)&&S.d[k].r.some(v=>v!==null))push(k)});
+    }catch(e){}
+    db.collection(`results/${me}/notes`).onSnapshot(s=>{NOTE={};s.docs.forEach(d=>NOTE[d.id]=d.data());mine()},()=>{});
+  }
+  go();
+})();
 
 function go(){card();tasks();prog();window.claude?.hot?.snapshot?.(()=>({off}))}
 
