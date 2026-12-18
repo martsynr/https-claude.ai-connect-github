@@ -348,6 +348,7 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .nu.nN{--nc:light-dark(#2f7d4f,#8fd27a)}.nu.nP{--nc:light-dark(#c0412a,#ff9a84)}.nu.nK{--nc:light-dark(#b07d00,#f2c200)}.nu.nMg{--nc:light-dark(#6f8a00,#c4d40f)}.nu.nS{--nc:light-dark(#9a6a00,#e8b84a)}.nu.nT{--nc:light-dark(#0b3b29,#cfe0c6)}
 .res3>.w{grid-column:1/-1;background:var(--deep);color:#cfe0c6}.res3>.w b{color:#fff}
 .res3>.nb b{font-size:15px;line-height:1.35}
+.res3>.w.po{background:var(--corn);color:var(--deep);display:flex;align-items:center;gap:12px;font-weight:600}.res3>.w.po b{color:var(--deep);font-size:22px}.poi{flex:none;width:44px;height:44px;display:grid;place-items:center}.poi svg{width:40px;height:40px;stroke:var(--deep);color:var(--deep)}
 .res3>.w:last-child{background:var(--panel);color:var(--mut)}.res3>.w:last-child b{color:var(--ink)}
 .res3 .pos b{color:light-dark(#14513a,#9fd88d)}.res3 .neg b{color:var(--red)}.res3>.w.pos b{color:var(--lime)}.res3>.w.neg b{color:#ff9a84}
 .kbh{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:128px;padding:16px;border:0;border-radius:18px;background:var(--deep);color:#fff;text-align:left;cursor:pointer;font:inherit}
@@ -1914,7 +1915,7 @@ function calcOut(){
   $("#cr1").innerHTML=`<div><b>${f1(seeds/1000)}</b>тис. насінин/га</div><div><b>${f2(units)}</b>п. о./га</div>
     ${mm?`<div class="w"><b>${rs?f1(num("dens"))+" тис./га":"—"}</b>${rs?`рослин перед збиранням · між насінинами ${perM?f1(100/perM):"—"} см · ${f1(plM)} рослин/м`:"вкажіть міжряддя"}</div>`
     :`<div class="w"><b>${rs?f1(perM)+" шт./м":"—"}</b>${rs?`насінин на 1 м рядка · між насінинами ${perM?f1(100/perM):"—"} см · перед збиранням ${f1(plM)} рослин/м`:"вкажіть міжряддя"}</div>`}
-    <div class="w"><b>${f0(tot)}</b>посівних одиниць на ${f1(num("area"))} га</div>
+    <div class="w po"><span class="poi" aria-hidden="true">${HICO.cat}</span><span><b>${f0(tot)}</b>посівних одиниць на ${f1(num("area"))} га</span></div>
     <div class="w"><b>${num("price")?f0(sc)+" ₴":"—"}</b>насіння на 1 га${num("price")?` · ${f0(tot*num("price"))} ₴ на площу`:""}</div>`;
   const wrel=$("#cwr");if(wrel)wrel.innerHTML=wrBlock();
   const lc=calcLoc(),cl=lc&&lc.p&&!LOCKED()?lc:null,y=num("yld"),ar=lc&&lc.ar?lc.ar:num("area"),nu=k=>y*NUTR[k],wn=y*WPT/10,pr=cl?cl.p:0,av=num("wr")+pr,wb=av-wn;
