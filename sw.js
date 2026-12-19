@@ -1,5 +1,5 @@
 // Офлайн-кеш і пуш-сповіщення
-const CACHE = "agro-v139";
+const CACHE = "agro-v140";
 const FILES = ["./", "index.html", "manifest.webmanifest", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "privacy.html", "terms.html", "install-ios.html",
   "vendor/fonts/montserrat-cyrillic.woff2","vendor/fonts/montserrat-latin.woff2","vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js"];
 
@@ -28,7 +28,7 @@ self.addEventListener("push", e => {
   if (!p) return;
   const n = p.notification || {}, d = p.data || {}, title = n.title || d.title;
   if (!title) return;
-  if (d.kind === "mgr") return; // сповіщення менеджеру про заявку — не в «Сповіщення» клієнта
+  if (d.kind === "mgr" || d.kind === "chat") return; // заявки менеджеру; відповіді в чаті застосунок додає сам // сповіщення менеджеру про заявку — не в «Сповіщення» клієнта
   const m = { id: "p_" + (p.fcmMessageId || p.messageId || Date.now()), t: Date.now(), kind: "push", read: false, title: String(title).slice(0, 200),
     body: String(n.body || d.body || "").slice(0, 1000), link: String((p.fcmOptions && p.fcmOptions.link) || n.click_action || d.link || "").slice(0, 500) };
   e.waitUntil(IDB().then(db => new Promise(ok => { const tx = db.transaction("m", "readwrite"); tx.objectStore("m").put(m); tx.oncomplete = ok; tx.onerror = ok; }))

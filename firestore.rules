@@ -124,6 +124,37 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Переписка за заявкою: threads/{orderId} — створює менеджер (лише для заявки клієнта з обліковим записом),
+    // клієнт бачить і доповнює тільки свої треди. Повідомлення msgs/* не змінюються й не видаляються.
+    match /threads/{id} {
+      function own() { return request.auth != null && resource.data.uid == request.auth.uid; }
+      allow read: if isManager() || own();
+      allow create: if isManager()
+        && request.resource.data.keys().hasOnly(['uid','name','hybrid','lm','lmBy','lmT','created'])
+        && request.resource.data.uid is string
+        && get(/databases/$(database)/documents/orders/$(id)).data.uid == request.resource.data.uid
+        && str(request.resource.data.name, 0, 80) && str(request.resource.data.hybrid, 0, 60)
+        && request.resource.data.lmBy == 'm' && str(request.resource.data.lmT, 1, 100)
+        && request.resource.data.lm == request.time && request.resource.data.created == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lm','lmBy','lmT'])
+        && request.resource.data.lm == request.time && str(request.resource.data.lmT, 1, 100)
+        && ((isManager() && request.resource.data.lmBy == 'm') || (own() && request.resource.data.lmBy == 'c'));
+      allow delete: if false;
+
+      match /msgs/{mid} {
+        function th() { return getAfter(/databases/$(database)/documents/threads/$(id)).data; }
+        allow read: if isManager()
+          || (request.auth != null && get(/databases/$(database)/documents/threads/$(id)).data.uid == request.auth.uid);
+        allow create: if request.resource.data.keys().hasOnly(['t','by','name','created'])
+          && str(request.resource.data.t, 1, 1000) && str(request.resource.data.name, 0, 60)
+          && request.resource.data.created == request.time
+          && th().lm == request.time && th().lmBy == request.resource.data.by
+          && ((request.resource.data.by == 'm' && isManager())
+            || (request.resource.data.by == 'c' && request.auth != null && th().uid == request.auth.uid));
+        allow update, delete: if false;
+      }
+    }
+
     // Фото до заявки: стиснений JPEG (data URL) до ~800 КБ, лише до щойно створеної заявки з фото.
     match /photos/{id} {
       allow create: if request.resource.data.keys().hasOnly(['order','n','img','uid','created'])
