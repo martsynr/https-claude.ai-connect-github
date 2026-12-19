@@ -15,6 +15,13 @@ gcloud config set project mais-2a69b
 gcloud functions deploy notify-manager --gen2 --region=europe-central2 --runtime=nodejs22 --source=. --entry-point=notifyManager --no-allow-unauthenticated --trigger-location=europe-central2 --trigger-event-filters="type=google.cloud.firestore.document.v1.created" --trigger-event-filters="database=(default)" --trigger-event-filters-path-pattern="document=orders/{id}"
 gcloud functions deploy notify-manager-reviews --gen2 --region=europe-central2 --runtime=nodejs22 --source=. --entry-point=notifyManager --no-allow-unauthenticated --trigger-location=europe-central2 --trigger-event-filters="type=google.cloud.firestore.document.v1.created" --trigger-event-filters="database=(default)" --trigger-event-filters-path-pattern="document=reviews/{id}"
 ```
+**Переписка (19.12.2026):** третя функція з тим самим кодом — `notify-chat` (тригер `threads/{id}/msgs/{mid}`):
+відповідь менеджера → пуш клієнту (його токени `users/{uid}.push`), повідомлення клієнта → пуш менеджерам.
+```bash
+gcloud functions deploy notify-chat --gen2 --region=europe-central2 --runtime=nodejs22 --source=. --entry-point=notifyManager --no-allow-unauthenticated --trigger-location=europe-central2 --trigger-event-filters="type=google.cloud.firestore.document.v1.created" --trigger-event-filters="database=(default)" --trigger-event-filters-path-pattern="document=threads/{id}/msgs/{mid}"
+```
+Після зміни index.js оновіть усі три функції (код спільний).
+
 Оновлення коду — ті самі команди повторно. Журнал: `gcloud functions logs read notify-manager --region=europe-central2 --limit=20`.
 
 Перевірка: менеджер у застосунку → Профіль → «Заявки клієнтів» → «Увімкнути» (дозволити сповіщення);

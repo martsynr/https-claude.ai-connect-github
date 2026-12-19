@@ -408,6 +408,11 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .loyn{font:800 14px Montserrat,sans-serif;color:var(--deep);background:var(--lime);border-radius:99px;padding:5px 10px;white-space:nowrap}
 .loyo{margin:4px 0 0}.st{color:var(--corn);letter-spacing:1px}.revs-avg{margin:0 0 10px}.revs-avg .st{font-size:18px}.rev{cursor:default}.revt{margin:8px 0 0;white-space:pre-wrap;font-size:15px}
 .stars{display:flex;gap:6px;margin:0 0 12px}.stars button{font-size:34px;line-height:1;background:none;border:0;padding:2px;color:var(--line);cursor:pointer}.stars button.on{color:var(--corn)}
+.chm{display:flex;flex-direction:column;gap:6px;max-height:52vh;min-height:90px;overflow:auto;padding:4px 2px;margin:10px 0}.chm>.note{margin:auto;text-align:center}
+.chb{max-width:84%;align-self:flex-start;background:var(--panel);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.chb.me{align-self:flex-end;background:var(--deep);color:#fff;border-radius:16px 16px 4px 16px}.chb time{display:block;font-size:11px;opacity:.7;margin-top:3px}
+.chin{display:flex;gap:8px;align-items:flex-end}.chin textarea{flex:1;min-height:46px;max-height:140px;resize:vertical;font:inherit}.chin .btn{width:auto;flex:none;min-height:46px;margin:0;padding:0 14px;display:grid;place-items:center}.chin .btn svg{width:22px;height:22px}
+.chn{background:light-dark(#fff6d6,#4a3d0a);border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:14px}.chn b{display:block}
+.thl{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.thl:first-of-type{border-top:0}.thl>span{flex:1;min-width:0}.thl b{display:block}.thl .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.thl i{font-style:normal;font-size:12px;font-weight:700;background:var(--corn);color:#0b3b29;border-radius:10px;padding:2px 8px}
 .ocm{background:var(--panel);border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:14px;white-space:pre-wrap}
 .mgrl{display:flex;align-items:center;text-decoration:none;color:inherit;margin-bottom:12px}
 .uidn{font-size:11px;text-align:center}.uidn span{user-select:all;font-family:ui-monospace,monospace}
@@ -2053,6 +2058,7 @@ function profile(){
   app.innerHTML=`${acctBlock()||`<div class="card acct" style="cursor:default">${pch("acc","Я — Maister")}<span class="sub">Вхід доступний у застосунку на сайті.</span></div>`}
   ${MGR?`<a class="card row mgrl" href="#orders"><span class="hs">${HICO.log}</span><span style="flex:1"><b>Заявки клієнтів</b><span class="sub" style="display:block">${ORDERS?ORDERS.filter(o=>o.status==="new").length+" нових · "+ORDERS.length+" усього":"Завантажую…"}</span></span><span class="go">›</span></a>`:""}
   ${inboxBlock()}
+  ${chatCard()}
   ${loyCard()}
   ${purCard()}
   ${myOrders()}
@@ -2234,6 +2240,77 @@ function inboxBlock(){
 }
 if(window.indexedDB)inboxLoad();
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.inbox)inboxLoad()});
+
+// ---------- Переписка за заявкою ----------
+// threads/{orderId}: {uid,name,hybrid,lm,lmBy,lmT,created} — створює менеджер першою відповіддю; msgs/{id}: {t,by:"m"|"c",name,created}.
+// Клієнт бачить лише свої треди (where uid==), менеджер — усі. Пуш — хмарна функція notify-chat.
+let THR=null,THR_UNSUB=null,CHAT=null,CHAT_UNSUB=null;
+const CHATI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M8 8.5h8M8 12h5"/></svg>`;
+const SENDI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg>`;
+const thrSeen=()=>{try{return JSON.parse(localStorage.getItem("agro-thr-seen")||"{}")}catch(e){return {}}};
+function thrSeenSet(id,v){const m=thrSeen();if((m[id]||0)>=v)return;m[id]=v;try{localStorage.setItem("agro-thr-seen",JSON.stringify(m))}catch(e){}}
+const lmS=x=>x&&x.lm&&x.lm.seconds||0;
+const thrUnread=(x,who)=>!!x&&x.lmBy===who&&lmS(x)>(thrSeen()[x.id]||0);
+const thrList=()=>Object.values(THR||{}).sort((a,b)=>lmS(b)-lmS(a));
+function thrCheck(){
+  if(THR_UNSUB){THR_UNSUB();THR_UNSUB=null}THR=null;
+  if(!USER||!FB)return;
+  const q=MGR?FB.db.collection("threads").orderBy("lm","desc").limit(300):FB.db.collection("threads").where("uid","==",USER.uid).limit(100);
+  let first=true;
+  THR_UNSUB=q.onSnapshot(s=>{const prev=THR||{};THR={};s.docs.forEach(d=>THR[d.id]={id:d.id,...d.data()});
+    if(MGR){if(!first)for(const x of Object.values(THR))if(x.lmBy==="c"&&lmS(x)&&lmS(x)!==lmS(prev[x.id])&&!(CHAT&&CHAT.id===x.id))mgrAlert("chat-"+x.id,"Повідомлення від клієнта",(x.name?x.name+": ":"")+(x.lmT||""));
+      mgrBadge();if(tab()==="orders"&&!dlg.open)orders();if(tab()==="profile"&&!dlg.open)profile()}
+    else{for(const x of Object.values(THR))if(thrUnread(x,"m")&&!(CHAT&&CHAT.id===x.id))inboxAdd({id:"m_"+x.id+"_"+lmS(x),kind:"app",t:lmS(x)*1000,title:"Відповідь менеджера"+(x.hybrid?" · "+x.hybrid:""),body:x.lmT||"",link:"#msg-"+x.id});
+      if(tab()==="profile"&&!dlg.open)profile()}
+    first=false;chatPend()},()=>{THR={}});
+}
+function chatPend(){const id=ui.chatPend;if(!id||!THR)return;ui.chatPend=null;if(THR[id]&&!dlg.open)chatOpen(id,MGR&&THR[id].uid!==USER.uid?"m":"c")}
+function chatName(){return (CHAT.role==="m"?(USER.displayName||"").split(" ")[0]:[PROF&&PROF.fn,PROF&&PROF.ln].filter(Boolean).join(" ")||USER.displayName||"").slice(0,60)}
+function chatMsgs(){
+  const C=CHAT;if(!C)return "";if(C.err)return `<p class="err">Не вдалося завантажити: ${esc(C.err)}</p>`;if(!C.msgs)return `<p class="note">Завантажую…</p>`;
+  if(!C.msgs.length)return `<p class="note">${C.role==="m"?"Напишіть клієнту — він побачить відповідь у застосунку і отримає сповіщення.":"Повідомлень ще немає."}</p>`;
+  const tm=m=>{const d=m.created&&m.created.toDate?m.created.toDate():new Date();return d.toLocaleString("uk-UA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
+  return C.msgs.map(m=>`<div class="chb${m.by===C.role?" me":""}">${esc(m.t)}<time>${m.by==="m"?"Менеджер"+(m.name&&C.role==="c"?" "+esc(m.name):""):C.role==="m"?"Клієнт":"Ви"} · ${tm(m)}</time></div>`).join("");
+}
+function chatDraw(){
+  const el=$("#chm");if(!el||!CHAT)return;el.innerHTML=chatMsgs();el.scrollTop=el.scrollHeight;
+  const x=THR&&THR[CHAT.id];if(x&&lmS(x)){thrSeenSet(CHAT.id,lmS(x));const u=INBOX.filter(i=>!i.read&&i.id.startsWith("m_"+CHAT.id+"_"));if(u.length){u.forEach(i=>i.read=true);inboxPut(u);inboxBadge()}if(MGR)mgrBadge()}
+}
+function chatSub(){if(CHAT_UNSUB||!CHAT)return;const id=CHAT.id;
+  CHAT_UNSUB=FB.db.collection("threads").doc(id).collection("msgs").orderBy("created").limit(300).onSnapshot(s=>{if(!CHAT||CHAT.id!==id)return;CHAT.msgs=s.docs.map(d=>d.data({serverTimestamps:"estimate"}));chatDraw()},e=>{if(CHAT){CHAT.err=e.code||e.message;chatDraw()}})}
+function chatOpen(id,role,o){
+  if(!FB||!USER){toast("Увійдіть, щоб бачити переписку");return}
+  if(CHAT_UNSUB){CHAT_UNSUB();CHAT_UNSUB=null}
+  const x=THR&&THR[id];o=o||(ORDERS||[]).find(y=>y.id===id);
+  CHAT={id,role,o,msgs:x?null:[],err:"",made:!!x};
+  const ttl=(x&&x.hybrid)||(o&&o.hybrid)||"Заявка",who=role==="m"?[(x&&x.name)||(o&&o.name),o&&o.phone&&fmtPhone(o.phone)].filter(Boolean).join(" · "):"Менеджер компанії «Маїс»";
+  frm.onsubmit=null;frm.onchange=null;
+  frm.innerHTML=`<h3>Переписка · ${esc(ttl)}</h3><p class="sub" style="margin:0">${esc(who)}</p>
+    <div id="chm" class="chm" aria-live="polite"></div>
+    <div class="chin"><textarea name="t" rows="2" maxlength="1000" placeholder="${role==="m"?"Відповідь клієнту…":"Ваше повідомлення…"}" aria-label="Повідомлення"></textarea><button class="btn" type="button" data-chsend aria-label="Надіслати">${SENDI}</button></div>
+    ${role==="c"&&!PUSH&&PUSH_OK?`<p class="note" style="margin:8px 0 0">Увімкніть сповіщення в Профілі, щоб одразу дізнаватися про відповіді.</p>`:""}
+    <div class="acts"><button class="btn alt" value="x">Закрити</button></div>`;
+  frm.onclick=e=>{if(e.target.closest("[data-chsend]")){e.preventDefault();chatSend()}};
+  frm.elements.t.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();chatSend()}};
+  dlg.showModal();chatDraw();if(x)chatSub();
+}
+async function chatSend(){
+  const C=CHAT;if(!C)return;const ta=frm.elements.t,t=ta.value.trim().slice(0,1000);if(!t){ta.focus();return}
+  if(!navigator.onLine){toast("Немає інтернету");return}
+  const b=frm.querySelector("[data-chsend]");b.disabled=true;
+  try{const B=FB.db.batch(),tr=FB.db.collection("threads").doc(C.id),now=sts(),lmT=t.replace(/\s+/g," ").slice(0,100);
+    if(!C.made){const o=C.o;if(!o||!o.uid)throw new Error("клієнт без облікового запису");B.set(tr,{uid:o.uid,name:(o.name||"").slice(0,80),hybrid:(o.hybrid||"").slice(0,60),lm:now,lmBy:C.role,lmT,created:now})}
+    else B.update(tr,{lm:now,lmBy:C.role,lmT});
+    B.set(tr.collection("msgs").doc(),{t,by:C.role,name:chatName(),created:now});
+    await B.commit();C.made=true;ta.value="";chatSub();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
+  }catch(e){toast("Не вдалося надіслати: "+(e.code||e.message))}
+  b.disabled=false;ta.focus();
+}
+dlg.addEventListener("close",()=>{if(CHAT_UNSUB){CHAT_UNSUB();CHAT_UNSUB=null}if(CHAT){CHAT=null;if(tab()==="orders")orders();else if(tab()==="profile")profile()}});
+function chatCard(){
+  if(MGR||!THR)return "";const l=thrList();if(!l.length)return "";
+  return `<div class="card">${`<b class="bhd"><span class="bli">${CHATI}</span>Переписка з менеджером</b>`}${l.slice(0,10).map(x=>`<button type="button" class="thl" data-chat="${esc(x.id)}"><span><b>${esc(x.hybrid||"Заявка")}</b><span class="sub">${x.lmBy==="m"?"Менеджер: ":"Ви: "}${esc(x.lmT||"")}</span></span>${thrUnread(x,"m")?"<i>нове</i>":""}<span class="go" aria-hidden="true">›</span></button>`).join("")}</div>`;
+}
 
 // ---------- Програма лояльності: бали ----------
 // 1000 — при першому вході через Google (нараховує сам застосунок, правила дозволяють лише раз),
@@ -2518,12 +2595,12 @@ function revsMgr(){
 // ---------- Заявки для менеджера ----------
 async function mgrCheck(){
   MGR=false;MGR_SEEN=null;if(ORD_UNSUB){ORD_UNSUB();ORD_UNSUB=null;ORDERS=null}if(REV_UNSUB){REV_UNSUB();REV_UNSUB=null;REVS=null}
-  if(!USER||!FB)return;
+  if(!USER||!FB){thrCheck();return}
   try{const d=await FB.db.doc("managers/"+USER.uid).get();MGR=d.exists}catch(e){MGR=false}
   if(MGR){mgrPushOn(false);ORD_UNSUB=FB.db.collection("orders").orderBy("created","desc").limit(300).onSnapshot(s=>{
       ORDERS=s.docs.map(x=>({id:x.id,...x.data()}));mgrNew("o",ORDERS);mgrBadge();if(tab()==="orders")orders()},e=>{ORDERS=[];ui.ordErr=e.code||e.message;if(tab()==="orders")orders()});
     REV_UNSUB=FB.db.collection("reviews").where("status","==","new").limit(200).onSnapshot(s=>{REVS=s.docs.map(x=>({id:x.id,...x.data()}));mgrNew("r",REVS);REVS=REVS.sort((a,b)=>(b.created&&b.created.seconds||0)-(a.created&&a.created.seconds||0));mgrBadge();if(tab()==="orders")orders()},()=>{REVS=[]})}
-  mgrBadge();if(tab()==="profile")profile();
+  thrCheck();mgrBadge();if(tab()==="profile")profile();
 }
 // ---------- Сповіщення менеджеру про нові заявки й відгуки ----------
 // Поки застосунок відкритий: звук, вібрація і системне сповіщення (якщо екран не на застосунку).
@@ -2554,7 +2631,8 @@ async function mgrPushOn(ask){
     try{localStorage.setItem("agro-mpush",t)}catch(e){}if(ask)toast("Сповіщення про заявки увімкнено");if(tab()==="orders")orders()}catch(e){if(ask)toast("Не вдалося увімкнути сповіщення")}
 }
 const mgrPushOk=()=>"Notification" in window&&Notification.permission==="granted"&&!!localStorage.getItem("agro-mpush");
-function mgrBadge(){const n=(ORDERS?ORDERS.filter(o=>o.status==="new").length:0)+(REVS?REVS.length:0),a=document.querySelector('nav.tabs a[data-t=profile]');if(a)a.dataset.badge=n?String(n):"";}
+function mgrBadge(){const n=(ORDERS?ORDERS.filter(o=>o.status==="new").length:0)+(REVS?REVS.length:0)+mgrUnread(),a=document.querySelector('nav.tabs a[data-t=profile]');if(a)a.dataset.badge=n?String(n):"";}
+const mgrUnread=()=>MGR&&THR&&ORDERS?ORDERS.filter(o=>thrUnread(THR[o.id],"c")).length:0;
 const odate=o=>o.created&&o.created.toDate?o.created.toDate():null;
 function orders(){
   if(!MGR){app.innerHTML=`<div class="card"><b>Немає доступу</b><p class="sub">Розділ доступний менеджерам компанії. Увійдіть у Профілі тим обліковим записом, якому надано доступ.</p></div>`;return}
@@ -2562,9 +2640,9 @@ function orders(){
   const mseg=`<div class="seg" role="group"><button data-mtab="o" ${ui.mtab!=="r"&&ui.mtab!=="s"?'aria-current="page"':""}>Заявки</button><button data-mtab="r" ${ui.mtab==="r"?'aria-current="page"':""}>Відгуки${REVS&&REVS.length?" · "+REVS.length:""}</button><button data-mtab="s" ${ui.mtab==="s"?'aria-current="page"':""}>Статистика</button></div>`;
   if(ui.mtab==="r"){app.innerHTML=mseg+revsMgr();return}
   if(ui.mtab==="s"){app.innerHTML=mseg+`<div id="mst">${mgrStats()}</div>`;return}
-  const f=ui.ost||"new",cnt=k=>ORDERS.filter(o=>o.status===k).length;
-  const list=ORDERS.filter(o=>f==="all"||o.status===f);
-  app.innerHTML=`${mseg}<div class="chips" role="group" aria-label="Статус">${[...Object.keys(ORD_ST),"all"].map(k=>`<button class="chip" data-ost="${k}" aria-pressed="${f===k}">${k==="all"?"Усі "+ORDERS.length:{new:"Нові",work:"В роботі",done:"Виконані",cancel:"Скасовані"}[k]+" "+cnt(k)}</button>`).join("")}</div>
+  const nu=mgrUnread(),f=ui.ost==="msg"&&!nu?"new":ui.ost||"new",cnt=k=>ORDERS.filter(o=>o.status===k).length;
+  const list=ORDERS.filter(o=>f==="all"||(f==="msg"?thrUnread(THR&&THR[o.id],"c"):o.status===f));
+  app.innerHTML=`${mseg}<div class="chips" role="group" aria-label="Статус">${[...Object.keys(ORD_ST),"all"].map(k=>`<button class="chip" data-ost="${k}" aria-pressed="${f===k}">${k==="all"?"Усі "+ORDERS.length:{new:"Нові",work:"В роботі",done:"Виконані",cancel:"Скасовані"}[k]+" "+cnt(k)}</button>`).join("")}${nu?`<button class="chip" data-ost="msg" aria-pressed="${f==="msg"}">💬 Нові повідомлення ${nu}</button>`:""}</div>
   ${ui.ordErr?`<p class="err">Помилка доступу: ${esc(ui.ordErr)}</p>`:""}
   ${mgrPushOk()?"":`<div class="card mpush"><span class="hs">${BELLI}</span><span><b>Сповіщення про нові заявки</b><span class="sub">Звук і сповіщення на екрані, навіть коли застосунок закрито</span></span><button class="btn sm" type="button" data-mpush>Увімкнути</button></div>`}
   <div class="list">${list.map(o=>{const d=odate(o);return `<div class="card ord st-${esc(o.status)}">
@@ -2572,9 +2650,10 @@ function orders(){
     <p style="margin:6px 0 2px">${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(fmtPhone(o.phone))}</a></p>
     <p class="sub" style="margin:0">${esc([o.place,o.obl&&o.obl+" обл."].filter(Boolean).join(", "))}${d?` · ${d.toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</p>
     ${o.comment?`<p class="ocm">${esc(o.comment)}</p>`:""}
+    ${thrUnread(THR&&THR[o.id],"c")?`<p class="chn"><b>💬 Нове повідомлення від клієнта</b>${esc(THR[o.id].lmT||"")}</p>`:""}
     ${o.uid?`<p class="sub loyo">${o.bags?`🎁 Нараховано ${fmtPts(o.bags*PTS.bag)} балів за ${o.bags} ${plural(o.bags,"мішок","мішки","мішків")}`:"🎁 Клієнт у бонусній програмі"}${o.usePts?" · <b>хоче використати бали</b>":""}</p>`:""}
     ${o.note?`<p class="sub" style="margin:4px 0 0">📝 ${esc(o.note)}${o.mgr?` — ${esc(o.mgr)}`:""}</p>`:""}
-    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm ibt" data-ophoto="${o.id}">${CAMI}Фото (${o.photos})</button>`:""}${isSync(o)?(o.uid?`<button class="btn sm" data-opur="${o.id}">Внести покупки</button>`:""):`${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}`}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
+    <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}${o.uid?`<button class="btn alt sm ibt" data-ochat="${o.id}">${CHATI}${THR&&THR[o.id]?"Переписка":"Написати"}</button>`:""}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm ibt" data-ophoto="${o.id}">${CAMI}Фото (${o.photos})</button>`:""}${isSync(o)?(o.uid?`<button class="btn sm" data-opur="${o.id}">Внести покупки</button>`:""):`${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}`}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
   <div class="acts"><button class="btn alt" data-oxls>Вивантажити в Excel</button></div>`;
 }
 // ---------- Статистика для менеджера ----------
@@ -2889,6 +2968,7 @@ const TITLES={home:["Maister","вирощування кукурудзи"],calc:
 function tab(){const t=location.hash.slice(1);return TITLES[t]?t:"home"}
 const NAVOF={cal:"useful",fields:"home",log:"home",demo:"useful",order:"contact",orders:"profile",calc:"useful",kb:"useful",review:"catalog"};
 function route(){
+  const mh=location.hash.match(/^#msg-([A-Za-z0-9]{6,40})$/);if(mh){history.replaceState(null,"","#profile");ui.chatPend=mh[1]}
   const t=tab();
   const nt=NAVOF[t]||t;document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.t===nt?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   $("#ttl").textContent=TITLES[t][0];$("#sub").textContent=TITLES[t][1];
@@ -2907,6 +2987,7 @@ function route(){
   else if(t==="useful")useful();
   else if(t==="contact")contact();
   else profile();
+  if(ui.chatPend)setTimeout(chatPend,0);
 }
 addEventListener("hashchange",()=>{if(tab()==="demo"&&!ui.dobKeep)ui.dob=null;ui.dobKeep=0;ui.hyb=ui.pend||null;ui.pend=null;ui.field=null;ui.site=null;ui.kb=ui.kbNext||null;ui.kbNext=null;if(tab()!=="order")ui.ord=null;if(tab()!=="review")ui.rev=null;else if(ui.revNext){ui.rev=ui.revNext;ui.revNext=null}route();scrollTo(0,0)});
 
@@ -2935,6 +3016,8 @@ app.addEventListener("click",e=>{
   else if(g("data-kbback")){ui.kb=null;kb();scrollTo(0,0)}
   else if(b=g("data-order")){try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}orderGo(b.dataset.order==="calc"?CALC.h:b.dataset.order,b.dataset.order==="calc"?(()=>{const n=Math.ceil(CALC.dens*1000*(1+(+CALC.ins||0)/100)/UNIT*(+CALC.area||0));return n>0?n:""})():"");}
   else if(b=g("data-ost")){ui.ost=b.dataset.ost;orders()}
+  else if(b=g("data-ochat"))chatOpen(b.dataset.ochat,"m");
+  else if(b=g("data-chat"))chatOpen(b.dataset.chat,"c");
   else if(b=g("data-photo")){e.preventDefault();orderGo("","",{photo:true})}
   else if(b=g("data-fake")){e.preventDefault();orderGo("","",{photo:true,fake:true})}
   else if(b=g("data-srrun")){const f=S.fields.find(x=>x.id===ui.field);if(f)srRun(f)}

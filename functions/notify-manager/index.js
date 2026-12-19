@@ -1,4 +1,5 @@
-// Maister — пуш менеджерам, коли з'являється нова заявка (orders/*) або відгук (reviews/*).
+// Maister — пуш менеджерам, коли з'являється нова заявка (orders/*), відгук (reviews/*) або повідомлення клієнта в переписці,
+// і пуш клієнту, коли менеджер відповів у переписці (threads/*/msgs/*).
 // Хмарна функція (Cloud Run functions, Node 20+), тригер Firestore «document created».
 // Точка входу: notifyManager. Токени: users/{uid}.mgrPush (і .push) для кожного managers/{uid}.
 const functions = require("@google-cloud/functions-framework");
@@ -15,26 +16,7 @@ const kindOf = d => {
   return "Нова заявка";
 };
 
-functions.cloudEvent("notifyManager", async ev => {
-  // subject: "documents/orders/<id>" або "documents/reviews/<id>"
-  const path = String(ev.subject || "").replace(/^documents\//, "");
-  const [col, id] = path.split("/");
-  if (!id || !["orders", "reviews"].includes(col)) return;
-  const snap = await db.doc(path).get();
-  if (!snap.exists) return;
-  const d = snap.data();
-
-  let title, body;
-  if (col === "orders") {
-    title = kindOf(d);
-    const fake = /^ПІДРОБКА|^СИНХРОНІЗАЦІЯ/.test(d.hybrid || "");
-    body = [d.name, d.phone, fake ? "" : d.hybrid, d.qty ? d.qty + " п. о." : "", d.obl].filter(Boolean).join(" · ");
-  } else {
-    title = "Новий відгук";
-    body = [d.name, d.hybrid, "★".repeat(d.rating || 0)].filter(Boolean).join(" · ");
-  }
-
-  // токени всіх менеджерів
+async function mgrTokens() {
   const mgrs = await db.collection("managers").get();
   const owner = new Map(); // token -> uid
   for (const m of mgrs.docs) {
@@ -42,22 +24,30 @@ functions.cloudEvent("notifyManager", async ev => {
     const x = u.exists ? u.data() : {};
     for (const t of [...(x.mgrPush || []), ...(x.push || [])]) if (t) owner.set(t, m.id);
   }
-  const tokens = [...owner.keys()];
-  if (!tokens.length) { console.log("Немає токенів менеджерів"); return; }
+  return owner;
+}
 
-  const tag = col + "-" + id;
+async function userTokens(uid) {
+  const owner = new Map();
+  const u = await db.doc("users/" + uid).get();
+  for (const t of (u.exists && u.data().push) || []) if (t) owner.set(t, uid);
+  return owner;
+}
+
+async function send(owner, { title, body, tag, link, kind }) {
+  const tokens = [...owner.keys()];
+  if (!tokens.length) { console.log(tag + ": немає токенів"); return; }
   const res = await admin.messaging().sendEachForMulticast({
     tokens,
     notification: { title, body },
-    data: { kind: "mgr", link: "#orders" },
+    data: { kind, link },
     android: { priority: "high" },
     webpush: {
       headers: { Urgency: "high" },
-      notification: { tag, renotify: true, requireInteraction: true, icon: APP + "icon-192.png", badge: APP + "icon-192.png", vibrate: [200, 100, 200] },
-      fcmOptions: { link: APP + "#orders" }
+      notification: { tag, renotify: true, requireInteraction: kind === "mgr", icon: APP + "icon-192.png", badge: APP + "icon-192.png", vibrate: [200, 100, 200] },
+      fcmOptions: { link: APP + link }
     }
   });
-
   // прибрати недійсні токени
   const bad = [];
   res.responses.forEach((r, i) => {
@@ -69,4 +59,38 @@ functions.cloudEvent("notifyManager", async ev => {
     push: admin.firestore.FieldValue.arrayRemove(t)
   }).catch(() => {})));
   console.log(`${tag}: надіслано ${res.successCount}/${tokens.length}, видалено ${bad.length}`);
+}
+
+functions.cloudEvent("notifyManager", async ev => {
+  // subject: "documents/orders/<id>", "documents/reviews/<id>" або "documents/threads/<id>/msgs/<mid>"
+  const path = String(ev.subject || "").replace(/^documents\//, "");
+  const [col, id, sub] = path.split("/");
+  if (!id) return;
+  const snap = await db.doc(path).get();
+  if (!snap.exists) return;
+  const d = snap.data();
+
+  if (col === "threads" && sub === "msgs") {
+    const th = await db.doc("threads/" + id).get();
+    if (!th.exists) return;
+    const t = th.data(), text = String(d.t || "").slice(0, 180);
+    if (d.by === "m") {
+      await send(await userTokens(t.uid), { title: "Відповідь менеджера" + (t.hybrid ? " · " + t.hybrid : ""), body: text, tag: "chat-" + id, link: "#msg-" + id, kind: "chat" });
+    } else {
+      await send(await mgrTokens(), { title: "Повідомлення від клієнта", body: (t.name ? t.name + ": " : "") + text, tag: "chat-" + id, link: "#orders", kind: "mgr" });
+    }
+    return;
+  }
+  if (!["orders", "reviews"].includes(col)) return;
+
+  let title, body;
+  if (col === "orders") {
+    title = kindOf(d);
+    const fake = /^ПІДРОБКА|^СИНХРОНІЗАЦІЯ/.test(d.hybrid || "");
+    body = [d.name, d.phone, fake ? "" : d.hybrid, d.qty ? d.qty + " п. о." : "", d.obl].filter(Boolean).join(" · ");
+  } else {
+    title = "Новий відгук";
+    body = [d.name, d.hybrid, "★".repeat(d.rating || 0)].filter(Boolean).join(" · ");
+  }
+  await send(await mgrTokens(), { title, body, tag: col + "-" + id, link: "#orders", kind: "mgr" });
 });
