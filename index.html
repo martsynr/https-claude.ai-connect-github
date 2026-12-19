@@ -562,7 +562,7 @@ for(const s of SITE){
 // Гібриди, які не показуємо в застосунку (рішення компанії)
 // Гібриди з реєстрацією в ЄС (за сайтом mais-seeds.com)
 const EU=new Set(["Онікс","Трістан","Гільдія"]);
-const HIDE=new Set(["Тріод","Куш","3015","Шатл"]);
+const HIDE=new Set(["Тріод","Куш","3015","Шатл","Ефес","Кортес","Ліберті","Алюр"]);
 for(let i=H.length-1;i>=0;i--)if(HIDE.has(H[i].name.replace(/^ДМС?\s+/,"")))H.splice(i,1);
 // У каталозі — лише гібриди, що є в каталозі на mais-seeds.com
 for(let i=H.length-1;i>=0;i--)if(!H[i].site)H.splice(i,1);
