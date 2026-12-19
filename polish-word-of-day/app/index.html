@@ -173,6 +173,7 @@ label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .cw{min-height:36px;padding:0 6px;border:0;background:none;font-weight:600;font-size:17px;border-radius:6px;text-align:left;justify-self:start}
 .cw:hover{background:var(--soft)}
 .cw{display:inline-flex;align-items:center;gap:3px}
+@media(max-width:640px){.cw{font-size:14.5px;padding:0;min-height:26px;white-space:normal;max-width:100%;overflow-wrap:anywhere;line-height:1.25}.cr>div{min-width:0}.cjg>div{min-width:0}.cjg.lg .cw{font-size:13px;gap:0 2px;flex-wrap:wrap;overflow-wrap:normal}.cjg.lg .cw .gi{width:14px;height:14px}.cjg.lg{gap:8px 10px}}
 .gi{width:20px;height:20px;flex:none;fill:currentColor}.pfi{fill:none;stroke:var(--ok);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:2px}.gm{color:light-dark(#2463a8,#86b7f0)}.gf{color:var(--red)}.gn{color:var(--ok)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:-4px 0 12px}.leg span{display:inline-flex;align-items:center;gap:3px}.leg .gi{width:16px;height:16px}
 .cjn{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
@@ -336,7 +337,7 @@ const GT={m:'чоловічий рід',f:'жіночий рід',n:'серед�
 const gico=g=>g==='mf'?GI.m+GI.f:g==='ff'?GI.f:GI[g]||'';
 const cw=(f,g)=>`<button class="cw" data-sayt="${esc(f)}"${g&&GT[g]?` title="${GT[g]}"`:''}>${g?gico(g):''}${esc(f)}</button>`;
 /* 2 стовпчики (однина, множина) × 3 рядки (I, II, III особа); у клітинці кілька форм через / */
-const tbl=rows=>`<div class="cjg">${[0,3].map(o=>`<div><h4>${o?'Множина':'Однина'}</h4>${[0,1,2].map(i=>{const r=rows[o+i],p=CP[o+i];return `<div class="cr"><span>${p[1]}</span><div>${r.length?r.map(x=>Array.isArray(x)?cw(x[0],x[1]):cw(x)).join('<i>/</i>'):'<span class="hint">—</span>'}</div></div>`}).join('')}</div>`).join('')}</div>`;
+const tbl=rows=>`<div class="cjg${Math.max(...rows.flat().map(x=>(Array.isArray(x)?x[0]:x).length))>13?' lg':''}">${[0,3].map(o=>`<div><h4>${o?'Множина':'Однина'}</h4>${[0,1,2].map(i=>{const r=rows[o+i],p=CP[o+i];return `<div class="cr"><span>${p[1]}</span><div>${r.length?r.map(x=>Array.isArray(x)?cw(x[0],x[1]):cw(x)).join('<i>/</i>'):'<span class="hint">—</span>'}</div></div>`}).join('')}</div>`).join('')}</div>`;
 const six=(a,s)=>tbl(a.map(x=>[x+s]));
 function gend(c,e){const s=c.sie?' się':'',[m,f,n,v,nv]=c.past,E=e?['bym','byś','by','byśmy','byście','by']:['em','eś','','śmy','ście',''],F=e?E:['m','ś','','śmy','ście',''];
   const g=(x,t)=>[x,t];

@@ -66,6 +66,32 @@ t:[{k:'c',q:'Як сказати «Йому бракує послідовнос�
 {k:'o',s:'Nie myślał o konsekwencjach'},
 {k:'t',uk:'Кожне рішення має свої наслідки.',pl:'Każda decyzja ma swoje konsekwencje.'}]},
 
+{w:'negocjować',gov:'co? z kim?',ipa:'',pos:'дієслово, недок. вид',tr:'вести переговори, домовлятися, торгуватися',
+note:'Negocjować — обговорювати умови, щоб дійти згоди: про ціну, зарплату, договір. Будова: negocjować coś z kimś — negocjować cenę ze sprzedawcą.',
+ff:'<strong>Зверніть увагу!</strong> Українське «негоціювати» майже не вживають — кажуть «вести переговори», «домовлятися», «торгуватися». А в польській negocjować — звичайне слово на щодень: і на ринку, і в офісі.',
+forms:'<b>negocjuję · negocjujesz · negocjuje · negocjujemy · negocjujecie · negocjują</b> · доконаний вид <b>wynegocjować</b> · іменник <b>negocjacje</b>',
+ex:[['Negocjuję cenę ze sprzedawcą.','Я торгуюся з продавцем.'],['Czy cena jest do negocjacji?','Чи ціна договірна?'],['Wynegocjowałem lepszą pensję.','Я домовився про кращу зарплату.']],
+col:['negocjować cenę','negocjować warunki','negocjować z szefem','prowadzić negocjacje','cena do negocjacji','wynegocjować rabat'],
+more:[{h:'Що, з ким і з яким результатом',html:`<div class="grid2">
+<div class="card"><h4>negocjować <span>coś z kimś</span></h4><p>Сам процес: обговорювати, торгуватися. Недоконаний вид.</p>
+<ul><li><b>co?</b> cenę, warunki, umowę, pensję, podwyżkę</li><li><b>z kim?</b> z szefem, z klientem, ze sprzedawcą</li><li>також: <b>negocjować w sprawie</b> czegoś — вести переговори щодо чогось</li></ul></div>
+<div class="card"><h4>wynegocjować</h4><p>Результат: домовитися, виторгувати. Доконаний вид.</p>
+<ul><li><b>Wynegocjowałem rabat.</b> — я виторгував знижку</li><li><b>Udało się wynegocjować</b> lepsze warunki.</li><li>теперішнього часу немає: wynegocjuję = «виторгую» (майбутнє)</li></ul></div></div>
+<div class="ff" style="margin-top:16px"><strong>В оголошеннях:</strong> <b>cena do negocjacji</b> — ціна договірна. Так пишуть на OLX і Otodom. Якщо ціна остаточна — <b>cena ostateczna</b>.</div>`}],
+der:[{w:'wynegocjować',pos:'дієслово, док. вид',tr:'домовитися, виторгувати',ex:['Wynegocjowała lepsze warunki umowy.','Вона домовилася про кращі умови договору.']},
+{w:'negocjacje',pos:'іменник, мн.',tr:'переговори',ex:['Negocjacje trwały trzy godziny.','Переговори тривали три години.']},
+{w:'negocjator',pos:'іменник, ч. р.',tr:'переговорник (жін. negocjatorka)',ex:['Jest świetnym negocjatorem.','Він чудовий переговорник.']},
+{w:'negocjacyjny',pos:'прикметник',tr:'переговорний',ex:['Mamy dobrą pozycję negocjacyjną.','У нас добра переговорна позиція.']},
+{w:'prowadzić negocjacje',pos:'вираз',tr:'вести переговори',ex:['Firma prowadzi negocjacje z nowym klientem.','Фірма веде переговори з новим клієнтом.']},
+{w:'cena do negocjacji',pos:'вираз',tr:'ціна договірна',ex:['Sprzedam rower, cena do negocjacji.','Продам велосипед, ціна договірна.']},
+{w:'renegocjować',pos:'дієслово',tr:'переглянути умови, переукласти',ex:['Chcemy renegocjować umowę najmu.','Ми хочемо переглянути умови договору оренди.']}],
+sent:[['Negocjuję cenę.','Я торгуюся за ціну.'],['Czy cena jest do negocjacji?','Чи ціна договірна?'],['Chcę negocjować warunki umowy.','Я хочу обговорити умови договору.'],['Negocjujemy z klientem od tygodnia.','Ми ведемо переговори з клієнтом уже тиждень.'],['Nie lubię negocjować.','Я не люблю торгуватися.'],['Na targu zawsze negocjuję.','На ринку я завжди торгуюся.'],['Muszę negocjować podwyżkę z szefem.','Мені треба домовитися з начальником про підвищення.'],['Negocjacje trwały do późna.','Переговори тривали допізна.'],['Wynegocjowałem lepszą pensję.','Я домовився про кращу зарплату.'],['Z nim trudno negocjować.','З ним важко домовлятися.'],['Wszystko można negocjować.','Про все можна домовитися.'],['Tego nie będziemy negocjować.','Це ми не обговорюватимемо.'],['Negocjuj spokojnie, bez emocji.','Веди переговори спокійно, без емоцій.'],['Udało nam się wynegocjować rabat.','Нам вдалося виторгувати знижку.'],['Ona świetnie negocjuje.','Вона чудово веде переговори.']],
+tips:`<ul><li>Будова: <b>negocjować coś z kimś</b> — negocjować cenę z kierowcą.</li><li>Процес — <b>negocjować</b>, результат — <b>wynegocjować</b>: Negocjowałem godzinę i wynegocjowałem rabat.</li><li>В оголошеннях: <b>cena do negocjacji</b> — ціна договірна.</li></ul>`,
+t:[{k:'c',q:'Як в оголошенні написати «Ціна договірна»?',o:['Cena negocjowana','Cena do negocjacji','Cena za negocjacje','Negocjuję cenę'],a:1,e:'Do negocjacji — «до обговорення». Остаточна ціна — cena ostateczna.'},
+{k:'g',s:'Dzisiaj ___ z szefem podwyżkę. (ja)',a:'negocjuję',h:'Теперішній час, 1 особа однини: ja negocjuję.'},
+{k:'o',s:'Wszystko można negocjować'},
+{k:'t',uk:'Нам вдалося виторгувати знижку.',pl:'Udało nam się wynegocjować rabat.'}]},
+
 {w:'uroda',ipa:'',pos:'іменник, ж. р.',tr:'краса, врода',
 note:'Uroda — це краса, привабливість зовнішності людини чи місця. Слово споріднене з українським «врода».',
 ff:'<strong>Хибний друг!</strong> Uroda зовсім не «урод». Потворна людина польською — brzydal, а «потворний» — brzydki.',
@@ -405,5 +431,6 @@ window.CONJ={
 'cieszyć się':{inf:'cieszyć',sie:1,asp:'недоконаний',pair:'ucieszyć się',pres:['cieszę','cieszysz','cieszy','cieszymy','cieszycie','cieszą'],past:['cieszył','cieszyła','cieszyło','cieszyli','cieszyły'],imp:['ciesz się','niech się cieszy','cieszmy się','cieszcie się','niech się cieszą']},
 'potrzebować':{inf:'potrzebować',asp:'недоконаний',pres:['potrzebuję','potrzebujesz','potrzebuje','potrzebujemy','potrzebujecie','potrzebują'],past:['potrzebował','potrzebowała','potrzebowało','potrzebowali','potrzebowały'],imp:['potrzebuj','niech potrzebuje','potrzebujmy','potrzebujcie','niech potrzebują'],impNote:'Наказовий спосіб від potrzebować у мовленні майже не вживається.'},
 'pachnieć':{inf:'pachnieć',asp:'недоконаний',pres:['pachnę','pachniesz','pachnie','pachniemy','pachniecie','pachną'],past:['pachniał','pachniała','pachniało','pachnieli','pachniały'],imp:['pachnij','niech pachnie','pachnijmy','pachnijcie','niech pachną'],impNote:'Найчастіше трапляється форма niech pachnie.'},
+'negocjować':{inf:'negocjować',asp:'недоконаний',pair:'wynegocjować',pres:['negocjuję','negocjujesz','negocjuje','negocjujemy','negocjujecie','negocjują'],past:['negocjował','negocjowała','negocjowało','negocjowali','negocjowały'],imp:['negocjuj','niech negocjuje','negocjujmy','negocjujcie','niech negocjują']},
 'przepraszam':{inf:'przepraszać',asp:'недоконаний',pair:'przeprosić',pres:['przepraszam','przepraszasz','przeprasza','przepraszamy','przepraszacie','przepraszają'],past:['przepraszał','przepraszała','przepraszało','przepraszali','przepraszały'],imp:['przepraszaj','niech przeprasza','przepraszajmy','przepraszajcie','niech przepraszają']}
 };
