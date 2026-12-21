@@ -7,7 +7,7 @@ import math, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else "card.webp"
+SRC = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith(".webp") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "card.webp")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mais-christmas.mp4")
 W, H, FPS, DUR = 1080, 1920, 30, 11.0
 N = int(FPS * DUR)
@@ -82,9 +82,7 @@ def particles(t, cam_z, fade):
 # 2.4–5.0  камера наближається, зірка росте
 # 4.6–6.6  зірка розкривається в сніжинку
 # 6.8–8.6  логотип, напис, смужка        8.6–11 тримаємо кадр
-os.makedirs("frames", exist_ok=True)
-for f in range(N):
-    t = f / FPS
+def frame_at(t, dust=True):
     frame = np.broadcast_to(BG, (H, W, 3)).copy()
     # легка віньєтка
     v = 1 - 0.35 * np.clip(((xx-CX)/W)**2 + ((yy-CY)/H)**2 * 1.4, 0, 1)
@@ -93,8 +91,9 @@ for f in range(N):
     # камера: позиція для частинок
     cam = 2.2 * ease(seg(t, 1.5, 6.5)) + 0.04 * t
     dust_fade = 0.25 + 0.75*seg(t, 0.2, 1.2) - 0.55*seg(t, 6.5, 8.5)
-    pd = particles(t, cam, dust_fade)
-    frame += pd[..., None] * np.array([230, 240, 228]) * 0.55
+    if dust:
+        pd = particles(t, cam, dust_fade)
+        frame += pd[..., None] * np.array([230, 240, 228]) * 0.55
 
     # зірка
     flare = eout(seg(t, 1.2, 2.2))
@@ -149,10 +148,20 @@ for f in range(N):
         A = STRIPE_A * wipe
         frame = frame * (1 - A) + card * A
 
+    return frame
+
+
+def main(n=N, out=OUT):
+  os.makedirs("frames", exist_ok=True)
+  for f in range(n):
+    frame = frame_at(f / FPS)
     Image.fromarray(np.clip(frame, 0, 255).astype(np.uint8)).save(f"frames/{f:04d}.png")
     if f % 30 == 0: print("frame", f, flush=True)
-
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", "frames/%04d.png",
+  subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", "frames/%04d.png",
                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "slow",
-                "-movflags", "+faststart", OUT], check=True)
-print("done", OUT)
+                "-movflags", "+faststart", out], check=True)
+  print("done", out)
+
+
+if __name__ == "__main__":
+    main()
