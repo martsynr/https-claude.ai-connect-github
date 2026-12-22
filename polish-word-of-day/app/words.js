@@ -118,6 +118,31 @@ t:[{k:'c',q:'Як сказати «Я пригадав її ім’я»?',o:['Zg
 {k:'o',s:'Lubię zgadywać zagadki z dziećmi'},
 {k:'t',uk:'Вгадай, скільки мені років!',pl:'Zgadnij, ile mam lat!'}]},
 
+{w:'kontynuować',gov:'co?',ipa:'',pos:'дієслово, недок. вид',tr:'продовжувати',
+note:'Kontynuować — продовжувати щось розпочате: розмову, навчання, роботу, традицію. Після нього стоїть іменник у знахідному відмінку (co?): kontynuować naukę, kontynuować rozmowę.',
+ff:'<strong>Пастка!</strong> Українське «продовжувати робити» не перекладайте як «kontynuować + інфінітив». Правильно: <b>kontynuować pracę</b> або <b>dalej / nadal pracować</b>. А продовжити термін (договір, документ) — <b>przedłużyć</b>.',
+forms:'<b>kontynuuję · kontynuujesz · kontynuuje · kontynuujemy · kontynuujecie · kontynuują</b> · іменник <b>kontynuacja</b>',
+ex:[['Kontynuujemy!','Продовжуємо!'],['Chcę kontynuować naukę polskiego.','Я хочу продовжити вивчення польської.'],['Dalej pracuję w tej firmie.','Я далі працюю в цій фірмі.']],
+col:['kontynuować naukę','kontynuować rozmowę','kontynuować studia','kontynuować tradycję','Kontynuuj!','ciąg dalszy nastąpi'],
+more:[{h:'Продовжувати що? І як продовжувати робити?',html:`<div class="grid2">
+<div class="card"><h4>kontynuować <span>coś</span></h4><p>Після kontynuować — іменник (знахідний відмінок).</p>
+<ul><li><b>kontynuować naukę / studia</b> — продовжувати навчання</li><li><b>kontynuować rozmowę</b> — продовжувати розмову</li><li><b>kontynuować leczenie</b> — продовжувати лікування</li><li><b>kontynuować tradycję</b> — продовжувати традицію</li></ul></div>
+<div class="card"><h4>«продовжувати робити»</h4><p>Інфінітив після kontynuować не ставимо.</p>
+<ul><li>✗ <s>Kontynuuję pracować.</s></li><li>✓ <b>Dalej pracuję.</b> — Я далі працюю.</li><li>✓ <b>Nadal się uczę.</b> — Я й далі вчуся.</li><li>✓ <b>Kontynuuję pracę.</b> — Я продовжую роботу.</li></ul></div></div>
+<div class="ff" style="margin-top:16px"><strong>Правопис:</strong> у формах теперішнього часу дві «u» підряд — <b>kontynuuję, kontynuujesz, kontynuują</b>. Це дієслово буває лише недоконаного виду, тож «продовжу» — <b>będę kontynuować</b>.</div>`}],
+der:[{w:'kontynuacja',pos:'іменник, ж. р.',tr:'продовження',ex:['Czekam na kontynuację tego serialu.','Чекаю на продовження цього серіалу.']},
+{w:'ciąg dalszy',pos:'вираз',tr:'продовження',ex:['Ciąg dalszy nastąpi.','Далі буде.']},
+{w:'dalej',pos:'прислівник',tr:'далі (продовжувати робити)',ex:['Czytaj dalej!','Читай далі!']},
+{w:'nadal',pos:'прислівник',tr:'досі, і далі',ex:['Nadal mieszkam w Krakowie.','Я досі живу в Кракові.']},
+{w:'przedłużyć',pos:'дієслово, док. вид',tr:'продовжити (термін), подовжити',ex:['Muszę przedłużyć umowę najmu.','Мені треба продовжити договір оренди.']},
+{w:'wznowić',pos:'дієслово, док. вид',tr:'відновити (після перерви)',ex:['Po przerwie wznowimy spotkanie.','Після перерви ми відновимо зустріч.']}],
+sent:[['Kontynuujemy!','Продовжуємо!'],['Kontynuuj, słucham cię.','Продовжуй, я тебе слухаю.'],['Chcę kontynuować naukę polskiego.','Я хочу продовжити вивчення польської.'],['Po przerwie kontynuujemy lekcję.','Після перерви продовжуємо урок.'],['Czy możemy kontynuować jutro?','Чи можемо продовжити завтра?'],['Kontynuuję studia w Polsce.','Я продовжую навчання в Польщі.'],['Nie chcę kontynuować tej rozmowy.','Я не хочу продовжувати цю розмову.'],['Lekarz kontynuuje leczenie.','Лікар продовжує лікування.'],['Kontynuujemy rodzinną tradycję.','Ми продовжуємо родинну традицію.'],['Dalej pracuję w tej firmie.','Я далі працюю в цій фірмі.'],['Nadal uczę się polskiego.','Я й далі вчу польську.'],['Ciąg dalszy nastąpi.','Далі буде.'],['Muszę przedłużyć umowę najmu.','Мені треба продовжити договір оренди.'],['Możesz kontynuować sam?','Можеш продовжити сам?'],['Kontynuujmy jutro.','Продовжімо завтра.']],
+tips:`<ul><li>Після kontynuować — іменник, а не інфінітив: <b>kontynuować pracę</b>, а не «kontynuować pracować».</li><li>«Продовжувати робити» — <b>dalej / nadal + дієслово</b>: Dalej pracuję. Nadal się uczę.</li><li>Продовжити термін (договір, документ) — <b>przedłużyć</b>.</li><li>Правопис: <b>kontynuuję</b> — дві «u».</li></ul>`,
+t:[{k:'c',q:'Як сказати «Я продовжую працювати»?',o:['Kontynuuję pracować','Dalej pracuję','Kontynuuję się pracować','Przedłużam pracować'],a:1,e:'Після kontynuować — іменник: kontynuuję pracę. «Продовжувати робити» — dalej / nadal + дієслово.'},
+{k:'g',s:'Po przerwie ___ lekcję. (my)',a:'kontynuujemy',h:'1 особа множини: my kontynuujemy — дві «u».'},
+{k:'o',s:'Chcę kontynuować naukę polskiego'},
+{k:'t',uk:'Чи можемо продовжити завтра?',pl:'Czy możemy kontynuować jutro?'}]},
+
 {w:'uroda',ipa:'',pos:'іменник, ж. р.',tr:'краса, врода',
 note:'Uroda — це краса, привабливість зовнішності людини чи місця. Слово споріднене з українським «врода».',
 ff:'<strong>Хибний друг!</strong> Uroda зовсім не «урод». Потворна людина польською — brzydal, а «потворний» — brzydki.',
@@ -459,5 +484,6 @@ window.CONJ={
 'pachnieć':{inf:'pachnieć',asp:'недоконаний',pres:['pachnę','pachniesz','pachnie','pachniemy','pachniecie','pachną'],past:['pachniał','pachniała','pachniało','pachnieli','pachniały'],imp:['pachnij','niech pachnie','pachnijmy','pachnijcie','niech pachną'],impNote:'Найчастіше трапляється форма niech pachnie.'},
 'negocjować':{inf:'negocjować',asp:'недоконаний',pair:'wynegocjować',pres:['negocjuję','negocjujesz','negocjuje','negocjujemy','negocjujecie','negocjują'],past:['negocjował','negocjowała','negocjowało','negocjowali','negocjowały'],imp:['negocjuj','niech negocjuje','negocjujmy','negocjujcie','niech negocjują']},
 'zgadywać':{inf:'zgadywać',asp:'недоконаний',pair:'zgadnąć',pres:['zgaduję','zgadujesz','zgaduje','zgadujemy','zgadujecie','zgadują'],past:['zgadywał','zgadywała','zgadywało','zgadywali','zgadywały'],imp:['zgaduj','niech zgaduje','zgadujmy','zgadujcie','niech zgadują'],impNote:'Частіше кажуть доконаним видом: Zgadnij! Zgadnijcie!'},
+'kontynuować':{inf:'kontynuować',asp:'недоконаний',pres:['kontynuuję','kontynuujesz','kontynuuje','kontynuujemy','kontynuujecie','kontynuują'],past:['kontynuował','kontynuowała','kontynuowało','kontynuowali','kontynuowały'],imp:['kontynuuj','niech kontynuuje','kontynuujmy','kontynuujcie','niech kontynuują']},
 'przepraszam':{inf:'przepraszać',asp:'недоконаний',pair:'przeprosić',pres:['przepraszam','przepraszasz','przeprasza','przepraszamy','przepraszacie','przepraszają'],past:['przepraszał','przepraszała','przepraszało','przepraszali','przepraszały'],imp:['przepraszaj','niech przeprasza','przepraszajmy','przepraszajcie','niech przepraszają']}
 };
