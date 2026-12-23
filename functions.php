@@ -1361,10 +1361,7 @@ add_filter( 'wpseo_opengraph_desc', 'mais_fill_description', 20 );
  * ========================================================================== */
 
 function mais_cart_file_price( $product_id ) {
-	if ( ! function_exists( 'mais_schema_data' ) ) {
-		return null;
-	}
-	$d  = mais_schema_data();
+	$d  = function_exists( 'mais_schema_data' ) ? mais_schema_data() : array();
 	$id = (int) $product_id;
 	if ( ! isset( $d[ (string) $id ] ) && function_exists( 'pll_get_post' ) ) {
 		$uk = pll_get_post( $id, 'uk' );
@@ -1373,7 +1370,11 @@ function mais_cart_file_price( $product_id ) {
 		}
 	}
 	$p = isset( $d[ (string) $id ]['offer']['price'] ) ? (string) $d[ (string) $id ]['offer']['price'] : '';
-	return preg_match( '/^\d+(\.\d+)?$/', $p ) ? $p : null;
+	if ( preg_match( '/^\d+(\.\d+)?$/', $p ) ) {
+		return $p;
+	}
+	$t = mais_price_table();                 // гібрида немає у файлі (Ліберті, Прайм) — ціна зі сторінки цін
+	return empty( $t[ $id ]['p'] ) ? null : (string) reset( $t[ $id ]['p'] );
 }
 
 function mais_cart_price( $price, $product ) {
@@ -1421,4 +1422,175 @@ add_action( 'wp_head', function () {
 .mais-landing .summary form.cart .awooc-custom-order{background:#fff!important;color:#0b3b29!important;box-shadow:inset 0 0 0 2px #0b3b29!important;font-size:17px!important;padding:12px 22px!important}
 .mais-landing .summary form.cart .awooc-custom-order:before{display:none}
 </style>';
+} );
+
+/* ==========================================================================
+ * Кнопки «В кошик» на сторінці цін /nasinnia-kukurudzy-tsina/ — у кожній клітинці з ціною.
+ * Ціна в кошику = ціна з цієї клітинки (свіжий врожай / врожай 2025 / 2024), береться з тексту самої сторінки
+ * на сервері (не з посилання — підробити не можна). Врожай видно в кошику, в замовленні й у листі менеджеру.
+ * Плагін Google for WooCommerce при натисканні сам надсилає в Google Ads add_to_cart з цією ціною.
+ * Змінили ціну в таблиці сторінки — кошик одразу рахує нову, код чіпати не треба.
+ * ========================================================================== */
+
+function mais_crop_key( $c ) {
+	return ( is_string( $c ) && preg_match( '/^(fresh|y\d{4})$/', $c ) ) ? $c : '';
+}
+
+/* id товару з посилання в таблиці: /product/<ярлик>/ або /product/<id>/ */
+function mais_price_row_product( $href ) {
+	if ( ! preg_match( '#/product/([^/?\#]+)#', rawurldecode( html_entity_decode( $href ) ), $m ) ) {
+		return 0;
+	}
+	if ( ctype_digit( $m[1] ) ) {
+		return (int) $m[1];
+	}
+	$p = get_page_by_path( $m[1], OBJECT, 'product' );
+	return $p ? (int) $p->ID : 0;
+}
+
+/* Таблиця цін зі сторінки: [id товару => ['name'=>…, 'p'=>[врожай=>ціна], 'l'=>[врожай=>підпис]]] */
+function mais_price_table() {
+	static $t = null;
+	if ( null !== $t ) {
+		return $t;
+	}
+	$t    = array();
+	$page = get_page_by_path( MAIS_PRICE_SLUG );
+	if ( ! $page ) {
+		return $t;
+	}
+	$key = 'mais_pt_' . md5( $page->post_modified . $page->ID );
+	$c   = get_transient( $key );
+	if ( is_array( $c ) ) {
+		return $t = $c;
+	}
+	$html = (string) $page->post_content;
+	if ( strpos( $html, '<tr data-n' ) === false ) {
+		$html = do_shortcode( $html );
+	}
+	preg_match_all( '#<tr data-n.*?</tr>#su', $html, $rows );
+	foreach ( $rows[0] as $r ) {
+		if ( ! preg_match( '#<td class="mp-n"><a href="([^"]+)"[^>]*>([^<]+)</a>#u', $r, $a ) ) {
+			continue;
+		}
+		$id = mais_price_row_product( $a[1] );
+		if ( ! $id ) {
+			continue;
+		}
+		$t[ $id ] = array( 'name' => trim( html_entity_decode( $a[2] ) ), 'p' => array(), 'l' => array() );
+		preg_match_all( '#data-c="(\w+)"\s+data-l="([^"]*)"><span class="mp-p">([^<]*)</span>#u', $r, $cells, PREG_SET_ORDER );
+		foreach ( $cells as $x ) {
+			$v = (int) preg_replace( '/\D/', '', html_entity_decode( $x[3] ) );
+			if ( $v > 0 && mais_crop_key( $x[1] ) ) {
+				$t[ $id ]['p'][ $x[1] ] = $v;
+				$t[ $id ]['l'][ $x[1] ] = html_entity_decode( $x[2] );
+			}
+		}
+	}
+	set_transient( $key, $t, DAY_IN_SECONDS );
+	return $t;
+}
+
+function mais_price_table_row( $product_id ) {
+	$t  = mais_price_table();
+	$id = (int) $product_id;
+	if ( ! isset( $t[ $id ] ) && function_exists( 'pll_get_post' ) ) {
+		$id = (int) pll_get_post( $id, 'uk' );
+	}
+	return isset( $t[ $id ] ) ? $t[ $id ] : null;
+}
+
+/* 1) Кнопки в таблиці (лише тим, кому показуються ціни — інші й так бачать «за запитом») */
+add_filter( 'the_content', function ( $html ) {
+	if ( ! is_page( MAIS_PRICE_SLUG ) || ! function_exists( 'wc_get_cart_url' ) || strpos( $html, 'class="mp-p"' ) === false ) {
+		return $html;
+	}
+	$base = get_permalink();
+	$out  = preg_replace_callback( '#<tr data-n.*?</tr>#su', function ( $m ) use ( $base ) {
+		$r = $m[0];
+		if ( ! preg_match( '#<td class="mp-n"><a href="([^"]+)"[^>]*>([^<]+)</a>#u', $r, $a ) ) {
+			return $r;
+		}
+		$id = mais_price_row_product( $a[1] );
+		if ( ! $id || ! get_post( $id ) ) {
+			return $r;
+		}
+		$name = esc_attr( trim( html_entity_decode( $a[2] ) ) );
+		return preg_replace_callback( '#(data-c="(\w+)"[^>]*>)(<span class="mp-p">([^<]*)</span>)#u', function ( $c ) use ( $id, $name, $base ) {
+			$crop  = mais_crop_key( $c[2] );
+			$price = (int) preg_replace( '/\D/', '', html_entity_decode( $c[4] ) );
+			if ( ! $crop || $price <= 0 ) {
+				return $c[0];
+			}
+			$url = add_query_arg( array( 'add-to-cart' => $id, 'mais_crop' => $crop ), $base );
+			return $c[1] . $c[3] . '<a class="mp-cart add_to_cart_button" rel="nofollow" href="' . esc_url( $url ) . '" data-product_id="' . $id . '" data-quantity="1" data-price="' . $price . '" data-name="' . $name . '" aria-label="' . $name . ' — додати в кошик">В кошик</a>';
+		}, $r );
+	}, $html );
+	if ( ! $out ) {
+		return $html;
+	}
+	/* ціна для події Google Ads: плагін GLA бере її з glaGtagData.products, а там на цій сторінці порожньо */
+	$out .= '<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mp-cart");if(b&&window.glaGtagData){glaGtagData.products=glaGtagData.products||{};glaGtagData.products[b.dataset.product_id]={name:b.dataset.name,price:+b.dataset.price}}},true);</script>';
+	$out .= '<style>.mp-cart{display:inline-block;margin:6px 0 0 8px;padding:5px 12px;border-radius:20px;background:#0b3b29;color:#fff!important;font:700 13px/1.2 Verdana,Arial,sans-serif;text-decoration:none!important;white-space:nowrap;transition:transform .15s,background .15s}.mp-cart:before{content:"";display:inline-block;width:14px;height:14px;margin:-2px 6px 0 0;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M1 2.5h3.2l.8 3h16.3l-2.4 9.2H7.2l.5 2h11.6v2H6.2L2.7 4.5H1z%22/%3E%3Ccircle cx=%228.5%22 cy=%2221%22 r=%221.8%22/%3E%3Ccircle cx=%2217.5%22 cy=%2221%22 r=%221.8%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M1 2.5h3.2l.8 3h16.3l-2.4 9.2H7.2l.5 2h11.6v2H6.2L2.7 4.5H1z%22/%3E%3Ccircle cx=%228.5%22 cy=%2221%22 r=%221.8%22/%3E%3Ccircle cx=%2217.5%22 cy=%2221%22 r=%221.8%22/%3E%3C/svg%3E") center/contain no-repeat}.mp-cart:hover{background:#145c41;transform:translateY(-1px)}</style>';
+	return $out;
+}, 100 );
+
+/* 2) Яка ціна і який врожай потрапляють у кошик */
+add_filter( 'woocommerce_add_cart_item_data', function ( $data, $product_id ) {
+	$row = mais_price_table_row( $product_id );
+	if ( ! $row || empty( $row['p'] ) ) {
+		return $data;
+	}
+	$crop = isset( $_REQUEST['mais_crop'] ) ? mais_crop_key( wp_unslash( $_REQUEST['mais_crop'] ) ) : '';
+	if ( '' === $crop ) {                    // зі сторінки гібрида: врожай, чия ціна збігається з ціною товару
+		$wp = wc_get_product( $product_id );
+		$pr = $wp ? (int) $wp->get_price() : 0;
+		$f  = array_search( $pr, $row['p'], true );
+		$crop = false === $f ? '' : $f;
+	}
+	if ( '' !== $crop && isset( $row['p'][ $crop ] ) ) {
+		$data['mais_crop']  = $crop;
+		$data['mais_label'] = $row['l'][ $crop ];
+		$data['mais_price'] = $row['p'][ $crop ];
+	}
+	return $data;
+}, 10, 2 );
+
+add_filter( 'woocommerce_add_to_cart_validation', function ( $ok, $product_id ) {
+	if ( empty( $_REQUEST['mais_crop'] ) ) {
+		return $ok;
+	}
+	$crop = mais_crop_key( wp_unslash( $_REQUEST['mais_crop'] ) );
+	$row  = mais_price_table_row( $product_id );
+	if ( ! $crop || ! $row || ! isset( $row['p'][ $crop ] ) ) {
+		wc_add_notice( 'Цього врожаю гібрида зараз немає в продажу — зателефонуйте 0 800 30-22-15.', 'error' );
+		return false;
+	}
+	return $ok;
+}, 10, 2 );
+
+add_action( 'woocommerce_before_calculate_totals', function ( $cart ) {
+	foreach ( $cart->get_cart() as $item ) {
+		if ( ! empty( $item['mais_price'] ) ) {
+			$item['data']->set_price( $item['mais_price'] );
+		}
+	}
+}, 20 );
+
+add_filter( 'woocommerce_get_item_data', function ( $out, $item ) {
+	if ( ! empty( $item['mais_label'] ) ) {
+		$out[] = array( 'name' => 'Врожай', 'value' => $item['mais_label'] );
+	}
+	return $out;
+}, 10, 2 );
+
+add_action( 'woocommerce_checkout_create_order_line_item', function ( $line, $key, $item ) {
+	if ( ! empty( $item['mais_label'] ) ) {
+		$line->add_meta_data( 'Врожай', $item['mais_label'] );
+	}
+}, 10, 3 );
+
+/* Після «В кошик» зі сторінки цін — одразу в кошик */
+add_filter( 'woocommerce_add_to_cart_redirect', function ( $url ) {
+	return isset( $_REQUEST['mais_crop'] ) ? wc_get_cart_url() : $url;
 } );
