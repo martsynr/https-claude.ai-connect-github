@@ -634,23 +634,20 @@ const OPS={
 const KEY="agro-diary-v1";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function sample(){
-  const y=new Date().getFullYear();
-  const f1={id:uid(),name:"Поле за фермою",area:42,place:"Вінницька обл.",zone:1,sample:true};
-  const f2={id:uid()+"b",name:"Біля траси",area:18.5,place:"Вінницька обл.",zone:1,sample:true};
-  return {fields:[f1,f2],ops:[
-    {id:uid()+1,field:f1.id,type:"till",date:y+"-04-02",product:"Дискування, 12 см",note:"Попередник — озима пшениця"},
-    {id:uid()+2,field:f1.id,type:"fert",date:y+"-04-10",product:"Аміачна селітра",rate:"150",unit:"кг/га"},
-    {id:uid()+3,field:f1.id,type:"sow",date:y+"-04-27",hybrid:"ДМС Форсаж",density:"68",note:"Ґрунт +11 °C, глибина 5 см"},
-    {id:uid()+4,field:f1.id,type:"herb",date:y+"-05-28",product:"Нікосульфурон + Пріма",rate:"1.0",unit:"л/га",note:"Фаза 4–5 листків"},
-    {id:uid()+5,field:f2.id,type:"sow",date:y+"-04-30",hybrid:"ДМС Гонор",density:"72"},
-    {id:uid()+6,field:f2.id,type:"obs",date:y+"-07-15",note:"Цвітіння, посіви рівні, шкідників не виявлено"}
-  ]};
+// Приклади полів «Поле за фермою» і «Біля траси» більше не створюємо; у старих користувачів прибираємо незмінені приклади.
+function dropSamples(){
+  const ids=new Set(S.fields.filter(f=>f.sample).map(f=>f.id));if(!ids.size)return false;
+  const now=Date.now();S.del=S.del||{};
+  for(const o of S.ops)if(ids.has(o.field)){S.del[o.id]=now;}
+  for(const id of ids)S.del[id]=now;
+  S.fields=S.fields.filter(f=>!ids.has(f.id));S.ops=S.ops.filter(o=>!ids.has(o.field));return true;
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.fields)){S=sample()}
+if(!S||!Array.isArray(S.fields)){S={fields:[],ops:[]}}
 if(!S.del)S.del={};
+if(!Array.isArray(S.ops))S.ops=[];
+dropSamples();
 let pushT,FB=null,USER=null,SYNC="",lastPull=0,PROF,CONF=null,RCV=null;
 function save(local){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(!local&&USER){clearTimeout(pushT);pushT=setTimeout(cloudPush,1200)}}
@@ -1147,7 +1144,7 @@ function fields(){
       <span class="sub">${esc([f.area?f.area+" га":"",f.place||(f.obl?f.obl+" обл.":""),ZONES[fz(f)]||""].filter(Boolean).join(" · "))}</span></span>
       <span class="pot"><b style="font-size:18px">${esc(sow?sow.hybrid:"—")}</b><small>гібрид</small></span></span>
       ${last?`<div class="last">Остання робота: ${esc(OPS[last.type].n)}, ${esc(fmtD(last.date))}</div>`:""}${satLine(f)}</button>`}).join("")||`<p class="empty">Поки немає полів</p>`}</div>
-  ${S.fields.some(f=>f.sample)?`<p class="note">Поля «Поле за фермою» і «Біля траси» — приклад, їх можна видалити.</p>`:""}`;
+`;
 }
 function field(f){
   const ops=S.ops.filter(o=>o.field===f.id);
@@ -3190,8 +3187,8 @@ async function cloudPull(){
   try{
     const snap=await diaryRef().get(),c=snap.exists?snap.data():null;
     let loc=S;
-    if(c&&(c.fields||[]).length){const drop=new Set(S.fields.filter(f=>f.sample&&!f.t).map(f=>f.id));loc={fields:S.fields.filter(f=>!drop.has(f.id)),ops:S.ops.filter(o=>!drop.has(o.field)),del:S.del}}
     const m=c?mergeDiary(loc,c):loc;
+    {const ids=new Set(m.fields.filter(f=>f.sample).map(f=>f.id));if(ids.size){const now=Date.now();m.del=m.del||{};for(const o of m.ops)if(ids.has(o.field))m.del[o.id]=now;for(const id of ids)m.del[id]=now;m.fields=m.fields.filter(f=>!ids.has(f.id));m.ops=m.ops.filter(o=>!ids.has(o.field))}}
     const changed=JSON.stringify([m.fields,m.ops])!==JSON.stringify([S.fields,S.ops]);
     S.fields=m.fields;S.ops=m.ops;S.del=m.del||{};save(true);
     if(changed&&!dlg.open)route();
