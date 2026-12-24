@@ -155,6 +155,28 @@ service cloud.firestore {
       }
     }
 
+    // Токени сповіщень для розсилок (id документа — сам токен). Записати чи видалити може власник пристрою; читає менеджер.
+    match /pushTokens/{t} {
+      allow create, update: if t.size() > 20 && t.size() < 400
+        && request.resource.data.keys().hasOnly(['uid','upd'])
+        && request.resource.data.upd == request.time
+        && (request.resource.data.uid == null || (request.auth != null && request.resource.data.uid == request.auth.uid));
+      allow delete: if true;
+      allow read: if isManager();
+    }
+
+    // Розсилки: створює менеджер, надсилає хмарна функція notify-broadcast (вона ж дописує результат).
+    match /broadcasts/{id} {
+      allow create: if isManager()
+        && request.resource.data.keys().hasOnly(['title','body','img','link','by','created'])
+        && str(request.resource.data.title, 1, 80) && str(request.resource.data.body, 0, 240)
+        && str(request.resource.data.img, 0, 300) && (request.resource.data.img == '' || request.resource.data.img.matches('https://.+'))
+        && str(request.resource.data.link, 0, 40) && str(request.resource.data.by, 0, 80)
+        && request.resource.data.created == request.time;
+      allow read: if isManager();
+      allow update, delete: if false;
+    }
+
     // Фото до заявки: стиснений JPEG (data URL) до ~800 КБ, лише до щойно створеної заявки з фото.
     match /photos/{id} {
       allow create: if request.resource.data.keys().hasOnly(['order','n','img','uid','created'])
