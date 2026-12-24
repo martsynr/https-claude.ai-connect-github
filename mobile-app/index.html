@@ -416,6 +416,7 @@ select.need{border-color:var(--corn);box-shadow:0 0 0 2px light-dark(#f2c20055,#
 .greet{position:relative;margin:0 0 12px}.greetb{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #0003}.greetb img{display:block;width:100%;height:auto}.greetb:focus-visible{outline:3px solid var(--corn);outline-offset:2px}.greetb:active{transform:scale(.99)}
 .greetx{all:unset;position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;background:#0006;color:#fff;font-size:20px;line-height:30px;text-align:center;cursor:pointer}
 .greetv{display:flex;justify-content:center}.greetv img{display:block;max-width:100%;max-height:68vh;border-radius:14px}
+.seg4 button{font-size:13px;padding-left:4px;padding-right:4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ocm{background:var(--panel);border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:14px;white-space:pre-wrap}
 .mgrl{display:flex;align-items:center;text-decoration:none;color:inherit;margin-bottom:12px}
 .uidn{font-size:11px;text-align:center}.uidn span{user-select:all;font-family:ui-monospace,monospace}
@@ -2651,9 +2652,10 @@ const odate=o=>o.created&&o.created.toDate?o.created.toDate():null;
 function orders(){
   if(!MGR){app.innerHTML=`<div class="card"><b>Немає доступу</b><p class="sub">Розділ доступний менеджерам компанії. Увійдіть у Профілі тим обліковим записом, якому надано доступ.</p></div>`;return}
   if(!ORDERS){app.innerHTML=`<p class="note">Завантажую заявки…</p>`;return}
-  const mseg=`<div class="seg" role="group"><button data-mtab="o" ${ui.mtab!=="r"&&ui.mtab!=="s"?'aria-current="page"':""}>Заявки</button><button data-mtab="r" ${ui.mtab==="r"?'aria-current="page"':""}>Відгуки${REVS&&REVS.length?" · "+REVS.length:""}</button><button data-mtab="s" ${ui.mtab==="s"?'aria-current="page"':""}>Статистика</button></div>`;
+  const mseg=`<div class="seg seg4" role="group"><button data-mtab="o" ${!["r","s","b"].includes(ui.mtab)?'aria-current="page"':""}>Заявки</button><button data-mtab="r" ${ui.mtab==="r"?'aria-current="page"':""}>Відгуки${REVS&&REVS.length?" · "+REVS.length:""}</button><button data-mtab="s" ${ui.mtab==="s"?'aria-current="page"':""}>Статистика</button><button data-mtab="b" ${ui.mtab==="b"?'aria-current="page"':""}>Розсилка</button></div>`;
   if(ui.mtab==="r"){app.innerHTML=mseg+revsMgr();return}
   if(ui.mtab==="s"){app.innerHTML=mseg+`<div id="mst">${mgrStats()}</div>`;return}
+  if(ui.mtab==="b"){app.innerHTML=mseg+bcForm();bcLoad();return}
   const nu=mgrUnread(),f=ui.ost==="msg"&&!nu?"new":ui.ost||"new",cnt=k=>ORDERS.filter(o=>o.status===k).length;
   const list=ORDERS.filter(o=>f==="all"||(f==="msg"?thrUnread(THR&&THR[o.id],"c"):o.status===f));
   app.innerHTML=`${mseg}<div class="chips" role="group" aria-label="Статус">${[...Object.keys(ORD_ST),"all"].map(k=>`<button class="chip" data-ost="${k}" aria-pressed="${f===k}">${k==="all"?"Усі "+ORDERS.length:{new:"Нові",work:"В роботі",done:"Виконані",cancel:"Скасовані"}[k]+" "+cnt(k)}</button>`).join("")}${nu?`<button class="chip" data-ost="msg" aria-pressed="${f==="msg"}">💬 Нові повідомлення ${nu}</button>`:""}</div>
@@ -2669,6 +2671,37 @@ function orders(){
     ${o.note?`<p class="sub" style="margin:4px 0 0">📝 ${esc(o.note)}${o.mgr?` — ${esc(o.mgr)}`:""}</p>`:""}
     <div class="acts" style="margin:8px 0 0"><a class="btn sm" href="tel:${esc(o.phone)}">Подзвонити</a>${Object.keys(ORD_ST).filter(k=>k!==o.status&&k!=="new").map(k=>`<button class="btn alt sm" data-oset="${o.id}" data-v="${k}">${ORD_ST[k]}</button>`).join("")}${o.uid?`<button class="btn alt sm ibt" data-ochat="${o.id}">${CHATI}${THR&&THR[o.id]?"Переписка":"Написати"}</button>`:""}<button class="btn alt sm" data-onote="${o.id}">Нотатка</button>${o.photos?`<button class="btn alt sm ibt" data-ophoto="${o.id}">${CAMI}Фото (${o.photos})</button>`:""}${isSync(o)?(o.uid?`<button class="btn sm" data-opur="${o.id}">Внести покупки</button>`:""):`${o.uid&&!o.bags?`<button class="btn alt sm" data-obuy="${o.id}">🎁 Бали за мішки</button>`:""}${o.uid?`<button class="btn alt sm" data-ospend="${o.id}">Списати бали</button>`:""}`}</div></div>`}).join("")||`<p class="note">Заявок немає.</p>`}</div>
   <div class="acts"><button class="btn alt" data-oxls>Вивантажити в Excel</button></div>`;
+}
+// ---------- Розсилка пушів усім, хто ввімкнув сповіщення ----------
+// broadcasts/{id} {title,body,img,link,by,created} — пише менеджер; надсилає хмарна функція notify-broadcast
+// (дописує sent/fail/removed/done). Токени — pushTokens/*.
+let BCS=null;
+function bcForm(){
+  const d=ui.bc||(ui.bc={title:greetOn()?GREET.t:"",body:greetOn()?"Дякуємо, що ви з нами. Компанія «Маїс»":"",img:greetOn()?new URL(GREET.h,location.href).href:"",link:"#home"});
+  const L=[["#home","Головна"],["#catalog","Каталог гібридів"],["#kb","База знань"],["#useful","Корисне"],["#profile","Профіль"]];
+  return `<form class="card" id="bcf" onsubmit="return false"><h4 style="margin:0 0 6px">Пуш усім, хто ввімкнув сповіщення</h4>
+    <label>Заголовок<input name="title" maxlength="80" value="${esc(d.title)}" required></label>
+    <label>Текст<textarea name="body" maxlength="240" rows="3">${esc(d.body)}</textarea></label>
+    <label>Картинка (посилання https://…, необов'язково)<input name="img" inputmode="url" maxlength="300" value="${esc(d.img)}"></label>
+    ${d.img&&/^https:\/\//.test(d.img)?`<img src="${esc(d.img)}" alt="" style="width:100%;border-radius:12px;margin:8px 0 0">`:""}
+    <label>Що відкрити при натисканні<select name="link">${L.map(([v,n])=>`<option value="${v}"${d.link===v?" selected":""}>${n}</option>`).join("")}</select></label>
+    <button class="btn" type="button" data-bcsend>Надіслати всім</button>
+    <p class="note">Пуш отримають ті, хто ввімкнув сповіщення і відкривав застосунок після 24.12.2026. На Android картинка видна, коли розгорнути сповіщення.</p></form>
+  <h3 class="sect">Надіслані</h3><div id="bcl">${bcList()}</div>`;
+}
+function bcList(){
+  if(!BCS)return `<p class="note">Завантажую…</p>`;if(!BCS.length)return `<p class="note">Розсилок ще не було.</p>`;
+  return BCS.map(b=>{const d=b.created&&b.created.toDate?b.created.toDate():null;return `<div class="card"><b>${esc(b.title)}</b><p class="sub" style="margin:4px 0 0">${d?d.toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""} · ${b.done?`доставлено ${b.sent||0}${b.fail?`, не вдалося ${b.fail}`:""}`:"надсилається…"}${b.by?" · "+esc(b.by):""}</p></div>`}).join("");
+}
+async function bcLoad(){try{const q=await FB.db.collection("broadcasts").orderBy("created","desc").limit(10).get();BCS=q.docs.map(x=>({id:x.id,...x.data()}))}catch(e){BCS=[]}const el=$("#bcl");if(el)el.innerHTML=bcList()}
+async function bcSend(){
+  const F=$("#bcf"),v=k=>F.elements[k].value.trim();const d={title:v("title").slice(0,80),body:v("body").slice(0,240),img:v("img").slice(0,300),link:v("link")};ui.bc=d;
+  if(!d.title){toast("Вкажіть заголовок");return}
+  if(d.img&&!/^https:\/\//.test(d.img)){toast("Посилання на картинку має починатися з https://");return}
+  if(!confirm(`Надіслати пуш «${d.title}» усім, хто ввімкнув сповіщення?`))return;
+  const b=F.querySelector("[data-bcsend]");b.disabled=true;b.textContent="Надсилаю…";
+  try{await FB.db.collection("broadcasts").add({...d,by:(USER.displayName||"").slice(0,80),created:sts()});toast("Розсилку запущено");ui.bc=null;BCS=null;orders();setTimeout(bcLoad,8000)}
+  catch(e){b.disabled=false;b.textContent="Надіслати всім";toast("Не вдалося: "+(e.code||e.message))}
 }
 // ---------- Статистика для менеджера ----------
 const isFake=o=>/^ПІДРОБКА/.test(o.hybrid||"");
@@ -3033,6 +3066,7 @@ app.addEventListener("click",e=>{
   else if(g("data-greetx")){try{localStorage.setItem("agro-greet-off",GREET.id)}catch(x){}const el=document.querySelector(".greet");if(el)el.remove()}
   else if(g("data-greet"))greetOpen();
   else if(b=g("data-ochat"))chatOpen(b.dataset.ochat,"m");
+  else if(g("data-bcsend"))bcSend();
   else if(b=g("data-chat"))chatOpen(b.dataset.chat,"c");
   else if(b=g("data-photo")){e.preventDefault();orderGo("","",{photo:true})}
   else if(b=g("data-fake")){e.preventDefault();orderGo("","",{photo:true,fake:true})}
@@ -3124,7 +3158,7 @@ async function fbInit(){
     firebase.initializeApp(FB_CONFIG);
     FB={auth:firebase.auth(),db:firebase.firestore()};FB.auth.languageCode="uk";
     if(tab()==="catalog"&&!ui.hyb&&!dlg.open)route();
-    if(PUSH)msgInit().then(m=>swReg().then(reg=>m.getToken({serviceWorkerRegistration:reg}))).then(t=>{if(t){try{localStorage.setItem("agro-push-t",t)}catch(e){}if(USER)pushSaveToken(t)}}).catch(()=>{});
+    if(PUSH)msgInit().then(m=>swReg().then(reg=>m.getToken({serviceWorkerRegistration:reg}))).then(t=>{if(t){try{localStorage.setItem("agro-push-t",t)}catch(e){}pushSaveToken(t)}}).catch(()=>{});
     FB.auth.onAuthStateChanged(u=>{const wasL=LOCKED();USER=u;AUTHOK=true;try{u?localStorage.setItem("agro-in","1"):localStorage.removeItem("agro-in")}catch(e){}if(wasL!==LOCKED()&&!dlg.open&&!onAcctTab())route();SYNC=u?"sync":"";if(u){profLoad();CONF=null;ui.ph=null;if(ui.after){const h=ui.after;ui.after=null;if(location.hash!==h){location.hash=h}}}else PROF=undefined;if(onAcctTab()&&!(tab()==="order"&&ui.ord&&ui.ord.sent))route();mgrCheck();loyInit();if(u){cloudPull();if(PUSH)try{pushSaveToken(localStorage.getItem("agro-push-t"))}catch(e){}}});
     addEventListener("online",()=>USER&&cloudPush());
     document.addEventListener("visibilitychange",()=>{if(USER&&document.visibilityState==="visible"&&Date.now()-lastPull>60000)cloudPull()});
@@ -3284,12 +3318,15 @@ async function pushOn(){
 async function pushOff(){
   try{const m=await msgInit();await m.deleteToken()}catch(e){}
   PUSH=false;try{localStorage.removeItem("agro-push")}catch(e){}
+  try{const t=localStorage.getItem("agro-push-t");if(t&&FB)await FB.db.collection("pushTokens").doc(t).delete()}catch(e){}
   if(USER){try{const t=localStorage.getItem("agro-push-t");if(t)await FB.db.doc("users/"+USER.uid).set({push:firebase.firestore.FieldValue.arrayRemove(t)},{merge:true})}catch(e){}}
   toast("Сповіщення вимкнено");rerenderPush();
 }
+// Реєстр токенів для розсилок: pushTokens/{token} {uid|null, upd} — для всіх, хто ввімкнув сповіщення (і без входу).
 function pushSaveToken(t){
-  if(!USER||!t)return;
-  FB.db.doc("users/"+USER.uid).set({push:firebase.firestore.FieldValue.arrayUnion(t)},{merge:true}).catch(()=>{});
+  if(!t||!FB)return;
+  FB.db.collection("pushTokens").doc(t).set({uid:USER?USER.uid:null,upd:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+  if(USER)FB.db.doc("users/"+USER.uid).set({push:firebase.firestore.FieldValue.arrayUnion(t)},{merge:true}).catch(()=>{});
 }
 function rerenderPush(){if(["catalog","fields","log"].includes(tab())&&!ui.field&&!ui.hyb&&!dlg.open)route()}
 function pushBlock(compact){

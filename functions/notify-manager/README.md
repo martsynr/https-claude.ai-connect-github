@@ -20,7 +20,11 @@ gcloud functions deploy notify-manager-reviews --gen2 --region=europe-central2 -
 ```bash
 gcloud functions deploy notify-chat --gen2 --region=europe-central2 --runtime=nodejs22 --source=. --entry-point=notifyManager --no-allow-unauthenticated --trigger-location=europe-central2 --trigger-event-filters="type=google.cloud.firestore.document.v1.created" --trigger-event-filters="database=(default)" --trigger-event-filters-path-pattern="document=threads/{id}/msgs/{mid}"
 ```
-Після зміни index.js оновіть усі три функції (код спільний).
+**Розсилка (24.12.2026):** четверта функція `notify-broadcast` (тригер `broadcasts/{id}`) — менеджер у застосунку: Заявки клієнтів → «Розсилка».
+```bash
+gcloud functions deploy notify-broadcast --gen2 --region=europe-central2 --runtime=nodejs22 --source=. --entry-point=notifyManager --no-allow-unauthenticated --trigger-location=europe-central2 --trigger-event-filters="type=google.cloud.firestore.document.v1.created" --trigger-event-filters="database=(default)" --trigger-event-filters-path-pattern="document=broadcasts/{id}" --timeout=300s
+```
+Після зміни index.js оновіть усі функції (код спільний).
 
 Оновлення коду — ті самі команди повторно. Журнал: `gcloud functions logs read notify-manager --region=europe-central2 --limit=20`.
 

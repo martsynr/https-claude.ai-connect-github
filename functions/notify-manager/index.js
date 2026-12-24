@@ -61,8 +61,32 @@ async function send(owner, { title, body, tag, link, kind }) {
   console.log(`${tag}: надіслано ${res.successCount}/${tokens.length}, видалено ${bad.length}`);
 }
 
+// Розсилка всім токенам із pushTokens/* (id документа — токен), пачками по 500.
+async function broadcast(ref, d) {
+  const ids = (await db.collection("pushTokens").select().get()).docs.map(x => x.id);
+  const link = /^#[a-z]+$/.test(d.link || "") ? d.link : "#home";
+  const img = /^https:\/\//.test(d.img || "") ? d.img : undefined;
+  let sent = 0, fail = 0, removed = 0;
+  for (let i = 0; i < ids.length; i += 500) {
+    const tokens = ids.slice(i, i + 500);
+    const res = await admin.messaging().sendEachForMulticast({
+      tokens,
+      notification: { title: d.title, body: d.body || "", ...(img ? { imageUrl: img } : {}) },
+      data: { kind: "news", link },
+      webpush: { notification: { icon: APP + "icon-192.png", badge: APP + "icon-192.png", ...(img ? { image: img } : {}) }, fcmOptions: { link: APP + link } }
+    });
+    sent += res.successCount; fail += res.failureCount;
+    await Promise.all(res.responses.map((r, k) => {
+      const c = r.error && r.error.code;
+      if (c === "messaging/registration-token-not-registered" || c === "messaging/invalid-registration-token") { removed++; return db.doc("pushTokens/" + tokens[k]).delete().catch(() => {}); }
+    }));
+  }
+  await ref.update({ done: true, sent, fail, removed, total: ids.length });
+  console.log(`broadcast ${ref.id}: ${sent}/${ids.length}, видалено ${removed}`);
+}
+
 functions.cloudEvent("notifyManager", async ev => {
-  // subject: "documents/orders/<id>", "documents/reviews/<id>" або "documents/threads/<id>/msgs/<mid>"
+  // subject: "documents/orders/<id>", "documents/reviews/<id>", "documents/broadcasts/<id>" або "documents/threads/<id>/msgs/<mid>"
   const path = String(ev.subject || "").replace(/^documents\//, "");
   const [col, id, sub] = path.split("/");
   if (!id) return;
@@ -81,6 +105,7 @@ functions.cloudEvent("notifyManager", async ev => {
     }
     return;
   }
+  if (col === "broadcasts") { await broadcast(snap.ref, d); return; }
   if (!["orders", "reviews"].includes(col)) return;
 
   let title, body;
