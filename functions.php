@@ -1312,10 +1312,25 @@ function mais_manual_descriptions() {
 }
 
 function mais_fill_description( $desc ) {
-	if ( trim( (string) $desc ) !== '' || ! is_singular() && ! is_tax() ) {
+	// опис лише з пробілів / &nbsp; (так було в ДМС Юніті) вважаємо порожнім
+	if ( '' === preg_replace( '/[\s\x{00A0}]+/u', '', html_entity_decode( wp_strip_all_tags( (string) $desc ), ENT_QUOTES, 'UTF-8' ) ) ) {
+		$desc = '';
+	}
+	// опис обірвався на «Ціна:» / «Ціна та консультація:» (ДМС Епос, Гільдія, 4011) — дописуємо телефон, як в інших гібридах
+	if ( '' !== $desc && preg_match( '/(Ціна|консультація):\s*$/u', (string) $desc ) ) {
+		return rtrim( (string) $desc ) . ' ☎ 0 800 30-22-15';
+	}
+	if ( '' !== $desc || ! is_singular() && ! is_tax() ) {
 		return $desc;
 	}
 	$id = get_queried_object_id();
+	// категорія товарів: опис із поля «Краткое описание (description)» у категорії, якщо його заповнено
+	if ( is_tax( 'product_cat' ) ) {
+		$m = trim( (string) get_term_meta( $id, 'description', true ) );
+		if ( '' !== $m ) {
+			return $m;
+		}
+	}
 	// гібриди
 	if ( function_exists( 'mais_schema_data' ) ) {
 		$d = mais_schema_data();
@@ -1347,6 +1362,23 @@ function mais_fill_description( $desc ) {
 }
 add_filter( 'wpseo_metadesc', 'mais_fill_description', 20 );
 add_filter( 'wpseo_opengraph_desc', 'mais_fill_description', 20 );
+
+/* Категорії товарів: другий <meta name="description"> (старий код mayak_description_product_cat) прибираємо —
+ * опис дає Yoast, а якщо в Yoast порожньо — mais_fill_description (поле категорії або перші речення її тексту). */
+if ( defined( 'WPSEO_VERSION' ) ) {
+	remove_action( 'wp_head', 'mayak_description_product_cat', 1 );
+}
+
+/* Заголовок (title) каталогу: рік сезону змінюється сам (з липня — наступний рік) */
+function mais_catalog_title( $title ) {
+	if ( ! is_page( 'katalog-gibrydiv-kukurudzy' ) ) {
+		return $title;
+	}
+	$season = (int) date( 'Y' ) + ( (int) date( 'n' ) >= 7 ? 1 : 0 );
+	return 'Каталог гібридів кукурудзи ' . $season . ' — насіння від виробника Маїс';
+}
+add_filter( 'wpseo_title', 'mais_catalog_title', 20 );
+add_filter( 'wpseo_opengraph_title', 'mais_catalog_title', 20 );
 /* ==========================================================================
  * MAIS — кошик на сторінках гібридів (для подій Google Ads: add_to_cart, begin_checkout, purchase)
  *
