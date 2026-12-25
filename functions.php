@@ -1108,6 +1108,7 @@ add_action( 'template_redirect', function () {
 		'/дмс-форсаж/'                    => '/product/дмс-форсаж/',
 		'/dms-domen/'                     => '/product/13057/',
 		'/dms-3111/'                      => '/product/дмс-3111/',
+		'/product/gibrid-kukurudzi-dms-prajm/' => '/product/дмс-сапфір/', // Прайм — лише залишки, сторінки немає
 		'/ціна-насіння-кукурудзи-2027/'           => '/nasinnia-kukurudzy-tsina/',
 		'/ціна-насіння-кукурудзи-на-новий-сезон/' => '/nasinnia-kukurudzy-tsina/',
 		'/karta-urozhajnosti-gibridov-kukuruzy-kompanii-mais/' => '/technologiia-vyroshchuvannia/demonstratsijni-polya/',
