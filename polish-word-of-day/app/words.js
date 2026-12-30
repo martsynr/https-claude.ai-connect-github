@@ -298,6 +298,57 @@ t:[{k:'c',q:'Як правильно сказати «Не знущайся з �
 {k:'o',s:'Nie znęcaj się nad kotem'},
 {k:'t',uk:'Старші учні знущалися з нього.',pl:'Starsi uczniowie znęcali się nad nim.'}]},
 
+{w:'drwić',gov:'z kogo? z czego?',ipa:'',pos:'дієслово, недок. вид',tr:'глузувати, насміхатися',
+note:'Drwić — глузувати, насміхатися з когось з іронією чи зневагою. Будова як в українській: drwić z kogoś / z czegoś (родовий відмінок).',
+ff:'<strong>Особливий вираз:</strong> <b>drwić sobie z czegoś</b> — не зважати, плювати на щось: drwi sobie z przepisów. А <b>Drwisz sobie ze mnie?</b> — «Ти що, знущаєшся?»',
+forms:'<b>drwię · drwisz · drwi · drwimy · drwicie · drwią</b> · іменник <b>drwina</b>',
+ex:[['Nie drwij ze mnie!','Не глузуй з мене!'],['Koledzy drwili z jego akcentu.','Колеги глузували з його акценту.'],['Drwisz sobie ze mnie?','Ти що, знущаєшся?']],
+col:['drwić z kogoś','Nie drwij ze mnie!','drwić sobie z przepisów','drwiący uśmiech','pełen drwiny'],
+more:[{h:'Від жарту до глуму',html:`<div class="grid2">
+<div class="card"><h4>drwić <span>z kogoś / z czegoś</span></h4><p>Глузувати з іронією, зневажливо. Без <b>się</b>.</p>
+<ul><li><b>drwić z kogoś</b> — глузувати з когось</li><li><b>drwić z czyjegoś akcentu, pomysłu</b></li><li><b>drwić sobie z czegoś</b> — плювати на щось</li><li><b>Drwisz sobie ze mnie?</b> — Ти що, знущаєшся?</li></ul></div>
+<div class="card"><h4>шкала: від м’якого до жорсткого</h4><p>Усі, крім останнього, — з <b>z</b> + Р. в.</p>
+<ul><li><b>żartować z</b> — жартувати (по-доброму)</li><li><b>śmiać się z</b> — сміятися з</li><li><b>nabijać się z</b> — кепкувати (розм.)</li><li><b>kpić / drwić z</b> — глузувати</li><li><b>szydzić z</b> — насміхатися зло, глумитися</li><li><b>znęcać się nad</b> — знущатися</li></ul></div></div>`}],
+der:[{w:'drwina',pos:'іменник, ж. р.',tr:'глузування, насмішка',ex:['Jego słowa były pełne drwiny.','Його слова були сповнені глузування.']},
+{w:'drwiący',pos:'прикметник',tr:'глузливий',ex:['Miał drwiący uśmiech.','У нього була глузлива усмішка.']},
+{w:'drwiąco',pos:'прислівник',tr:'глузливо',ex:['Spojrzał na mnie drwiąco.','Він глузливо на мене подивився.']},
+{w:'kpić',pos:'дієслово, недок. вид',tr:'кпити, глузувати',ex:['Kpisz sobie ze mnie?','Ти з мене кпиш?']},
+{w:'śmiać się z kogoś',pos:'вираз',tr:'сміятися з когось',ex:['Nie śmiej się ze mnie!','Не смійся з мене!']},
+{w:'nabijać się',pos:'дієслово, розм.',tr:'кепкувати',ex:['Nie nabijaj się z niego.','Не кепкуй з нього.']},
+{w:'żartować',pos:'дієслово, недок. вид',tr:'жартувати',ex:['Tylko żartowałem!','Я лише жартував!']}],
+sent:[['Nie drwij ze mnie!','Не глузуй з мене!'],['Koledzy drwili z jego akcentu.','Колеги глузували з його акценту.'],['Drwisz sobie ze mnie?','Ти що, знущаєшся?'],['Łatwo drwić z innych.','Легко глузувати з інших.'],['Wszyscy drwili z jego pomysłu.','Усі глузували з його ідеї.'],['Nie drwij z cudzych błędów.','Не глузуй з чужих помилок.'],['Uśmiechnął się drwiąco.','Він глузливо всміхнувся.'],['Nie zwracaj uwagi na drwiny.','Не зважай на глузування.'],['On drwi sobie z przepisów.','Він плює на правила.'],['Drwili z niego, a on miał rację.','З нього глузували, а він мав рацію.']],
+tips:`<ul><li>Будова: <b>drwić z kogoś / z czegoś</b> — з родовим відмінком, без się.</li><li>Найчастіше — із запереченням: <b>Nie drwij ze mnie!</b></li><li><b>Drwić sobie z czegoś</b> — плювати на щось: drwić sobie z przepisów.</li></ul>`,
+t:[{k:'c',q:'Як сказати «Не глузуй з мене!»?',o:['Nie drwij mnie!','Nie drwij ze mnie!','Nie drwij nade mną!','Nie drwij się ze mnie!'],a:1,e:'drwić z + родовий відмінок, без się.'},
+{k:'g',s:'Koledzy drwili z jego ___. (акцент)',a:'akcentu',h:'z + родовий відмінок: akcent → akcentu.'},
+{k:'o',s:'Nie drwij z cudzych błędów'},
+{k:'t',uk:'Усі глузували з його ідеї.',pl:'Wszyscy drwili z jego pomysłu.'}]},
+
+{w:'szydzić',gov:'z kogo? z czego?',ipa:'',pos:'дієслово, недок. вид',tr:'насміхатися, глумитися',
+note:'Szydzić — насміхатися зло, з презирством, щоб принизити. Сильніше за drwić. Будова: szydzić z kogoś / z czegoś (родовий відмінок).',
+ff:'<strong>Сильніше, ніж drwić!</strong> Szydzić — глумитися, принижувати насмішкою. Іменник <b>szyderstwo</b> — глум, а <b>szyderczy uśmiech</b> — знущальна посмішка.',
+forms:'<b>szydzę · szydzisz · szydzi · szydzimy · szydzicie · szydzą</b> · іменник <b>szyderstwo</b>',
+ex:[['Nie szydź z ludzi!','Не насміхайся з людей!'],['Szydził z mojej pracy.','Він насміхався з моєї роботи.'],['Łatwo szydzić, trudniej pomóc.','Легко насміхатися, важче допомогти.']],
+col:['szydzić z kogoś','szyderczy uśmiech','szyderczy ton','szyderstwo','wyszydzić kogoś'],
+more:[{h:'drwić чи szydzić?',html:`<div class="grid2">
+<div class="card"><h4>drwić <span>z kogoś</span></h4><p>Глузувати: з іронією, зневажливо, але не завжди зло.</p>
+<ul><li><b>Drwili z jego akcentu.</b></li><li><b>Drwisz sobie ze mnie?</b> — Ти що, знущаєшся?</li><li><b>drwiący uśmiech</b> — глузлива усмішка</li></ul></div>
+<div class="card"><h4>szydzić <span>z kogoś</span></h4><p>Насміхатися зло, з презирством, щоб принизити.</p>
+<ul><li><b>Szydzili z jego ubrania.</b></li><li><b>szyderczy ton</b> — знущальний тон</li><li><b>wyszydzić kogoś</b> — висміяти (док. вид)</li></ul></div></div>
+<div class="ff" style="margin-top:16px"><strong>Шкала:</strong> żartować z → śmiać się z → nabijać się z → drwić z → <b>szydzić z</b> → znęcać się nad. Усі, крім останнього, — з <b>z</b> + родовий відмінок.</div>`}],
+der:[{w:'szyderstwo',pos:'іменник, с. р.',tr:'глум, знущальна насмішка',ex:['W jego głosie było szyderstwo.','У його голосі був глум.']},
+{w:'szyderczy',pos:'прикметник',tr:'знущальний, глузливий',ex:['Nie lubię jego szyderczego tonu.','Мені не подобається його знущальний тон.']},
+{w:'szyderczo',pos:'прислівник',tr:'знущально',ex:['Zaśmiał się szyderczo.','Він знущально засміявся.']},
+{w:'szyderca',pos:'іменник, ч. р.',tr:'насмішник',ex:['Nie słuchaj tego szydercy.','Не слухай цього насмішника.']},
+{w:'wyszydzić',pos:'дієслово, док. вид',tr:'висміяти',ex:['Wyszydzili go przed całą klasą.','Його висміяли перед усім класом.']},
+{w:'drwić',pos:'дієслово, недок. вид',tr:'глузувати',ex:['Nie drwij ze mnie!','Не глузуй з мене!']},
+{w:'kpić',pos:'дієслово, недок. вид',tr:'кпити, глузувати',ex:['Kpisz sobie ze mnie?','Ти з мене кпиш?']}],
+sent:[['Nie szydź z ludzi!','Не насміхайся з людей!'],['Szydził z mojej pracy.','Він насміхався з моєї роботи.'],['Nie wolno szydzić ze słabszych.','Не можна насміхатися зі слабших.'],['W internecie wszyscy z niego szydzą.','В інтернеті всі з нього насміхаються.'],['Szyderczo się uśmiechnęła.','Вона знущально всміхнулася.'],['Nie znoszę szyderstw.','Я терпіти не можу глуму.'],['Szydzili z jego ubrania.','Вони насміхалися з його одягу.'],['Łatwo szydzić, trudniej pomóc.','Легко насміхатися, важче допомогти.'],['Jego szyderczy ton mnie zabolał.','Його знущальний тон мене зачепив.'],['Wyszydzili jego pomysł na zebraniu.','Вони висміяли його ідею на зборах.']],
+tips:`<ul><li>Будова: <b>szydzić z kogoś / z czegoś</b> — з родовим відмінком.</li><li>Шкала: żartować → śmiać się → drwić → <b>szydzić</b> → znęcać się.</li><li>Корисні слова: <b>szyderstwo</b>, <b>szyderczy</b>, <b>wyszydzić</b> (висміяти).</li></ul>`,
+t:[{k:'c',q:'Яке слово найсильніше?',o:['żartować','śmiać się','drwić','szydzić'],a:3,e:'Szydzić — насміхатися зло, з презирством. Żartować — по-доброму.'},
+{k:'g',s:'Nie wolno szydzić ze ___. (слабших)',a:'słabszych',h:'ze + родовий відмінок множини.'},
+{k:'o',s:'W internecie wszyscy z niego szydzą'},
+{k:'t',uk:'Він насміхався з моєї роботи.',pl:'Szydził z mojej pracy.'}]},
+
 {w:'lody',ipa:'',pos:'іменник, тільки множина',tr:'морозиво',
 note:'Lody вживається лише в множині, тому дієслово теж у множині: lody są pyszne. Одна порція — gałka lodów (кулька).',
 ff:'<strong>Хибний друг!</strong> «Люди» польською — ludzie, а «лід» — lód.',
@@ -564,5 +615,7 @@ window.CONJ={
 'zgadywać':{inf:'zgadywać',asp:'недоконаний',pair:'zgadnąć',pres:['zgaduję','zgadujesz','zgaduje','zgadujemy','zgadujecie','zgadują'],past:['zgadywał','zgadywała','zgadywało','zgadywali','zgadywały'],imp:['zgaduj','niech zgaduje','zgadujmy','zgadujcie','niech zgadują'],impNote:'Частіше кажуть доконаним видом: Zgadnij! Zgadnijcie!'},
 'kontynuować':{inf:'kontynuować',asp:'недоконаний',pres:['kontynuuję','kontynuujesz','kontynuuje','kontynuujemy','kontynuujecie','kontynuują'],past:['kontynuował','kontynuowała','kontynuowało','kontynuowali','kontynuowały'],imp:['kontynuuj','niech kontynuuje','kontynuujmy','kontynuujcie','niech kontynuują']},
 'znęcać się':{inf:'znęcać',sie:1,asp:'недоконаний',pres:['znęcam','znęcasz','znęca','znęcamy','znęcacie','znęcają'],past:['znęcał','znęcała','znęcało','znęcali','znęcały'],imp:['znęcaj się','niech się znęca','znęcajmy się','znęcajcie się','niech się znęcają'],impNote:'Найчастіше — із запереченням: Nie znęcaj się nad kotem!'},
+'drwić':{inf:'drwić',asp:'недоконаний',pair:'zadrwić',pres:['drwię','drwisz','drwi','drwimy','drwicie','drwią'],past:['drwił','drwiła','drwiło','drwili','drwiły'],imp:['drwij','niech drwi','drwijmy','drwijcie','niech drwią'],impNote:'Найчастіше — із запереченням: Nie drwij ze mnie!'},
+'szydzić':{inf:'szydzić',asp:'недоконаний',pres:['szydzę','szydzisz','szydzi','szydzimy','szydzicie','szydzą'],past:['szydził','szydziła','szydziło','szydzili','szydziły'],imp:['szydź','niech szydzi','szydźmy','szydźcie','niech szydzą'],impNote:'Найчастіше — із запереченням: Nie szydź z ludzi!'},
 'przepraszam':{inf:'przepraszać',asp:'недоконаний',pair:'przeprosić',pres:['przepraszam','przepraszasz','przeprasza','przepraszamy','przepraszacie','przepraszają'],past:['przepraszał','przepraszała','przepraszało','przepraszali','przepraszały'],imp:['przepraszaj','niech przeprasza','przepraszajmy','przepraszajcie','niech przepraszają']}
 };
