@@ -220,6 +220,32 @@ t:[{k:'c',q:'Як польською «крісло»?',o:['krzesło','fotel','k
 {k:'o',s:'Przy stole stoją cztery krzesła'},
 {k:'t',uk:'Цей стілець дуже незручний.',pl:'To krzesło jest bardzo niewygodne.'}]},
 
+{w:'niesforny',ipa:'',pos:'прикметник',tr:'неслухняний, бешкетний',
+note:'Niesforny — той, хто не слухається і робить по-своєму: дитина, учень, собака. Так кажуть і про волосся, що не хоче лягати: niesforne włosy.',
+ff:'<strong>Зверніть увагу!</strong> Про неслухняну дитину найчастіше кажуть <b>niegrzeczny</b>. <b>Niesforny</b> трохи виразніше: дитина чи клас, яких важко втримати в рамках. Буває й лагідно: niesforny szczeniak.',
+forms:'<b>niesforny</b> (ч.) · <b>niesforna</b> (ж.) · <b>niesforne</b> (с.) · <b>niesforni</b> (мн., про людей-чоловіків) · <b>niesforne</b> (мн., інше)',
+ex:[['Mój syn jest bardzo niesforny.','Мій син дуже неслухняний.'],['Mam niesforne włosy.','У мене неслухняне волосся.'],['Klasa była dziś wyjątkowo niesforna.','Клас сьогодні був особливо неслухняний.']],
+col:['niesforne dziecko','niesforny uczeń','niesforna klasa','niesforny pies','niesforne włosy','niesforny kosmyk'],
+more:[{h:'Хто буває niesforny',html:`<div class="grid2">
+<div class="card"><h4>niesforny <span>— форми</span></h4><p>Прикметник змінюється за родом і числом.</p>
+<ul><li><b>niesforny</b> chłopiec, pies</li><li><b>niesforna</b> dziewczynka, klasa</li><li><b>niesforne</b> dziecko, włosy</li><li><b>niesforni</b> uczniowie, chłopcy</li></ul></div>
+<div class="card"><h4>схожі слова</h4><p>Відтінки різні.</p>
+<ul><li><b>niegrzeczny</b> — неслухняний, нечемний (найуживаніше про дітей)</li><li><b>nieposłuszny</b> — неслухняний, той, хто не виконує наказів</li><li><b>psotny</b> — пустотливий, з усмішкою</li><li><b>urwis</b> — шибеник, бешкетник</li></ul></div></div>
+<div class="ff" style="margin-top:16px"><strong>Не лише про людей:</strong> <b>niesforne włosy</b> — неслухняне волосся, <b>niesforny kosmyk</b> — пасмо, що весь час вибивається.</div>`}],
+der:[{w:'niesforność',pos:'іменник, ж. р.',tr:'неслухняність',ex:['Jego niesforność męczy nauczycieli.','Його неслухняність виснажує вчителів.']},
+{w:'niesfornie',pos:'прислівник',tr:'неслухняно, бешкетно',ex:['Dzieci zachowywały się niesfornie.','Діти поводилися неслухняно.']},
+{w:'niesforne włosy',pos:'вираз',tr:'неслухняне волосся',ex:['Rano walczę z niesfornymi włosami.','Зранку я воюю з неслухняним волоссям.']},
+{w:'niegrzeczny',pos:'прикметник',tr:'неслухняний, нечемний',ex:['Nie bądź niegrzeczny!','Не будь нечемним!']},
+{w:'nieposłuszny',pos:'прикметник',tr:'неслухняний',ex:['Pies był nieposłuszny i uciekł.','Пес не послухався й утік.']},
+{w:'psotny',pos:'прикметник',tr:'пустотливий',ex:['Mamy psotnego kotka.','У нас пустотливе кошеня.']},
+{w:'urwis',pos:'іменник, ч. р.',tr:'шибеник, бешкетник',ex:['Ten mały urwis znowu coś zbroił.','Цей малий шибеник знову щось накоїв.']}],
+sent:[['Mój syn jest bardzo niesforny.','Мій син дуже неслухняний.'],['Niesforne dziecko nie chce iść spać.','Неслухняна дитина не хоче йти спати.'],['Mam niesforne włosy.','У мене неслухняне волосся.'],['Klasa była dziś wyjątkowo niesforna.','Клас сьогодні був особливо неслухняний.'],['Ten pies jest niesforny, ale kochany.','Цей пес неслухняний, але милий.'],['Niesforni uczniowie zostali po lekcjach.','Неслухняні учні залишилися після уроків.'],['Nie bądź taki niesforny!','Не будь таким неслухняним!'],['Dzieci zachowywały się niesfornie.','Діти поводилися неслухняно.'],['Niesforny kosmyk ciągle wpada mi do oczu.','Неслухняне пасмо весь час лізе мені в очі.'],['Z niesfornym szczeniakiem trzeba być cierpliwym.','З неслухняним цуценям треба бути терплячим.']],
+tips:`<ul><li>Niesforny — про того, хто не слухається: дитину, учня, собаку. І про волосся, що не лягає: <b>niesforne włosy</b>.</li><li>Форми: <b>niesforny</b> chłopiec, <b>niesforna</b> dziewczynka, <b>niesforne</b> dziecko, <b>niesforni</b> uczniowie.</li><li>Схожі слова: <b>niegrzeczny</b> (найуживаніше про дітей), <b>nieposłuszny</b>, <b>psotny</b> (пустотливий).</li></ul>`,
+t:[{k:'c',q:'Як сказати «У мене неслухняне волосся»?',o:['Mam niegrzeczne włosy','Mam niesforne włosy','Mam nieposłuszne włosy','Mam niesforny włos'],a:1,e:'Про волосся кажуть саме niesforne włosy. Niegrzeczny — про поведінку людей.'},
+{k:'g',s:'___ uczniowie zostali po lekcjach. (неслухняні)',a:'Niesforni',h:'Множина про людей чоловічого роду: niesforni.'},
+{k:'o',s:'Mój syn jest bardzo niesforny'},
+{k:'t',uk:'Не будь таким неслухняним!',pl:'Nie bądź taki niesforny!'}]},
+
 {w:'lody',ipa:'',pos:'іменник, тільки множина',tr:'морозиво',
 note:'Lody вживається лише в множині, тому дієслово теж у множині: lody są pyszne. Одна порція — gałka lodów (кулька).',
 ff:'<strong>Хибний друг!</strong> «Люди» польською — ludzie, а «лід» — lód.',
